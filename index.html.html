@@ -20,27 +20,16 @@ td{border-bottom:1px solid var(--line);padding:10px}td+td{text-align:right;font-
 <h1>Pisada</h1>
 <div class="row"><input type="file" id="file" accept="video/*,.mkv,.avi,.mov,.mts,.m2ts,.wmv,.flv,.webm,.3gp,.mpg,.mpeg,.ogv"></div>
 <div class="row">
-<label>Pierna <select id="leg"><option value="L">Izquierda</option><option value="R">Derecha</option></select></label>
+<label>Vista <select id="view"><option value="back">Posterior (desde atrás)</option><option value="side">Lateral</option></select></label>
 <label>FPS grabados <input type="number" id="rec" value="240"></label>
 <label>FPS del archivo <input type="number" id="play" value="30"></label>
 </div>
 <canvas id="c" width="640" height="360"></canvas>
 <input type="range" id="t" min="0" max="0" step="0.001" value="0" aria-label="Posición del video">
-<div class="row"><button id="prev">◀ Cuadro</button><button id="next">Cuadro ▶</button><button id="sk">Ocultar esqueleto</button></div>
+<div class="row"><button id="pp">▶ Reproducir</button><button id="go">Analizar video</button></div>
 <div id="msg" role="status">Cargando el modelo…</div>
-
-<h3>Vista lateral: apoyo</h3>
-<div class="row"><button id="td">Marcar contacto inicial</button><button id="to">Marcar despegue</button></div>
-<h3>Vista posterior: pronación</h3>
-<div class="row"><button id="p1">Medir en contacto inicial</button><button id="p2">Medir en máxima pronación</button></div>
-
-<table>
-<tr><td>Foot strike</td><td id="fs">—</td></tr>
-<tr><td>Tiempo de contacto</td><td id="gct">—</td></tr>
-<tr><td>Pronación (cambio de ángulo)</td><td id="pro">—</td></tr>
-<tr><td>Velocidad de pronación</td><td id="vel">—</td></tr>
-</table>
-<p>Graba con la cámara fija, nivelada y a la altura del tobillo. Las medidas son orientativas y no sustituyen una evaluación clínica.</p>
+<table id="res"></table>
+<p>Usa una cinta de correr, con la cámara fija y nivelada, y el cuerpo entero visible. Son estimaciones en 2D, no un diagnóstico. La pronación es la menos fiable, porque el esqueleto tiene un solo punto en el talón.</p>
 
 <script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
 <script type="module">
@@ -48,7 +37,7 @@ const $=id=>document.getElementById(id);
 const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
 const c=$('c'),g=c.getContext('2d');
 const BASE='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-let model,lm=null,show=true,marking=null,pts=[],touch=null,off=null,A=null,B=null;
+let model,lm=null,running=false;
 const say=s=>$('msg').textContent=s;
 
 try{
@@ -57,7 +46,7 @@ try{
  model=await PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'IMAGE',numPoses:1});
  say('Listo. Elige un video.');
  if(v.readyState>1)detect();
-}catch(e){say('No se pudo cargar el esqueleto. Revisa tu conexión y recarga. La pronación y el tiempo de contacto sí funcionan.')}
+}catch(e){say('No se pudo cargar el esqueleto. Revisa tu conexión y recarga. ')}
 
 function detect(){
  lm=model?model.detect(v).landmarks[0]||null:null;draw();
@@ -72,13 +61,11 @@ function draw(){
    g.beginPath();g.moveTo(lm[a].x*c.width,lm[a].y*c.height);g.lineTo(lm[b].x*c.width,lm[b].y*c.height);g.stroke()});
   lm.slice(11).forEach(p=>{g.beginPath();g.arc(p.x*c.width,p.y*c.height,r/2,0,7);g.fill()});
  }
- g.fillStyle=g.strokeStyle='#ffd23f';g.lineWidth=r/2;
- pts.forEach((p,i)=>{g.beginPath();g.arc(p.x,p.y,r*.7,0,7);g.fill();if(i%2){g.beginPath();g.moveTo(pts[i-1].x,pts[i-1].y);g.lineTo(p.x,p.y);g.stroke()}});
 }
 $('file').onchange=e=>{
  const f=e.target.files[0];if(!f)return;
  src=f;converted=false;say('Abriendo video…');v.removeAttribute('src');
- touch=off=A=B=marking=lm=null;pts=[];['fs','gct','pro','vel'].forEach(i=>$(i).textContent='—');
+ if(running)return;lm=null;$('res').innerHTML='';
  v.src=URL.createObjectURL(f);v.load();
  v.play().then(()=>v.pause()).catch(()=>{});
 };
@@ -88,7 +75,7 @@ document.body.appendChild(v);
 v.onloadeddata=()=>{
  v.pause();
  if(!v.videoWidth)return convert();say('Video listo.');c.width=v.videoWidth;c.height=v.videoHeight;$('t').max=v.duration;v.currentTime=.001};
-v.onseeked=()=>{pts=[];marking=null;$('t').value=v.currentTime;detect()};
+v.onseeked=()=>{if(running||!v.paused)return;$('t').value=v.currentTime;detect()};
 let src=null,converted=false,ff=null,busy=false;
 async function convert(){
  if(!src)return;
@@ -112,46 +99,96 @@ async function convert(){
 }
 v.onerror=convert;
 const go=t=>{if(v.duration)v.currentTime=Math.max(0,Math.min(v.duration,t))};
-$('t').oninput=e=>go(+e.target.value);
-$('prev').onclick=()=>go(v.currentTime-1/$('play').value);
-$('next').onclick=()=>go(v.currentTime+1/$('play').value);
-$('sk').onclick=()=>{show=!show;$('sk').textContent=show?'Ocultar esqueleto':'Mostrar esqueleto';draw()};
-const real=t=>t*$('play').value/$('rec').value;
+$('t').oninput=e=>{if(!running&&v.duration)v.currentTime=+e.target.value};
 
-function contact(){
- if(touch===null||off===null)return;
- $('gct').textContent=off>touch?Math.round(real(off-touch)*1000)+' ms':'El despegue debe ir después';
-}
-$('td').onclick=()=>{
- if(!v.duration)return say('Primero elige un video.');
- touch=v.currentTime;contact();
- if(!lm){$('fs').textContent='Sin esqueleto';return}
- const L=$('leg').value==='L',h=lm[L?29:30],t=lm[L?31:32];
- const a=Math.atan2((h.y-t.y)*c.height,Math.abs(t.x-h.x)*c.width)*180/Math.PI;
- $('fs').textContent=(a>8?'Talón':a<-1.6?'Antepié':'Mediopié')+' ('+a.toFixed(1)+'°)';
- say('Contacto inicial marcado.');
-};
-$('to').onclick=()=>{if(!v.duration)return;off=v.currentTime;contact();say('Despegue marcado.')};
+const seek=t=>new Promise((ok,no)=>{const x=setTimeout(no,8000);v.addEventListener('seeked',()=>{clearTimeout(x);ok()},{once:true});v.currentTime=t});
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const ang=(p,q)=>Math.atan2(q.x-p.x,q.y-p.y)*180/Math.PI;
 
-const steps=['pantorrilla (centro, arriba)','Aquiles (sobre el tobillo)','talón (centro, arriba)','talón (centro, abajo)'];
-function start(k){
- if(!v.duration)return say('Primero elige un video.');
- marking=k;pts=[];show=false;$('sk').textContent='Mostrar esqueleto';draw();say('Toca: '+steps[0]);
+function loop(){
+ if(v.paused||running)return;
+ $('t').value=v.currentTime;detect();requestAnimationFrame(loop);
 }
-$('p1').onclick=()=>start(1);$('p2').onclick=()=>start(2);
-c.onclick=e=>{
- if(!marking)return;
- const b=c.getBoundingClientRect();
- pts.push({x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height});draw();
- if(pts.length<4)return say('Toca: '+steps[pts.length]);
- const ang=(p,q)=>Math.atan2(q.x-p.x,q.y-p.y)*180/Math.PI;
- let d=ang(pts[0],pts[1])-ang(pts[2],pts[3]);if($('leg').value==='R')d=-d;
- const m={a:d,t:v.currentTime};marking===1?A=m:B=m;marking=null;
- say('Ángulo del retropié: '+d.toFixed(1)+'° (positivo = eversión)');
- if(A&&B){
-  const dt=real(B.t-A.t),da=B.a-A.a;
-  $('pro').textContent=da.toFixed(1)+'°';
-  $('vel').textContent=dt>0?Math.round(da/dt)+' °/s':'Máxima debe ir después';
- }
+v.onplaying=()=>{$('pp').textContent='⏸ Pausa';loop()};
+v.onpause=()=>{$('pp').textContent='▶ Reproducir'};
+$('pp').onclick=()=>{if(running||!v.videoWidth)return;v.paused?v.play():v.pause()};
+
+$('go').onclick=async()=>{
+ if(running)return;v.pause();
+ if(!model||!v.videoWidth)return say('Espera a que carguen el modelo y el video.');
+ const rec=+$('rec').value,play=+$('play').value,skip=Math.max(1,Math.round(rec/120)),step=skip/play,dt=skip/rec;
+ if(!(dt>0&&step>0))return say('Revisa los FPS.');
+ running=true;$('res').innerHTML='';const F=[],file=src;
+ try{
+  for(let t=.001;t<v.duration;t+=step){
+   await seek(t);if(src!==file)throw 0;
+   detect();$('t').value=t;
+   F.push(lm&&lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility})));
+   say('Analizando: '+Math.round(t/v.duration*100)+' %');
+  }
+  report(F,dt,$('view').value);
+ }catch(e){say('El análisis se interrumpió. Vuelve a intentarlo.')}
+ running=false;
 };
+
+function stances(F,L,dt){
+ const ids=L?[23,25,27,29,31]:[24,26,28,30,32];
+ const ok=f=>f&&ids.every(i=>f[i].v>.5);
+ const y=F.map(f=>ok(f)?Math.max(f[ids[3]].y,f[ids[4]].y):null);
+ const known=y.filter(n=>n!==null).sort((a,b)=>a-b);
+ if(known.length<10)return[];
+ const ground=known[Math.floor(known.length*.95)];
+ const leg=mean(F.filter(ok).map(f=>f[ids[2]].y-f[ids[0]].y));
+ const out=[];let cur=[],first=0;
+ y.concat(null).forEach((n,i)=>{
+  if(n!==null&&n>ground-leg*.05){if(!cur.length)first=i;cur.push(ids.map(k=>F[i][k]))}
+  else{const d=cur.length*dt;if(d>.1&&d<.45&&first>0&&i<y.length)out.push(cur);cur=[]}
+ });
+ return out;
+}
+
+function measure(S,L,dt,view){
+ const sign=L?1:-1;
+ const list=S.map(s=>{
+  const m={gct:s.length*dt*1000};
+  if(view==='side'){
+   const [, , ,h,t]=s[0];m.foot=Math.atan2(h.y-t.y,Math.abs(t.x-h.x))*180/Math.PI;return m;
+  }
+  const a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
+  const sm=a.map((_,i)=>mean(a.slice(Math.max(0,i-2),i+3)));
+  const early=sm.slice(0,Math.ceil(sm.length*.6)),max=Math.max(...early),i=early.indexOf(max);
+  m.pro=max-sm[0];if(i>0)m.vel=m.pro/(i*dt);
+  m.val=mean(s.slice(Math.floor(s.length*.75)).map(([hip,k,an])=>{
+   const dev=k.x-(hip.x+(an.x-hip.x)*(k.y-hip.y)/(an.y-hip.y));
+   const bend=Math.abs(((ang(hip,k)-ang(k,an))+540)%360-180);
+   return Math.sign(dev)*sign*bend;
+  }));
+  return m;
+ });
+ const r={n:list.length};
+ ['gct','foot','pro','vel','val'].forEach(k=>{const x=list.map(m=>m[k]).filter(Number.isFinite);if(x.length)r[k]=mean(x)});
+ return r;
+}
+
+function report(F,dt,view){
+ const l=measure(stances(F,true,dt),true,dt,view),r=measure(stances(F,false,dt),false,dt,view);
+ if(!l.n&&!r.n)return say('No detecté apoyos. Revisa que se vean los dos pies y que los FPS sean correctos.');
+ const rows=view==='side'
+  ?[['gct','Tiempo de contacto','ms'],['foot','Ángulo del pie al apoyar','°']]
+  :[['gct','Tiempo de contacto','ms'],['pro','Pronación','°'],['vel','Velocidad de pronación','°/s'],['val','Valgo de rodilla al despegue','°']];
+ const txt=(o,k,u)=>{if(o[k]===undefined)return'—';let s=o[k].toFixed(u==='°'?1:0)+' '+u;
+  if(k==='foot')s+=o[k]>8?' (talón)':o[k]<-1.6?' (antepié)':' (mediopié)';return s};
+ const diff=[];
+ rows.forEach(([k,name])=>{
+  if(l[k]===undefined||r[k]===undefined)return;
+  const d=Math.abs(l[k]-r[k]);
+  const big=k==='gct'?d/((l[k]+r[k])/2)>.08:k==='vel'?d/Math.max(Math.abs(l[k]),Math.abs(r[k]),1)>.25:d>4;
+  if(big)diff.push(name.toLowerCase());
+ });
+ const verdict=l.n<3||r.n<3?'Faltan apoyos para juzgar (mínimo 3 por pierna)':diff.length?'Posible disimetría en: '+diff.join(', '):'No se observa disimetría clara';
+ $('res').innerHTML='<tr><th></th><th>Izquierda</th><th>Derecha</th></tr>'
+  +rows.map(([k,n,u])=>`<tr><td>${n}</td><td>${txt(l,k,u)}</td><td>${txt(r,k,u)}</td></tr>`).join('')
+  +`<tr><td>Apoyos detectados</td><td>${l.n}</td><td>${r.n}</td></tr><tr><td colspan="3">${verdict}</td></tr>`;
+ say('Análisis terminado.');
+}
 </script></body></html>
