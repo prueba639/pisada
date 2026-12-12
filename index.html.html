@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pisada 2</title><style>
+<title>Carlos Sales Lab</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:12px;background:#121a23;color:#e8eef4;font:16px system-ui,sans-serif}
 .box{position:relative;margin:8px 0}video{display:block;width:100%}canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 button,select,input{font:inherit;padding:10px;border-radius:10px;border:1px solid #34465a;background:#1b2632;color:#e8eef4}input[type=number]{width:75px}
@@ -11,11 +11,11 @@ h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
 .card b{display:block;font-size:26px;color:#38f2c2}.card svg{width:100%;max-width:150px}.card svg.wide{max-width:none;display:block;margin:6px 0}
 .bar{height:8px;background:#222b4d;border-radius:4px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:#38f2c2}
 .two .card:nth-child(2) b{color:#c58bff}.two .card:nth-child(2) i{background:#c58bff}
-</style></head><body><h2>🛰️ Pisada Lab</h2>
+</style></head><body><h2>🛰️ Carlos Sales Lab</h2>
 <input type="file" id="file" accept="video/*">
 <div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div>
-<div class="hud"><div class="card">Retropié izq.<b id="hL">—</b></div><div class="card">Retropié der.<b id="hR">—</b></div></div>
-<p>Vista <select id="view"><option value="back">Posterior</option><option value="side">Lateral</option></select></p>
+<div class="hud"><div class="card"><span id="tL">Retropié izq.</span><b id="hL">—</b></div><div class="card"><span id="tR">Retropié der.</span><b id="hR">—</b></div></div>
+<p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><button id="pdf" hidden>📄 Crear informe PDF</button>
@@ -27,6 +27,13 @@ let model,run=null,last=-1;
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const ang=(p,q)=>Math.atan2(q.x-p.x,q.y-p.y)*180/Math.PI;
 
+function rowsFor(view){
+ const gct=['gct','Tiempo de contacto','ms'],fr=[['drop','Caída de pelvis','°'],['lean','Inclinación de tronco','°'],['width','Pie respecto a línea media','% pierna']];
+ if(view==='sls')return[['val','Valgo de rodilla','°'],['pro','Indicio de pronación','°'],['lean','Inclinación de tronco','°'],['drop','Caída de pelvis','°'],['depth','Profundidad','% pierna']];
+ if(view==='side')return[gct,['foot','Ángulo del pie al apoyar','°']];
+ if(view==='front')return[gct,['val','Valgo de rodilla en apoyo','°'],...fr];
+ return[gct,['pro','Pronación','°'],['vel','Velocidad de pronación','°/s'],['val','Valgo de rodilla al despegue','°'],...fr];
+}
 function stances(F,L,dt){
  const ids=L?[23,25,27,29,31]:[24,26,28,30,32];
  const ok=f=>f&&ids.every(i=>f[i].v>.5);
@@ -37,19 +44,27 @@ function stances(F,L,dt){
  const leg=mean(F.filter(ok).map(f=>f[ids[2]].y-f[ids[0]].y));
  const out=[];let cur=[],first=0;
  y.concat(null).forEach((n,i)=>{
-  if(n!==null&&n>ground-leg*.05){if(!cur.length)first=i;cur.push(ids.map(k=>F[i][k]))}
-  else{const d=cur.length*dt;if(d>.1&&d<.45&&first>0&&i<y.length)out.push(cur);cur=[]}
+  if(n!==null&&n>ground-leg*.05){if(!cur.length)first=i;cur.push([...ids.map(k=>F[i][k]),F[i]])}
+  else{const d=cur.length*dt;if(d>.1&&d<.45&&first>0&&i<y.length){cur.start=first;out.push(cur)}cur=[]}
  });
  return out;
 }
 
 function measure(S,L,dt,view){
- const sign=L?1:-1;
+ const sign=(L?1:-1)*(view==='front'?-1:1);
  const list=S.map(s=>{
   const m={gct:s.length*dt*1000};
   if(view==='side'){
    const [, , ,h,t]=s[0];m.foot=Math.atan2(h.y-t.y,Math.abs(t.x-h.x))*180/Math.PI;return m;
   }
+  const mid=s.slice(Math.floor(s.length*.3),Math.ceil(s.length*.7));
+  const dev=([hip,k,an])=>Math.sign(k.x-(hip.x+(an.x-hip.x)*(k.y-hip.y)/(an.y-hip.y)))*sign*Math.abs((ang(hip,k)-ang(k,an)+540)%360-180);
+  const extra=mid.map(([hip,,an,,,f])=>{
+   const o=f[L?24:23],hx=(f[23].x+f[24].x)/2,hy=(f[23].y+f[24].y)/2,sx=(f[11].x+f[12].x)/2,sy=(f[11].y+f[12].y)/2,leg=Math.abs(an.y-hip.y)||1;
+   return{drop:Math.atan((o.y-hip.y)/(Math.abs(o.x-hip.x)||1))*180/Math.PI,lean:Math.abs(Math.atan2(sx-hx,hy-sy))*180/Math.PI,width:(an.x-hx)*Math.sign(hip.x-hx)/leg*100};
+  });
+  ['drop','lean','width'].forEach(k=>m[k]=mean(extra.map(e=>e[k])));
+  if(view==='front'){m.val=mean(mid.map(dev));return m}
   const a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
   const sm=a.map((_,i)=>mean(a.slice(Math.max(0,i-2),i+3)));
   const early=sm.slice(0,Math.ceil(sm.length*.6)),max=Math.max(...early),i=early.indexOf(max);
@@ -62,16 +77,14 @@ function measure(S,L,dt,view){
   return m;
  });
  const r={n:list.length};
- ['gct','foot','pro','vel','val'].forEach(k=>{const x=list.map(m=>m[k]).filter(Number.isFinite);if(x.length)r[k]=mean(x)});
+ ['gct','foot','pro','vel','val','drop','lean','width'].forEach(k=>{const x=list.map(m=>m[k]).filter(Number.isFinite);if(x.length)r[k]=mean(x)});
  return r;
 }
 
 function report(F,dt,view){
  const l=measure(stances(F,true,dt),true,dt,view),r=measure(stances(F,false,dt),false,dt,view);
  if(!l.n&&!r.n)return say('No detecté apoyos. Revisa que se vean los dos pies y que los FPS sean correctos.');
- const rows=view==='side'
-  ?[['gct','Tiempo de contacto','ms'],['foot','Ángulo del pie al apoyar','°']]
-  :[['gct','Tiempo de contacto','ms'],['pro','Pronación','°'],['vel','Velocidad de pronación','°/s'],['val','Valgo de rodilla al despegue','°']];
+ const rows=rowsFor(view);
  const diff=[];
  rows.forEach(([k,name])=>{
   if(l[k]===undefined||r[k]===undefined)return;
@@ -123,6 +136,7 @@ function neon(lm){
  }
  g.globalCompositeOperation='source-over';
  if([11,12,23,24].every(seen))sacrum(lm);
+ if([23,24,25,26,27,28].every(seen))guides(lm.map(p=>({x:p.x*c.width,y:p.y*c.height})));
 }
 let trail=[],data=null;
 const sac=q=>({x:(q[23].x+q[24].x)/2*.9+(q[11].x+q[12].x)/2*.1,y:(q[23].y+q[24].y)/2*.9+(q[11].y+q[12].y)/2*.1});
@@ -153,21 +167,21 @@ function draw(d){
  const box=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
  const text=(t,a,b,size=28,col='#17222e',al='left')=>{x.fillStyle=col;x.font=`${size>30?'bold ':''}${size}px system-ui,sans-serif`;x.textAlign=al;x.fillText(t,a,b)};
  box(0,0,1240,1754,'#fff');box(0,0,1240,170,'#0b1024');
- text('Informe de carrera',60,85,56,'#38f2c2');
- text(`${d.name||'Sin nombre'} · ${new Date().toLocaleDateString('es')} · Vista ${d.view==='back'?'posterior':'lateral'}`,60,135,28,'#fff');
+ text('Carlos Sales Lab · '+(d.view==='sls'?'Single leg squat':'Carrera'),60,85,48,'#38f2c2');
+ text(`${d.name||'Sin nombre'} · ${new Date().toLocaleDateString('es')} · Vista ${{back:'posterior',front:'anterior',side:'lateral',sls:'anterior'}[d.view]}${d.cad?' · Cadencia '+d.cad+' pasos/min':''}`,60,135,28,'#fff');
  if(d.shot){const f=Math.min(440/d.shot.width,620/d.shot.height);x.drawImage(d.shot,60,210,d.shot.width*f,d.shot.height*f)}
- const rows=d.view==='back'?[['gct','Contacto','ms',0],['pro','Pronación','°',1],['vel','Vel. pronación','°/s',0],['val','Valgo rodilla','°',1]]:[['gct','Contacto','ms',0],['foot','Ángulo del pie','°',1]];
+ const rows=rowsFor(d.view).map(([k,n,u])=>[k,n.replace('Velocidad de','Vel.'),u,u==='°'?1:0]);
  text('Izquierda',850,240,32,'#0e9c7d','right');text('Derecha',1180,240,32,'#8a45d8','right');
  rows.forEach(([key,n,u,dec],i)=>{
-  const y=310+i*130,a=d.l[key],b=d.r[key],max=Math.max(Math.abs(a)||0,Math.abs(b)||0,1);
-  text(n,540,y);text(`${num(a,dec)} ${u}`,850,y,34,'#17222e','right');text(`${num(b,dec)} ${u}`,1180,y,34,'#17222e','right');
+  const y=300+i*85,a=d.l[key],b=d.r[key],max=Math.max(Math.abs(a)||0,Math.abs(b)||0,1);
+  text(n,540,y-32,22,'#5b6775');text(`${num(a,dec)} ${u}`,850,y,34,'#17222e','right');text(`${num(b,dec)} ${u}`,1180,y,34,'#17222e','right');
   box(540,y+20,310,14,'#e6eaf0');box(870,y+20,310,14,'#e6eaf0');
   box(540,y+20,(Math.abs(a)||0)/max*310,14,'#14c8a0');box(870,y+20,(Math.abs(b)||0)/max*310,14,'#9d5cf0');
  });
  text('Pelvis (punto del sacro)',60,900,38);
  const P=d.P;
  if(P){
-  text(`Vertical: ${num(P.vert)} ${P.unit}    ${d.view==='back'?'Lateral':'Adelante-atrás'}: ${num(P.lat)} ${P.unit}`,60,950);
+  text(`Vertical: ${num(P.vert)} ${P.unit}    ${d.view==='side'?'Adelante-atrás':'Lateral'}: ${num(P.lat)} ${P.unit}`,60,950);
   const plot=(X,Y,a,b,w,h,title)=>{
    box(a,b,w,h,'#f3f5f9');text(title,a,b-10,24);
    const fin=S=>S.filter(Number.isFinite),lo=S=>Math.min(...fin(S)),span=S=>Math.max(...fin(S))-lo(S)||1;
@@ -194,7 +208,40 @@ $('pdf').onclick=async()=>{
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
  }catch(e){if(e.name!=='AbortError')say('No se pudo crear el PDF: '+e.message)}
 };
+const kneeDev=(f,L)=>{const [h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>f[i]);return Math.sign(k.x-(h.x+(a.x-h.x)*(k.y-h.y)/((a.y-h.y)||1)))*(L?-1:1)*Math.abs((ang(h,k)-ang(k,a)+540)%360-180)};
+const trunk=f=>Math.abs(Math.atan2((f[11].x+f[12].x-f[23].x-f[24].x)/2,(f[23].y+f[24].y-f[11].y-f[12].y)/2))*180/Math.PI;
+function guides(q){
+ const view=$('view').value,u=c.width/100;
+ if(view!=='front'&&view!=='sls'&&view!=='back')return;
+ g.setLineDash([u*2,u*1.5]);g.strokeStyle='#ffffffcc';g.lineWidth=u*.5;
+ const mx=(q[23].x+q[24].x)/2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx,c.height);g.stroke();g.setLineDash([]);
+ if(view!=='sls')return;
+ const L=q[27].y>q[28].y,[h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>q[i]),d=kneeDev(q,L),col=d>15?'#ff4d6d':d>8?'#ffd23f':'#3dff8b';
+ g.strokeStyle=col;g.lineWidth=u;g.beginPath();g.moveTo(h.x,h.y);g.lineTo(a.x,a.y);g.stroke();
+ g.lineWidth=u*.8;g.beginPath();g.arc(k.x,k.y,u*4,0,7);g.stroke();
+ g.font=`bold ${u*5}px system-ui`;g.fillStyle=col;g.fillText(d.toFixed(0)+'°',Math.min(k.x+u*5,c.width-u*14),k.y);
+}
+function reportSLS(F,dt,shot){
+ const good=F.filter(f=>f&&[11,12,23,24,25,26,27,28,31,32].every(i=>f[i].v>.5));
+ if(good.length<20)return say('Debe verse el cuerpo entero, de hombros a pies.');
+ const L=mean(good.map(f=>f[27].y))>mean(good.map(f=>f[28].y)),hi=L?23:24,an=L?27:28,toe=L?31:32,sg=L?-1:1;
+ const ys=good.map(f=>f[hi].y).sort((a,b)=>a-b),base=ys[Math.floor(ys.length*.1)],low=ys[Math.floor(ys.length*.95)],leg=mean(good.map(f=>Math.abs(f[an].y-f[hi].y)));
+ if(low-base<leg*.04)return say('No detecté la sentadilla. Empieza de pie y baja sobre una pierna.');
+ const deep=good.filter(f=>f[hi].y>base+(low-base)*.7),up=good.filter(f=>f[hi].y<base+(low-base)*.25);
+ const foot=f=>sg*Math.atan((f[an].x-f[toe].x)/(Math.abs(f[toe].y-f[an].y)||1))*180/Math.PI;
+ const o={n:1,val:mean(deep.map(f=>kneeDev(f,L))),pro:up.length?mean(deep.map(foot))-mean(up.map(foot)):undefined,lean:mean(deep.map(trunk)),drop:mean(deep.map(f=>Math.atan((f[L?24:23].y-f[hi].y)/(Math.abs(f[24].x-f[23].x)||1))*180/Math.PI)),depth:(low-base)/leg*100};
+ const light=(v,a,b)=>v>b?'🔴':v>a?'🟡':'🟢',lights={val:light(o.val,8,15),lean:light(o.lean,8,15),drop:light(o.drop,5,10)};
+ const gauge=(v,max)=>`<div class="bar"><i style="width:${Math.min(100,Math.abs(v)/max*100)}%"></i></div>`;
+ $('res').innerHTML=`<div class="card">Pierna de apoyo<b>${L?'Izquierda':'Derecha'}</b></div>`+rowsFor('sls').map(([k,n,un])=>`<div class="card">${lights[k]||''} ${n}<b>${num(o[k])} ${un}</b>${gauge(o[k]||0,k==='depth'?50:25)}</div>`).join('')+chart('Valgo (+) / varo (−) de rodilla (°)',L?F.map(f=>f?kneeDev(f,true):NaN):[],L?[]:F.map(f=>f?kneeDev(f,false):NaN));
+ const verdict=o.val>15?'Valgo de rodilla marcado: conviene revisarlo':o.val>8?'Valgo de rodilla moderado':'Sin valgo de rodilla llamativo';
+ $('res').insertAdjacentHTML('beforeend',`<div class="card">${verdict}<br><small>Semáforo orientativo, no es un diagnóstico.</small></div>`);
+ data={l:L?o:{},r:L?{}:o,P:pelvis(F,dt,+$('height').value),view:'sls',shot,verdict,name:$('name').value};
+ $('pdf').hidden=false;say('Análisis terminado.');
+}
 function live(q){
+ const sls=$('view').value==='sls',back=$('view').value==='back';
+ $('tL').textContent=sls?'Valgo de rodilla':'Retropié izq.';$('tR').textContent=sls?'Tronco':'Retropié der.';
+ if(sls){$('hL').textContent=kneeDev(q,q[27].y>q[28].y).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
  [['hL',25,27,29,1],['hR',26,28,30,-1]].forEach(([id,k,a,h,sg])=>{
   const ok=$('view').value==='back'&&[k,a,h].every(i=>q[i].v>.5);
   $(id).textContent=ok?((sg*(ang(q[k],q[a])-ang(q[a],q[h]))+540)%360-180).toFixed(0)+'°':'—';
@@ -219,10 +266,11 @@ function extras(F,dt,view){
  const l=measure(stances(F,true,dt),true,dt,view),r=measure(stances(F,false,dt),false,dt,view);
  if(!l.n&&!r.n)return;
  const series=(hip,k,an,h,sg)=>F.map(f=>f&&[hip,k,an,h].every(i=>f[i].v>.5)?(view==='back'?(sg*(ang(f[k],f[an])-ang(f[an],f[h]))+540)%360-180:180-Math.abs((ang(f[hip],f[k])-ang(f[k],f[an])+540)%360-180)):NaN);
- const L=series(23,25,27,29,1),R=series(24,26,28,30,-1);
+ const knee=(hip,k,an,sg)=>F.map(f=>f&&[hip,k,an].every(i=>f[i].v>.5)?Math.sign(f[k].x-(f[hip].x+(f[an].x-f[hip].x)*(f[k].y-f[hip].y)/(f[an].y-f[hip].y)))*sg*Math.abs((ang(f[hip],f[k])-ang(f[k],f[an])+540)%360-180):NaN);
+ const L=view==='front'?knee(23,25,27,-1):series(23,25,27,29,1),R=view==='front'?knee(24,26,28,1):series(24,26,28,30,-1);
  const ms=o=>o.gct?o.gct.toFixed(0)+' ms':'—';
  $('res').insertAdjacentHTML('beforeend',`<div class="two"><div class="card">${sole(l,true,view)}<b>${ms(l)}</b></div><div class="card">${sole(r,false,view)}<b>${ms(r)}</b></div></div>`
-  +chart(view==='back'?'Ángulo del retropié (°)':'Ángulo de rodilla (°)',L,R));
+  +chart(view==='back'?'Ángulo del retropié (°)':view==='front'?'Valgo (+) / varo (−) de rodilla (°)':'Ángulo de rodilla (°)',L,R));
 }
 function tick(_,meta){
  try{
@@ -237,14 +285,18 @@ function finish(){
  if(!run)return;const {F,dt,shot}=run;run=null;v.playbackRate=1;
  const all=Array.from({length:F.length},(_,i)=>F[i]||F[i-1]||F[i-2]||null);
  if(!all.some(Boolean))return say('No detecté a la persona. Deben verse de la cintura a los pies.');
+ if($('view').value==='sls')return reportSLS(all,dt,shot);
  report(all,dt,$('view').value);
  extras(all,dt,$('view').value);
  const view=$('view').value,P=pelvis(all,dt,+$('height').value);
  $('res').insertAdjacentHTML('beforeend',pelvisCards(P,view)+(P?chart('Oscilación vertical del sacro',P.y,[]):''));
+ const starts=[...stances(all,true,dt),...stances(all,false,dt)].map(x=>x.start).sort((a,b)=>a-b);
+ const cad=starts.length>3?Math.round((starts.length-1)/((starts.at(-1)-starts[0])*dt)*60):null;
+ if(cad)$('res').insertAdjacentHTML('afterbegin',`<div class="card">Cadencia<b>${cad}</b>pasos/min</div>`);
  const l=measure(stances(all,true,dt),true,dt,view),r=measure(stances(all,false,dt),false,dt,view);
  const card=$('res').querySelectorAll('.card');
  const verdict=[...card].map(e=>e.textContent).find(t=>/disimetr|apoyos para juzgar/i.test(t))?.replace(/^[⚠️🪐\s]+/u,'')||'Sin apoyos suficientes';
- data={l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
+ data={cad,l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
 }
 v.onended=finish;
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];data=null;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
