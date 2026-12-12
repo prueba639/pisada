@@ -4,12 +4,20 @@
 .box{position:relative;margin:8px 0}video{display:block;width:100%}canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 button,select,input{font:inherit;padding:10px;border-radius:10px;border:1px solid #34465a;background:#1b2632;color:#e8eef4}input[type=number]{width:75px}
 #go{width:100%;background:#1f5fd1;margin:8px 0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #34465a;padding:8px;text-align:left}#msg{color:#6da2ff}
-</style></head><body><h2>Pisada 2</h2>
+body{background:radial-gradient(circle at 20% 0,#1b2150,#05060f 60%) fixed}
+h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
+.box,.card{border:1px solid #38f2c255;border-radius:14px;overflow:hidden;box-shadow:0 0 22px #38f2c225}
+.hud,.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.card{padding:10px;background:#0b1024cc;margin:8px 0;text-align:center}
+.card b{display:block;font-size:26px;color:#38f2c2}.card svg{width:100%;max-width:150px}
+.bar{height:8px;background:#222b4d;border-radius:4px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:#38f2c2}
+.two .card:nth-child(2) b{color:#c58bff}.two .card:nth-child(2) i{background:#c58bff}
+</style></head><body><h2>🛰️ Pisada Lab</h2>
 <input type="file" id="file" accept="video/*">
 <div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div>
+<div class="hud"><div class="card">Retropié izq.<b id="hL">—</b></div><div class="card">Retropié der.<b id="hR">—</b></div></div>
 <p>Vista <select id="view"><option value="back">Posterior</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
-<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><table id="res"></table>
+<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
 <script type="module">
 const $=id=>document.getElementById(id),v=$('v'),c=$('c'),g=c.getContext('2d'),say=s=>$('msg').textContent=s;
@@ -62,8 +70,6 @@ function report(F,dt,view){
  const rows=view==='side'
   ?[['gct','Tiempo de contacto','ms'],['foot','Ángulo del pie al apoyar','°']]
   :[['gct','Tiempo de contacto','ms'],['pro','Pronación','°'],['vel','Velocidad de pronación','°/s'],['val','Valgo de rodilla al despegue','°']];
- const txt=(o,k,u)=>{if(o[k]===undefined)return'—';let s=o[k].toFixed(u==='°'?1:0)+' '+u;
-  if(k==='foot')s+=o[k]>8?' (talón)':o[k]<-1.6?' (antepié)':' (mediopié)';return s};
  const diff=[];
  rows.forEach(([k,name])=>{
   if(l[k]===undefined||r[k]===undefined)return;
@@ -72,9 +78,18 @@ function report(F,dt,view){
   if(big)diff.push(name.toLowerCase());
  });
  const verdict=l.n<3||r.n<3?'Faltan apoyos para juzgar (mínimo 3 por pierna)':diff.length?'Posible disimetría en: '+diff.join(', '):'No se observa disimetría clara';
- $('res').innerHTML='<tr><th></th><th>Izquierda</th><th>Derecha</th></tr>'
-  +rows.map(([k,n,u])=>`<tr><td>${n}</td><td>${txt(l,k,u)}</td><td>${txt(r,k,u)}</td></tr>`).join('')
-  +`<tr><td>Apoyos detectados</td><td>${l.n}</td><td>${r.n}</td></tr><tr><td colspan="3">${verdict}</td></tr>`;
+ const card=(o,name,sg,col,other)=>{
+  let h=`<div class="card">${name} (${o.n} apoyos)`;
+  if(view==='back'&&o.pro!==undefined)h+=foot(o.pro,sg,col);
+  rows.forEach(([k,label,u])=>{
+   if(o[k]===undefined){h+=`<p>${label}<b>—</b></p>`;return}
+   const max=Math.max(Math.abs(o[k]),Math.abs(other[k]||0),1);
+   h+=`<p>${label}<b>${o[k].toFixed(u==='°'?1:0)} ${u}</b></p><div class="bar"><i style="width:${Math.abs(o[k])/max*100}%"></i></div>`;
+   if(k==='foot')h+=o[k]>8?'Talón':o[k]<-1.6?'Antepié':'Mediopié';
+  });
+  return h+'</div>';
+ };
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierda',1,'#38f2c2',r)}${card(r,'Derecha',-1,'#c58bff',l)}</div><div class="card"><b>${diff.length?'⚠️':'🪐'}</b>${verdict}</div>`;
  say('Análisis terminado.');
 }
 
@@ -85,9 +100,36 @@ function frame(){
  const lm=model.detectForVideo(v,last).landmarks[0];
  g.clearRect(0,0,c.width,c.height);
  if(!lm)return null;
- g.strokeStyle='#38f2c2';g.lineWidth=c.width/150;
- [[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]].forEach(([a,b])=>{g.beginPath();g.moveTo(lm[a].x*c.width,lm[a].y*c.height);g.lineTo(lm[b].x*c.width,lm[b].y*c.height);g.stroke()});
- return lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}));
+ neon(lm);
+ const q=lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}));
+ live(q);return q;
+}
+function neon(lm){
+ const u=c.width/100,P=i=>[lm[i].x*c.width,lm[i].y*c.height],seen=i=>lm[i].visibility>.5;
+ const col=(a,b=a)=>a%2&&b%2?'#2ff5ff':!(a%2)&&!(b%2)?'#d16bff':'#ffffff';
+ g.lineCap='round';g.globalCompositeOperation='lighter';
+ [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]].forEach(([a,b])=>{
+  if(!seen(a)||!seen(b))return;
+  [[u*3.2,'22'],[u*1.6,'66'],[u*.5,'ff']].forEach(([w,al])=>{g.lineWidth=w;g.strokeStyle=col(a,b)+al;g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()});
+ });
+ for(let i=11;i<33;i++){
+  if(!seen(i)||(i>16&&i<23))continue;
+  const [x,y]=P(i),big=i>=23&&i<=28;
+  g.fillStyle=col(i)+'44';g.beginPath();g.arc(x,y,u*(big?2.4:1.4),0,7);g.fill();
+  g.strokeStyle=col(i);g.lineWidth=u*.35;g.beginPath();g.arc(x,y,u*(big?1.5:.9),0,7);g.stroke();
+  g.fillStyle='#fff';g.beginPath();g.arc(x,y,u*.45,0,7);g.fill();
+ }
+ g.globalCompositeOperation='source-over';
+}
+function live(q){
+ [['hL',25,27,29,1],['hR',26,28,30,-1]].forEach(([id,k,a,h,sg])=>{
+  const ok=$('view').value==='back'&&[k,a,h].every(i=>q[i].v>.5);
+  $(id).textContent=ok?((sg*(ang(q[k],q[a])-ang(q[a],q[h]))+540)%360-180).toFixed(0)+'°':'—';
+ });
+}
+function foot(a,sg,col){
+ const r=Math.max(-25,Math.min(25,a))*-sg;
+ return `<svg viewBox="0 0 120 150" role="img" aria-label="Pronación ${a.toFixed(1)} grados"><path d="M60 5V140" stroke="#ffffff44" stroke-dasharray="4 5"/><path d="M60 8V80" stroke="${col}" stroke-width="10" stroke-linecap="round"/><g transform="rotate(${r} 60 80)"><path d="M42 80Q60 68 78 80L82 125Q60 146 38 125Z" fill="${col}33" stroke="${col}" stroke-width="3"/><path d="M60 80V138" stroke="${col}" stroke-width="3"/></g></svg>`;
 }
 function tick(_,meta){
  try{
