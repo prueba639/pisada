@@ -29,8 +29,8 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid
 .j{fill:#181818;stroke:#c8ff00;stroke-width:4;cursor:pointer}.j.x{fill:#ff1744;stroke:#fff}
 body[data-v=heel] :is(#anat,#mus,#fix,#stick,#snapn,#pisada,#height,#live){display:none}
 body:not([data-v=back]) #pisada{display:none}body:is([data-v=deep],[data-v=sls],[data-v=trend]) #height{opacity:.6}
-body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#go,#heelbar,#height){display:none}
-.pc{display:block;width:100%;border-radius:8px;touch-action:none}.up{display:block;padding:14px;border-radius:10px;background:var(--ac);color:#000;font-weight:800}.up input{display:none}label.f{display:block;text-align:left;margin:6px 0}
+body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#go,#heelbar,#height,#fps){display:none}
+.pc{display:block;position:static;width:100%;height:auto;pointer-events:auto;border-radius:8px;touch-action:manipulation}.pc[hidden]{display:none}.up{display:block;padding:14px;border-radius:10px;background:var(--ac);color:#000;font-weight:800}.up input{display:none}label.f{display:block;text-align:left;margin:6px 0}
 .scan{position:relative;overflow:hidden;border-radius:12px;margin:6px 0}.scan:has(canvas:not([hidden]))::after{content:'';position:absolute;left:0;right:0;height:14%;top:-15%;background:linear-gradient(transparent,#00e5c055);border-bottom:2px solid #00e5c0;animation:scan 3s linear infinite;pointer-events:none}@keyframes scan{to{top:101%}}
 </style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__</small></h2>
 <nav id="tabs"></nav><div id="banner"></div>
@@ -39,7 +39,7 @@ body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#
 <div class="hud" id="live"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
 <div class="hud" id="pisada"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
 <p hidden>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="press">Plataforma de presiones</option><option value="side">Lateral</option></select></p>
-<p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
+<p id="fps">FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <p id="fix"><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
 <p id="stick">Pegatinas en el cuerpo <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
