@@ -29,13 +29,16 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid
 .j{fill:#181818;stroke:#c8ff00;stroke-width:4;cursor:pointer}.j.x{fill:#ff1744;stroke:#fff}
 body[data-v=heel] :is(#anat,#mus,#fix,#stick,#snapn,#pisada,#height,#live){display:none}
 body:not([data-v=back]) #pisada{display:none}body:is([data-v=deep],[data-v=sls],[data-v=trend]) #height{opacity:.6}
+body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#go,#heelbar,#height){display:none}
+.pc{display:block;width:100%;border-radius:8px;touch-action:none}.up{display:block;padding:14px;border-radius:10px;background:var(--ac);color:#000;font-weight:800}.up input{display:none}label.f{display:block;text-align:left;margin:6px 0}
+.scan{position:relative;overflow:hidden;border-radius:12px;margin:6px 0}.scan:has(canvas:not([hidden]))::after{content:'';position:absolute;left:0;right:0;height:14%;top:-15%;background:linear-gradient(transparent,#00e5c055);border-bottom:2px solid #00e5c0;animation:scan 3s linear infinite;pointer-events:none}@keyframes scan{to{top:101%}}
 </style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__</small></h2>
 <nav id="tabs"></nav><div id="banner"></div>
 <input type="file" id="file" accept="video/*">
 <div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
 <div class="hud" id="live"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
 <div class="hud" id="pisada"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
-<p hidden>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="side">Lateral</option></select></p>
+<p hidden>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="press">Plataforma de presiones</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <p id="fix"><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
@@ -266,9 +269,10 @@ function photoPage(){
 }
 $('pdf').onclick=async()=>{
  if(!data)return;
+  
  try{
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
-  doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value,lim:[...lim],hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  doc.addImage(data.press?pressDraw().toDataURL('image/jpeg',.9):draw({...data,name:$('name').value,notes:$('notes').value,lim:[...lim],hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
   if(photos.length){doc.addPage();doc.addImage(photoPage().toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
   const file=new File([doc.output('blob')],'informe-carrera.pdf',{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
@@ -572,7 +576,7 @@ $('view').onchange=setUI;$('h0').onclick=()=>startPlace(0);$('h1').onclick=()=>s
 c.addEventListener('pointerdown',e=>{if(placing===null)return;c.setPointerCapture(e.pointerId);movePoint(e)});
 c.addEventListener('pointermove',e=>{if(placing!==null&&e.buttons)movePoint(e)});
 c.addEventListener('pointerup',()=>{if(placing!==null)endPlace()});
-const TESTS=[['back','🏃 Carrera atrás','#c8ff00','Análisis de pisada, rodilla y pelvis'],['front','🏃 Carrera frente','#c8ff00','Rodilla, pelvis y apoyo'],['side','🏃 Carrera lateral','#c8ff00','Contacto y apoyo del pie'],['deep','🏋️ Deep squat','#ff7a45','Toca las articulaciones limitadas'],['sls','🦵 Single leg squat','#3db8ff','Valgo de rodilla y pie con lupa'],['trend','⚖️ Trendelenburg','#c58bff','Nivel de la pelvis en apoyo monopodal'],['heel','🦶 Heel rise','#ff4d6d','Recorrido del talón']];
+const TESTS=[['back','🏃 Carrera atrás','#c8ff00','Análisis de pisada, rodilla y pelvis'],['front','🏃 Carrera frente','#c8ff00','Rodilla, pelvis y apoyo'],['side','🏃 Carrera lateral','#c8ff00','Contacto y apoyo del pie'],['deep','🏋️ Deep squat','#ff7a45','Toca las articulaciones limitadas'],['sls','🦵 Single leg squat','#3db8ff','Valgo de rodilla y pie con lupa'],['trend','⚖️ Trendelenburg','#c58bff','Nivel de la pelvis en apoyo monopodal'],['heel','🦶 Heel rise','#ff4d6d','Recorrido del talón'],['press','👣 Plataforma de presiones','#00e5c0','Huella estática y dinámica']];
 const lim=new Set();let hist=[];
 const JOINTS=[['Hombro der.',108,92],['Hombro izq.',192,92],['Columna dorsal',150,118],['Zona lumbar',150,158],['Cadera der.',118,192],['Cadera izq.',182,192],['Rodilla der.',62,230],['Rodilla izq.',238,230],['Tobillo der.',96,316],['Tobillo izq.',204,316]];
 function mannequin(){
@@ -584,9 +588,9 @@ function setUI(){
  document.body.dataset.v=view;document.body.style.setProperty('--ac',T[2]);
  $('tabs').innerHTML=TESTS.map(t=>`<button data-t="${t[0]}" class="${t[0]===view?'on':''}" style="--ac:${t[2]}">${t[1]}</button>`).join('');
  $('banner').innerHTML=`${T[1]}<small>${T[3]}</small>`;
- $('panel').innerHTML=view==='deep'?mannequin():view==='trend'?gauge():view==='sls'?'<div class="card">Lupa del pie de apoyo<br><canvas id="lupa" width="300" height="300"></canvas></div><div class="card">Valgo de rodilla en vivo<b id="vnow">—</b><div id="vgraph"></div></div>':'';
+ $('panel').innerHTML=view==='deep'?mannequin():view==='press'?pressPanel():view==='trend'?gauge():view==='sls'?'<div class="card">Lupa del pie de apoyo<br><canvas id="lupa" width="300" height="300"></canvas></div><div class="card">Valgo de rodilla en vivo<b id="vnow">—</b><div id="vgraph"></div></div>':'';
  hist=[];run=null;v.pause();v.playbackRate=1;data=null;$('pdf').hidden=true;$('res').innerHTML='';
- heelMode();if(view!=='heel'&&v.videoWidth&&model)frame();
+ heelMode();if(view==='press')pressShow();else if(view!=='heel'&&v.videoWidth&&model)frame();
 }
 function panelTick(q){
  const view=$('view').value;
@@ -608,6 +612,118 @@ function panelTick(q){
 $('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('view').value=t;setUI()};
 $('panel').onclick=e=>{const j=e.target.dataset.j;if(!j)return;lim.has(j)?lim.delete(j):lim.add(j);$('panel').innerHTML=mannequin()};
 setUI();
+const PR={stat:{title:'Estática',pts:[]},dyn:{title:'Dinámica',pts:[]}};
+const STEPS=['talón IZQUIERDO (borde de atrás)','base de los dedos del pie IZQUIERDO','talón DERECHO (borde de atrás)','base de los dedos del pie DERECHO'];
+function footStats(d,W,H,pts){
+ return[0,1].map(i=>{
+  const A=pts[i*2],B=pts[i*2+1],O=pts[(1-i)*2],O2=pts[(1-i)*2+1],L=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/L,uy=(B.y-A.y)/L;
+  const med=Math.sign(((O.x+O2.x)/2-A.x)*-uy+((O.y+O2.y)/2-A.y)*ux)||1,area=[0,0,0],load=[0,0,0],m=[0,0,0],lat=[0,0,0];let peak=0,peakT=0,peakN=0;
+  const mine=(x,y,P,Q)=>Math.hypot(x-(P.x+Q.x)/2,y-(P.y+Q.y)/2);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const t=((x-A.x)*ux+(y-A.y)*uy)/L;if(t<0||t>1)continue;const side=(x-A.x)*-uy+(y-A.y)*ux;if(Math.abs(side)>L*.38||mine(x,y,A,B)>mine(x,y,O,O2))continue;
+   const n=(y*W+x)*4,r=d[n],gr=d[n+1],b=d[n+2],hi=Math.max(r,gr,b),df=hi-Math.min(r,gr,b);if(hi<60||df<hi*.35)continue;
+   let h=(60*(hi===r?(gr-b)/df:hi===gr?(b-r)/df+2:(r-gr)/df+4)+360)%360;if(h>300)h=0;
+   const w=.15+Math.max(0,240-h)/240,k=Math.min(2,Math.floor(t*3));area[k]++;load[k]+=w;if(w>peak+.02){peak=w;peakT=0;peakN=0}if(w>=peak-.02){peakT+=t;peakN++}(side*med>0?m:lat)[k]+=w;
+  }
+  const sum=a=>a.reduce((p,q)=>p+q,0),A3=sum(area),T=sum(load);
+  if(A3<200)return null;
+  return{peak:peakT/(peakN||1),arch:area[1]/A3,total:T,rear:load[0]/T*100,mid:load[1]/T*100,fore:load[2]/T*100,medial:sum(m)/T*100,foreMed:m[2]/(load[2]||1)*100};
+ });
+}
+const footType=a=>a<=.21?'Cavo':a>=.26?'Plano':'Neutro';
+function findings(f,dyn){
+ const out=[];
+ f.forEach((o,i)=>{const n=i?'derecho':'izquierdo',t=footType(o.arch);
+  if(t==='Cavo')out.push(`Pie ${n} cavo: valorar metatarsalgia, fasciopatía plantar e inestabilidad lateral de tobillo`);
+  if(t==='Plano')out.push(`Pie ${n} plano: valorar disfunción del tibial posterior, fasciopatía plantar y hallux valgus`);
+  if(!dyn&&o.fore>50)out.push(`Sobrecarga de antepié ${n}: valorar metatarsalgia o neuroma de Morton`);
+  if(!dyn&&o.rear>70)out.push(`Sobrecarga de talón ${n}: valorar talalgia`);
+  if(!dyn&&o.peak>.45)out.push(`Máxima presión fuera del talón en el pie ${n} (en estática se espera en el retropié): valorar equino o sobrecarga anterior`);
+  if(dyn&&o.medial>58)out.push(`Carga medial en pie ${n}: patrón compatible con pronación`);
+  if(dyn&&o.medial<42)out.push(`Carga lateral en pie ${n}: patrón compatible con supinación`);
+ });
+ const share=f[0].total/(f[0].total+f[1].total)*100;
+ if(!dyn&&Math.abs(share-50)>3)out.push(`Asimetría de carga hacia el pie ${share>50?'izquierdo':'derecho'}: valorar dismetría o actitud antiálgica`);
+ return out;
+}
+const pressPanel=()=>Object.entries(PR).map(([k,p])=>`<div class="card"><label class="up">📤 Subir huella ${p.title.toLowerCase()}<input type="file" accept="image/*" data-pf="${k}"></label><p id="st-${k}">Foto recta del mapa de colores, con el pie izquierdo a la izquierda.</p><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-mode="${k}:2d">⚡ Tecno</button><button data-mode="${k}:3d">🧊 3D</button><button data-mode="${k}:orig">Original</button></div><div class="scan"><canvas class="pc" id="pc-${k}" data-pc="${k}" hidden></canvas></div><button data-undo="${k}">↩︎ Repetir puntos</button><div id="pr-${k}"></div></div>`).join('');
+const jet=v=>`hsl(${240-240*Math.max(0,Math.min(1,v))},100%,55%)`;
+function field(p){
+ const W=p.base.width,H=p.base.height,d=p.base.getContext('2d').getImageData(0,0,W,H).data;let a=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++){const r=d[i*4],gr=d[i*4+1],b=d[i*4+2],hi=Math.max(r,gr,b),df=hi-Math.min(r,gr,b);if(hi<60||df<hi*.35)continue;let h=(60*(hi===r?(gr-b)/df:hi===gr?(b-r)/df+2:(r-gr)/df+4)+360)%360;if(h>300)h=0;a[i]=.15+Math.max(0,240-h)/240}
+ for(let n=0;n<2;n++)for(const [step,len,lines,ls] of [[1,W,H,W],[W,H,W,1]]){const o=new Float32Array(W*H);for(let l=0;l<lines;l++){let sum=0;const at=i=>i<0||i>=len?0:a[l*ls+i*step];for(let i=-3;i<=3;i++)sum+=at(i);for(let i=0;i<len;i++){o[l*ls+i*step]=sum/7;sum+=at(i+4)-at(i-3)}}a=o}
+ return{a,W,H};
+}
+function tech(p,mode){
+ if(p.cache?.[mode]&&p.cacheFor===p.base)return p.cache[mode];
+ if(p.cacheFor!==p.base){p.field=field(p);p.cache={};p.cacheFor=p.base}
+ const {a,W,H}=p.field,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');
+ x.fillStyle='#05080f';x.fillRect(0,0,W*2,H*2);x.strokeStyle='#00e5c022';x.lineWidth=1;
+ for(let i=0;i<=W*2;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H*2);x.stroke()}for(let j=0;j<=H*2;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W*2,j);x.stroke()}
+ if(mode==='3d'){
+  for(let j=0;j<H;j+=5)for(let i=0;i<W;i+=5){const v=a[j*W+i];if(v<.08)continue;const X=i*2,Y=H*.55+j*1.3,h=v*110;x.fillStyle=`hsl(${240-240*Math.min(1,v)},100%,28%)`;x.fillRect(X,Y-h,7,h);x.fillStyle=jet(v);x.fillRect(X,Y-h-3,7,5)}
+ }else{
+  for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const v=a[j*W+i];if(v<.08)continue;x.fillStyle=jet(Math.floor(v*10)/10);x.fillRect(i*2,j*2,4,4);
+   if(a[j*W+i-3]<.08||a[j*W+i+3]<.08||a[(j-3)*W+i]<.08||a[(j+3)*W+i]<.08){x.fillStyle='#ffffffcc';x.fillRect(i*2,j*2,3,3)}}
+ }
+ const gr=x.createLinearGradient(20,0,220,0);[0,.25,.5,.75,1].forEach(v=>gr.addColorStop(v,jet(v)));x.fillStyle=gr;x.fillRect(20,H*2-30,200,10);x.fillStyle='#fff';x.font='16px system-ui';x.fillText('baja',20,H*2-38);x.fillText('alta',190,H*2-38);
+ return p.cache[mode]=cv;
+}
+function pressPaint(k){
+ const p=PR[k],cv=$('pc-'+k);if(!cv||!p.base)return;cv.hidden=false;const mode=p.pts.length<4&&p.mode==='3d'?'2d':p.mode||'2d';
+ const src=mode==='orig'?p.base:tech(p,mode),z=mode==='orig'?1:2;cv.width=src.width;cv.height=src.height;
+ const x=cv.getContext('2d');x.drawImage(src,0,0);if(mode==='3d')return;x.scale(z,z);x.lineWidth=p.base.width/300;const R=p.base.width/90;
+ p.pts.forEach((q,i)=>{if(i%2){const A=p.pts[i-1],ux=q.x-A.x,uy=q.y-A.y;x.strokeStyle=mode==='orig'?'#000':'#00e5c0';x.setLineDash([R,R/2]);x.beginPath();x.moveTo(A.x,A.y);x.lineTo(q.x,q.y);[0,1/3,2/3,1].forEach(t=>{x.moveTo(A.x+ux*t-uy*.3,A.y+uy*t+ux*.3);x.lineTo(A.x+ux*t+uy*.3,A.y+uy*t-ux*.3)});x.stroke();x.setLineDash([]);
+   const o=p.f?.[(i-1)/2];if(o)[['RP',o.rear],['MP',o.mid],['AP',o.fore]].forEach(([n,val],j)=>{const t=(j+.5)/3,X=A.x+ux*t,Y=A.y+uy*t;x.font=`bold ${R*2.2}px system-ui`;x.textAlign='center';x.fillStyle='#000c';x.fillRect(X-R*4.5,Y-R*1.7,R*9,R*3);x.fillStyle='#fff';x.fillText(`${n} ${val.toFixed(0)}%`,X,Y+R*.6)})}
+  x.fillStyle='#fff';x.strokeStyle='#00e5c0';x.beginPath();x.arc(q.x,q.y,R,0,7);x.fill();x.stroke()});
+ $('st-'+k).textContent=p.pts.length<4?`Toca: ${STEPS[p.pts.length]}`:'Huella analizada';
+}
+function pressRun(k){
+ const p=PR[k],d=p.base.getContext('2d').getImageData(0,0,p.base.width,p.base.height).data,f=footStats(d,p.base.width,p.base.height,p.pts);
+ p.f=null;if(!f[0]||!f[1]){$('pr-'+k).innerHTML='<p>No encontré colores de presión entre esos puntos. Repite los puntos o usa una imagen más clara.</p>';return}
+ p.f=f;pressPaint(k);p.list=findings(f,k==='dyn').map(t=>({t,on:true}));p.type=f.map(o=>footType(o.arch));data={press:true};$('pdf').hidden=false;pressResult(k);
+}
+function pressResult(k){
+ const p=PR[k];if(!p.f||!$('pr-'+k))return;const share=p.f[0].total/(p.f[0].total+p.f[1].total)*100;
+ const col=(o,i)=>`<div class="card">${i?'Derecho':'Izquierdo'}<select data-type="${k}:${i}">${['Cavo','Neutro','Plano'].map(t=>`<option${p.type[i]===t?' selected':''}>${t}</option>`).join('')}</select><small>Índice de arco ${o.arch.toFixed(2)}</small><p>Antepié<b>${o.fore.toFixed(0)}%</b></p><p>Mediopié<b>${o.mid.toFixed(0)}%</b></p><p>Retropié<b>${o.rear.toFixed(0)}%</b></p><p>Carga medial<b>${o.medial.toFixed(0)}%</b></p></div>`;
+ $('pr-'+k).innerHTML=`<div class="two">${p.f.map(col).join('')}</div><p>Reparto: izq. ${share.toFixed(0)}% · der. ${(100-share).toFixed(0)}%</p>${p.list.length?'<p>Posibles patologías a valorar (desmarca las que descartes):</p>'+p.list.map((o,i)=>`<label class="f"><input type="checkbox" data-chk="${k}:${i}"${o.on?' checked':''}> ${o.t}</label>`).join(''):''}<small>Referencia estática: retropié 60% / antepié 40%, reparto entre pies 50/50 (±3%), máxima presión en el talón.${k==='dyn'?' En dinámica revisa en tu software que el centro de presiones salga del talón, avance por el lado del 5.º metatarsiano, cruce hacia el 2.º y termine en el dedo gordo.':''} Fuente: Hurtado, Uso de la baropodometría, Ortho-tips 2006. Hipótesis, no diagnóstico.</small>`;
+}
+function pressShow(){for(const k in PR){pressPaint(k);pressResult(k);if(PR[k].f){data={press:true};$('pdf').hidden=false}}}
+$('panel').addEventListener('change',async e=>{
+ const t=e.target,d=t.dataset;
+ if(d.pf){const f=t.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(err){return say('No pude abrir la imagen.')}
+  const b=document.createElement('canvas'),z=Math.min(1,700/img.naturalWidth);b.width=img.naturalWidth*z;b.height=img.naturalHeight*z;b.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,b.width,b.height);
+  Object.assign(PR[d.pf],{base:b,pts:[],f:null});$('pr-'+d.pf).innerHTML='';pressPaint(d.pf)}
+ if(d.type){const [k,i]=d.type.split(':');PR[k].type[i]=t.value}
+ if(d.chk){const [k,i]=d.chk.split(':');PR[k].list[i].on=t.checked}
+});
+$('panel').addEventListener('click',e=>{
+ const d=e.target.dataset;
+ if(d.mode){const [k,m]=d.mode.split(':');PR[k].mode=m;if(m==='3d'&&PR[k].pts.length<4)say('El 3D se activa tras marcar los 4 puntos.');pressPaint(k)}
+ if(d.undo){Object.assign(PR[d.undo],{pts:[],f:null});$('pr-'+d.undo).innerHTML='';pressPaint(d.undo)}
+ if(d.pc){const p=PR[d.pc],b=e.target.getBoundingClientRect();if(p.pts.length>=4)return;
+  p.pts.push({x:(e.clientX-b.left)*p.base.width/b.width,y:(e.clientY-b.top)*p.base.height/b.height});pressPaint(d.pc);if(p.pts.length===4)pressRun(d.pc)}
+});
+function pressDraw(){
+ const k=document.createElement('canvas');k.width=1240;k.height=1754;const x=k.getContext('2d');
+ const text=(t,a,b,size=26,col='#17222e',bold='')=>{x.fillStyle=col;x.font=`${bold} ${size}px system-ui,sans-serif`;x.fillText(t,a,b)};
+ x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#0d0d0d';x.fillRect(0,0,1240,150);
+ text('CARLOS SALES LAB',60,75,52,'#c8ff00','italic 900');text(`Plataforma de presiones · ${$('name').value||'Sin nombre'} · ${new Date().toLocaleDateString('es')}`,60,125,28,'#fff');
+ let y=200;const all=[];
+ for(const [key,p] of Object.entries(PR)){
+  if(!p.f)continue;text(p.title,60,y+10,36,'#17222e','bold');
+  const cv=document.createElement('canvas');cv.width=p.base.width;cv.height=p.base.height;const t=tech(p,'2d');cv.width=t.width;cv.height=t.height;cv.getContext('2d').drawImage(t,0,0);
+  const z=Math.min(500/cv.width,500/cv.height);x.drawImage(cv,60,y+30,cv.width*z,cv.height*z);
+  p.f.forEach((o,i)=>{const a=600+i*300;text(i?'Derecho':'Izquierdo',a,y+60,30,'#5b6775','bold');text(p.type[i],a,y+110,44,'#0a8f7a','bold');
+   [['Índice de arco',o.arch.toFixed(2)],['Antepié',o.fore.toFixed(0)+'%'],['Mediopié',o.mid.toFixed(0)+'%'],['Retropié',o.rear.toFixed(0)+'%'],['Carga medial',o.medial.toFixed(0)+'%']].forEach(([n,val],j)=>text(`${n}: ${val}`,a,y+170+j*50))});
+  p.list.filter(o=>o.on).forEach(o=>all.push(`${p.title}: ${o.t}`));y+=580;
+ }
+ const wrap=t=>{let line='';x.font='24px system-ui,sans-serif';t.split(' ').forEach(w=>{if(x.measureText(line+w).width>1120&&line){text(line,60,y,24);y+=32;line=''}line+=w+' '});text(line,60,y,24);y+=38};
+ if(all.length){text('A valorar',60,y+10,32,'#17222e','bold');y+=50;all.forEach(wrap)}
+ if($('notes').value)wrap('Observaciones: '+$('notes').value);
+ text('Referencia: Hurtado A. Uso de la baropodometría. Ortho-tips 2006;2(4). Estimación por color, no es un diagnóstico.',60,1720,22,'#5b6775');
+ return k;
+}
 function tick(_,meta){
  try{
   const p=$('view').value==='heel'?(trackHeels(),null):frame();
