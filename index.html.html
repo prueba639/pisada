@@ -21,18 +21,28 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid
 .pair{display:flex;gap:4px;align-items:flex-start}.pair .box{flex:1;min-width:0}.pair #a{flex:1;min-width:0;width:50%;max-height:none;margin-top:12px}.pair #a[hidden]{display:none}
 .box #a{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;margin:0;background:none;pointer-events:none}.box #a[hidden]{display:none}
 #thumbs img{width:23%;margin:1%;border-radius:6px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0}#tabs button{flex:none;border:1px solid #333;background:#181818;color:#fff;border-radius:30px;padding:9px 14px}#tabs button.on{background:var(--ac);color:#000;border-color:var(--ac)}
+#banner{font:italic 900 22px system-ui;text-transform:uppercase;padding:14px;margin:6px 0 10px;border-radius:14px;background:linear-gradient(100deg,var(--ac),transparent 85%)}#banner small{display:block;font:500 13px system-ui;text-transform:none}
+#panel>.card{animation:in .35s ease;border-top-color:var(--ac)}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#lupa{width:220px;height:220px;border-radius:50%;border:8px solid var(--ac);box-shadow:0 0 0 4px #000,0 10px 30px #000;position:static;pointer-events:auto}
+#needle{transition:transform .35s cubic-bezier(.3,1.8,.5,1);transform-origin:150px 150px}.sway{animation:sway 2.4s ease-in-out infinite;transform-origin:150px 150px}@keyframes sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.j{fill:#181818;stroke:#c8ff00;stroke-width:4;cursor:pointer}.j.x{fill:#ff1744;stroke:#fff}
+body[data-v=heel] :is(#anat,#mus,#fix,#stick,#snapn,#pisada,#height,#live){display:none}
+body:not([data-v=back]) #pisada{display:none}body:is([data-v=deep],[data-v=sls],[data-v=trend]) #height{opacity:.6}
 </style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__</small></h2>
+<nav id="tabs"></nav><div id="banner"></div>
 <input type="file" id="file" accept="video/*">
 <div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
-<div class="hud"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
-<div class="hud"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
-<p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="side">Lateral</option></select></p>
+<div class="hud" id="live"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
+<div class="hud" id="pisada"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
+<p hidden>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
-<p><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
-<p>Pegatinas en el cuerpo <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
+<p id="fix"><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
+<p id="stick">Pegatinas en el cuerpo <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
 <small id="snapn"></small><button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
 <div id="heelbar" class="hud" hidden><button id="h0">📍 Talón izq.</button><button id="h1">📍 Talón der.</button></div>
+<div id="panel"></div>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p>Fotos para el informe (máx. 4) <input type="file" id="photos" accept="image/*" multiple></p><div id="thumbs"></div>
 <p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
@@ -228,6 +238,7 @@ function draw(d){
  let yy=y+40;
  if(d.view==='back')yy=wrap(`Pisada: izquierda ${kind(eff(d.l.tval,1)).t.toLowerCase()}, derecha ${kind(eff(d.r.tval,-1)).t.toLowerCase()}.`,60,yy,1120,26);
  yy=wrap(d.view==='heel'?`Heel rise (criterio del evaluador): izquierda ${d.hrL||'sin marcar'}, derecha ${d.hrR||'sin marcar'}.`:d.verdict,60,yy,1120,26);
+ if(d.view==='deep'&&d.lim?.length)yy=wrap('Articulaciones limitadas (evaluador): '+d.lim.join(', ')+'.',60,yy,1120,26);
  if(d.notes)wrap('Observaciones: '+d.notes,60,yy+10,1120,26);
  text('Semáforo y tipo de pisada: criterios orientativos a partir de vídeo 2D. No es un diagnóstico.',60,1700,22,'#5b6775');
  text('carlossalespodo__',1180,1735,24,'#0d0d0d','right','bold');
@@ -257,7 +268,7 @@ $('pdf').onclick=async()=>{
  if(!data)return;
  try{
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
-  doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value,hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value,lim:[...lim],hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
   if(photos.length){doc.addPage();doc.addImage(photoPage().toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
   const file=new File([doc.output('blob')],'informe-carrera.pdf',{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
@@ -509,7 +520,7 @@ function snap(lm){
 }
 let recent=[[],[]];
 function live(q){
- markers(q);
+ markers(q);panelTick(q);
  const view=$('view').value;document.querySelector?.('.hud')?.toggleAttribute('hidden',view==='side'||view==='front'||view==='heel');
  if(view==='sls'){$('tL').textContent='Valgo de rodilla';$('tR').textContent='Tronco';$('hL').style&&($('hL').style.color=$('hR').style.color='');$('hL').textContent=kneeDev(q,q[27].y>q[28].y).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
  if(view==='deep'){$('tL').textContent='Rodilla izq.';$('tR').textContent='Rodilla der.';$('hL').textContent=kneeDev(q,true).toFixed(0)+'°';$('hR').textContent=kneeDev(q,false).toFixed(0)+'°';return}
@@ -557,10 +568,46 @@ function extras(F,dt,view){
  const card=$(hud+'c'),a=card&&card.dataset.a!==''?+card.dataset.a:NaN,k=kind(eff(a,sg));
  $(hud).textContent=k.t;$(hud).style.color=k.c;if(card)card.innerHTML=heel(a,sg);
 });
-$('view').onchange=heelMode;$('h0').onclick=()=>startPlace(0);$('h1').onclick=()=>startPlace(1);
+$('view').onchange=setUI;$('h0').onclick=()=>startPlace(0);$('h1').onclick=()=>startPlace(1);
 c.addEventListener('pointerdown',e=>{if(placing===null)return;c.setPointerCapture(e.pointerId);movePoint(e)});
 c.addEventListener('pointermove',e=>{if(placing!==null&&e.buttons)movePoint(e)});
 c.addEventListener('pointerup',()=>{if(placing!==null)endPlace()});
+const TESTS=[['back','🏃 Carrera atrás','#c8ff00','Análisis de pisada, rodilla y pelvis'],['front','🏃 Carrera frente','#c8ff00','Rodilla, pelvis y apoyo'],['side','🏃 Carrera lateral','#c8ff00','Contacto y apoyo del pie'],['deep','🏋️ Deep squat','#ff7a45','Toca las articulaciones limitadas'],['sls','🦵 Single leg squat','#3db8ff','Valgo de rodilla y pie con lupa'],['trend','⚖️ Trendelenburg','#c58bff','Nivel de la pelvis en apoyo monopodal'],['heel','🦶 Heel rise','#ff4d6d','Recorrido del talón']];
+const lim=new Set();let hist=[];
+const JOINTS=[['Hombro der.',108,92],['Hombro izq.',192,92],['Columna dorsal',150,118],['Zona lumbar',150,158],['Cadera der.',118,192],['Cadera izq.',182,192],['Rodilla der.',62,230],['Rodilla izq.',238,230],['Tobillo der.',96,316],['Tobillo izq.',204,316]];
+function mannequin(){
+ return `<div class="card"><b>Movilidad</b><svg viewBox="0 0 300 350" style="max-width:340px" role="group" aria-label="Muñeco en sentadilla"><g stroke="#8b93a7" stroke-linecap="round" fill="none"><path d="M118 192L62 230L96 316M182 192L238 230L204 316" stroke-width="26"/><path d="M96 316H66M204 316H234" stroke-width="18"/><path d="M108 92L150 100L192 92M150 100V180M118 192H182" stroke-width="30"/><path d="M108 92L72 140L128 150M192 92L228 140L172 150" stroke-width="16"/></g><circle cx="150" cy="48" r="30" fill="#8b93a7"/>${JOINTS.map(([n,x,y])=>`<circle class="j${lim.has(n)?' x':''}" data-j="${n}" cx="${x}" cy="${y}" r="13" tabindex="0" role="button" aria-label="${n}" aria-pressed="${lim.has(n)}"/>`).join('')}<text x="12" y="345" fill="#888">Der.</text><text x="262" y="345" fill="#888">Izq.</text></svg><p id="limlist">${lim.size?'🔴 '+[...lim].join(' · '):'Toca un círculo para marcarlo como limitado'}</p></div>`;
+}
+const gauge=()=>`<div class="card">Inclinómetro pélvico<svg viewBox="0 0 300 180" style="max-width:360px"><path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="#3ddc84" stroke-width="18"/><path d="M30 150A120 120 0 0 1 90 46M210 46A120 120 0 0 1 270 150" fill="none" stroke="#ff4d6d" stroke-width="18"/>${[-60,-30,0,30,60].map(a=>`<path d="M150 42V56" stroke="#fff" stroke-width="3" transform="rotate(${a} 150 150)"/>`).join('')}<g id="needle"><g id="swing" class="sway"><path d="M145 150L150 40L155 150Z" fill="#fff"/></g></g><circle cx="150" cy="150" r="14" fill="#c58bff"/></svg><b id="tdeg">—</b><span id="tside">Dale a play</span></div>`;
+function setUI(){
+ const view=$('view').value,T=TESTS.find(t=>t[0]===view);
+ document.body.dataset.v=view;document.body.style.setProperty('--ac',T[2]);
+ $('tabs').innerHTML=TESTS.map(t=>`<button data-t="${t[0]}" class="${t[0]===view?'on':''}" style="--ac:${t[2]}">${t[1]}</button>`).join('');
+ $('banner').innerHTML=`${T[1]}<small>${T[3]}</small>`;
+ $('panel').innerHTML=view==='deep'?mannequin():view==='trend'?gauge():view==='sls'?'<div class="card">Lupa del pie de apoyo<br><canvas id="lupa" width="300" height="300"></canvas></div><div class="card">Valgo de rodilla en vivo<b id="vnow">—</b><div id="vgraph"></div></div>':'';
+ hist=[];run=null;v.pause();v.playbackRate=1;data=null;$('pdf').hidden=true;$('res').innerHTML='';
+ heelMode();if(view!=='heel'&&v.videoWidth&&model)frame();
+}
+function panelTick(q){
+ const view=$('view').value;
+ if(view==='trend'&&$('needle')){
+  const [A,B]=q[23].x<q[24].x?[q[23],q[24]]:[q[24],q[23]],d=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;
+  $('swing').setAttribute('class','');$('needle').style.transform=`rotate(${Math.max(-80,Math.min(80,d*6))}deg)`;
+  $('tdeg').textContent=Math.abs(d).toFixed(1)+'°';$('tside').textContent=Math.abs(d)<2?'Pelvis nivelada':`Más baja a la ${d>0?'derecha':'izquierda'} de la imagen`;
+ }
+ if(view==='sls'&&$('lupa')){
+  const L=q[27].y>q[28].y,k=q[L?25:26],a=q[L?27:28],size=Math.max(60,Math.hypot(k.x-a.x,k.y-a.y)*.8),x=$('lupa').getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,300,300);x.drawImage(v,a.x-size/2,a.y-size*.45,size,size,0,0,300,300);
+  x.strokeStyle='#ffffff99';x.setLineDash([8,8]);x.beginPath();x.moveTo(150,0);x.lineTo(150,300);x.stroke();
+  const d=kneeDev(q,L);hist.push(d);if(hist.length>150)hist.shift();
+  const col=d>15?'#ff4d6d':d>8?'#ffd23f':'#3ddc84',Y=n=>100-Math.max(-10,Math.min(30,n))*2.5;
+  $('vnow').textContent=d.toFixed(0)+'°';$('vnow').style.color=col;
+  $('vgraph').innerHTML=`<svg class="wide" viewBox="0 0 300 130"><rect width="300" height="${Y(15)}" fill="#ff4d6d22"/><rect y="${Y(15)}" width="300" height="${Y(8)-Y(15)}" fill="#ffd23f22"/><rect y="${Y(8)}" width="300" height="${130-Y(8)}" fill="#3ddc8422"/><path d="M0 ${Y(0)}H300" stroke="#fff6" stroke-dasharray="4 4"/><polyline fill="none" stroke="${col}" stroke-width="3" points="${hist.map((n,i)=>(i*2)+','+Y(n)).join(' ')}"/></svg>`;
+ }
+}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('view').value=t;setUI()};
+$('panel').onclick=e=>{const j=e.target.dataset.j;if(!j)return;lim.has(j)?lim.delete(j):lim.add(j);$('panel').innerHTML=mannequin()};
+setUI();
 function tick(_,meta){
  try{
   const p=$('view').value==='heel'?(trackHeels(),null):frame();
@@ -589,7 +636,7 @@ function finish(){
  data={cad,l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
 }
 v.onended=finish;
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];HP=[null,null];data=null;lastQ=null;recent=[[],[]];fix={};shown=null;if(editing)$('edit').onclick();$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];HP=[null,null];data=null;lastQ=null;recent=[[],[]];hist=[];lim.clear();setTimeout(setUI);fix={};shown=null;if(editing)$('edit').onclick();$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
 v.onerror=()=>say('No se puede abrir este video. Usa MP4 o MOV.');
 $('go').onclick=()=>{
  if($('view').value==='heel')return goHeel();
