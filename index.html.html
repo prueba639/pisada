@@ -19,9 +19,11 @@ button{font-weight:800;font-style:italic;text-transform:uppercase}#go,#pdf,#anat
 .two .card:nth-child(2) b{color:#ff5a1f}.bar i{background:#c8ff00}#msg{color:#c8ff00}#a{display:block;width:100%;max-height:70vh;object-fit:contain;background:#050505;border-radius:8px}#a[hidden]{display:none}
 textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid #444;background:#1a1a1a;color:#fff}.hud[hidden]{display:none}.card b{font-size:24px}
 .pair{display:flex;gap:4px;align-items:flex-start}.pair .box{flex:1;min-width:0}.pair #a{flex:1;min-width:0;width:50%;max-height:none;margin-top:12px}.pair #a[hidden]{display:none}
+.box #a{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;margin:0;background:none;pointer-events:none}.box #a[hidden]{display:none}
+#thumbs img{width:23%;margin:1%;border-radius:6px}
 </style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__</small></h2>
 <input type="file" id="file" accept="video/*">
-<div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div><canvas id="a" hidden></canvas></div>
+<div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
 <div class="hud"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
 <div class="hud"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
 <p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="side">Lateral</option></select></p>
@@ -30,7 +32,8 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid
 <p><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
 <p>Pegatinas en el pie <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
 <button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
-<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
+<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p>Fotos para el informe (máx. 4) <input type="file" id="photos" accept="image/*" multiple></p><div id="thumbs"></div>
+<p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
@@ -225,11 +228,32 @@ function draw(d){
  text('carlossalespodo__',1180,1735,24,'#0d0d0d','right','bold');
  return k;
 }
+let photos=[];
+$('photos').onchange=async e=>{
+ photos=[];$('thumbs').innerHTML='';
+ for(const f of [...e.target.files].slice(0,4)){
+  const img=new Image();img.src=URL.createObjectURL(f);
+  try{await img.decode();photos.push(img);$('thumbs').appendChild(img)}catch(err){say('No pude abrir una de las fotos.')}
+ }
+};
+function photoPage(){
+ const k=document.createElement('canvas');k.width=1240;k.height=1754;const x=k.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#0d0d0d';x.fillRect(0,0,1240,130);
+ x.fillStyle='#c8ff00';x.font='italic 900 48px system-ui,sans-serif';x.fillText('Fotografías',60,85);
+ const one=photos.length<3;
+ photos.forEach((img,i)=>{
+  const W=one?1120:545,H=photos.length===1?1500:one?740:770,X=one?60:60+(i%2)*575,Y=170+(one?i*770:Math.floor(i/2)*790);
+  const f=Math.min(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*f,h=img.naturalHeight*f;
+  x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);
+ });
+ return k;
+}
 $('pdf').onclick=async()=>{
  if(!data)return;
  try{
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
   doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  if(photos.length){doc.addPage();doc.addImage(photoPage().toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
   const file=new File([doc.output('blob')],'informe-carrera.pdf',{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
  }catch(e){if(e.name!=='AbortError')say('No se pudo crear el PDF: '+e.message)}
@@ -299,7 +323,7 @@ function muscles(q,x){
 function anatomy(q){
  const a=$('a');lastQ=q;if(a.hidden)return;
  if(a.width!==c.width||a.height!==c.height){a.width=c.width;a.height=c.height}
- const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);x.drawImage(v,0,0,a.width,a.height);
+ const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);
  if(amode==='muscles')return muscles(q,x);
  const mix=(p,r,t)=>({x:p.x+(r.x-p.x)*t,y:p.y+(r.y-p.y)*t}),dist=(p,r)=>Math.hypot(p.x-r.x,p.y-r.y),ok=(...i)=>i.every(k=>q[k].v>.4);
  const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100;
@@ -340,6 +364,7 @@ function anatomy(q){
 }
 function view3(m){const a=$('a'),same=!a.hidden&&amode===m;amode=m;a.hidden=same;$('on').textContent='';$('onnote').hidden=same||m!=='muscles';
  $('anat').textContent=!same&&m==='bones'?'Ocultar huesos':'🦴 Ver huesos';$('mus').textContent=!same&&m==='muscles'?'Ocultar músculos':'💪 Ver músculos';
+ $('c').style.opacity=same?1:0;
  if(!same){if(lastQ)anatomy(lastQ);else say('Dale a play para ver el movimiento.')}}
 $('anat').onclick=()=>view3('bones');$('mus').onclick=()=>view3('muscles');
 let fix={},editing=false,drag=null,shown=null;
@@ -355,7 +380,7 @@ const at2=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*c.wi
 c.onpointerdown=e=>{if(!editing||!shown)return;const p=at2(e);let best=c.width/12;drag=null;for(let i=23;i<33;i++){const d=Math.hypot(shown.q[i].x-p.x,shown.q[i].y-p.y);if(d<best){best=d;drag=i}}if(drag!==null)c.setPointerCapture(e.pointerId)};
 c.onpointermove=e=>{if(drag===null)return;const p=at2(e),r=shown.raw[drag],{ex,ey,d}=axis(shown.raw,drag),dx=p.x-r.x,dy=p.y-r.y;fix[drag]=[(dx*ex+dy*ey)/d,(dy*ex-dx*ey)/d];frame();dots()};
 c.onpointerup=c.onpointercancel=()=>{drag=null};
-$('edit').onclick=()=>{if(run||!v.videoWidth)return say('Carga un video y espera a que termine el análisis.');editing=!editing;v.pause();v.controls=!editing;c.style.pointerEvents=editing?'auto':'none';c.style.touchAction=editing?'none':'auto';$('edit').textContent=editing?'✅ Terminar corrección':'✏️ Corregir puntos';frame();dots();say(editing?'Arrastra los puntos naranjas a su sitio.':'Correcciones guardadas. Toca Analizar.')};
+$('edit').onclick=()=>{if(!$('a').hidden)view3(amode);if(run||!v.videoWidth)return say('Carga un video y espera a que termine el análisis.');editing=!editing;v.pause();v.controls=!editing;c.style.pointerEvents=editing?'auto':'none';c.style.touchAction=editing?'none':'auto';$('edit').textContent=editing?'✅ Terminar corrección':'✏️ Corregir puntos';frame();dots();say(editing?'Arrastra los puntos naranjas a su sitio.':'Correcciones guardadas. Toca Analizar.')};
 $('clear').onclick=()=>{fix={};if(v.videoWidth){frame();dots()}say('Correcciones borradas.')};
 const off=document.createElement('canvas');
 function blobs(d,w,h,hue){
