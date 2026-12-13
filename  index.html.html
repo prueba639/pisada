@@ -1,9 +1,9 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pisada 2</title><style>
+<title>Carlos Sales Lab</title><style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:12px;background:#121a23;color:#e8eef4;font:16px system-ui,sans-serif}
 .box{position:relative;margin:8px 0}video{display:block;width:100%}canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 button,select,input{font:inherit;padding:10px;border-radius:10px;border:1px solid #34465a;background:#1b2632;color:#e8eef4}input[type=number]{width:75px}
-#go{width:100%;background:#1f5fd1;margin:8px 0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #34465a;padding:8px;text-align:left}#msg{color:#6da2ff}
+#pdf{width:100%;background:#7b3fe4;margin:8px 0}#go{width:100%;background:#1f5fd1;margin:8px 0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #34465a;padding:8px;text-align:left}#msg{color:#6da2ff}
 body{background:radial-gradient(circle at 20% 0,#1b2150,#05060f 60%) fixed}
 h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
 .box,.card{border:1px solid #38f2c255;border-radius:14px;overflow:hidden;box-shadow:0 0 22px #38f2c225}
@@ -11,20 +11,61 @@ h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
 .card b{display:block;font-size:26px;color:#38f2c2}.card svg{width:100%;max-width:150px}.card svg.wide{max-width:none;display:block;margin:6px 0}
 .bar{height:8px;background:#222b4d;border-radius:4px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:#38f2c2}
 .two .card:nth-child(2) b{color:#c58bff}.two .card:nth-child(2) i{background:#c58bff}
-</style></head><body><h2>🛰️ Pisada Lab</h2>
+body{background:linear-gradient(160deg,#111 0,#0a0a0a 60%,#1a1f00) fixed;color:#fff}
+h2{font:italic 900 28px/1.1 system-ui,sans-serif;text-transform:uppercase;text-shadow:none;border-left:10px solid #c8ff00;padding-left:10px}
+button{font-weight:800;font-style:italic;text-transform:uppercase}#go,#pdf,#anat,#mus{width:100%;border:0;color:#0a0a0a;background:#c8ff00;margin:8px 0}
+#pdf{background:#ff5a1f}#anat,#mus{background:#fff}button,select,input{border-radius:6px}select,input{background:#1a1a1a;border-color:#444}
+.box,.card{border:0;border-top:4px solid #c8ff00;border-radius:8px;box-shadow:none}.card{background:#181818}.card b,.two .card:nth-child(2) b{font-style:italic;color:#c8ff00}
+.two .card:nth-child(2) b{color:#ff5a1f}.bar i{background:#c8ff00}#msg{color:#c8ff00}#a{display:block;width:100%;max-height:70vh;object-fit:contain;background:#050505;border-radius:8px}#a[hidden]{display:none}
+textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid #444;background:#1a1a1a;color:#fff}.hud[hidden]{display:none}.card b{font-size:24px}
+.pair{display:flex;gap:4px;align-items:flex-start}.pair .box{flex:1;min-width:0}.pair #a{flex:1;min-width:0;width:50%;max-height:none;margin-top:12px}.pair #a[hidden]{display:none}
+.box #a{position:absolute;left:0;top:0;width:100%;height:100%;max-height:none;margin:0;background:none;pointer-events:none}.box #a[hidden]{display:none}
+#thumbs img{width:23%;margin:1%;border-radius:6px}
+#tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0}#tabs button{flex:none;border:1px solid #333;background:#181818;color:#fff;border-radius:30px;padding:9px 14px}#tabs button.on{background:var(--ac);color:#000;border-color:var(--ac)}
+#banner{font:italic 900 22px system-ui;text-transform:uppercase;padding:14px;margin:6px 0 10px;border-radius:14px;background:linear-gradient(100deg,var(--ac),transparent 85%)}#banner small{display:block;font:500 13px system-ui;text-transform:none}
+#panel>.card{animation:in .35s ease;border-top-color:var(--ac)}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#lupa{width:220px;height:220px;border-radius:50%;border:8px solid var(--ac);box-shadow:0 0 0 4px #000,0 10px 30px #000;position:static;pointer-events:auto}
+#needle{transition:transform .35s cubic-bezier(.3,1.8,.5,1);transform-origin:150px 150px}.sway{animation:sway 2.4s ease-in-out infinite;transform-origin:150px 150px}@keyframes sway{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+.j{fill:#181818;stroke:#c8ff00;stroke-width:4;cursor:pointer}.j.x{fill:#ff1744;stroke:#fff}
+body[data-v=heel] :is(#anat,#mus,#fix,#stick,#snapn,#pisada,#height,#live){display:none}
+body:not([data-v=back]) #pisada{display:none}body:is([data-v=deep],[data-v=sls],[data-v=trend]) #height{opacity:.6}
+body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#go,#heelbar,#height,#fps){display:none}
+.pc{display:block;position:static;width:100%;height:auto;pointer-events:auto;border-radius:8px;touch-action:manipulation}.pc[hidden]{display:none}.up{display:block;padding:14px;border-radius:10px;background:var(--ac);color:#000;font-weight:800}.up input{display:none}label.f{display:block;text-align:left;margin:6px 0}
+.scan{position:relative;overflow:hidden;border-radius:12px;margin:6px 0}.scan:has(canvas:not([hidden]))::after{content:'';position:absolute;left:0;right:0;height:14%;top:-15%;background:linear-gradient(transparent,#00e5c055);border-bottom:2px solid #00e5c0;animation:scan 3s linear infinite;pointer-events:none}@keyframes scan{to{top:101%}}
+</style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__ · v18</small></h2>
+<nav id="tabs"></nav><div id="banner"></div>
 <input type="file" id="file" accept="video/*">
-<div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div>
-<div class="hud"><div class="card">Retropié izq.<b id="hL">—</b></div><div class="card">Retropié der.<b id="hR">—</b></div></div>
-<p>Vista <select id="view"><option value="back">Posterior</option><option value="side">Lateral</option></select></p>
-<p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
-<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div>
+<div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
+<div class="hud" id="live"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
+<div class="hud" id="pisada"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
+<p hidden>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="press">Plataforma de presiones</option><option value="side">Lateral</option></select></p>
+<p id="fps">FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
+<p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
+<p id="fix"><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
+<p id="stick">Pegatinas en el cuerpo <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
+<small id="snapn"></small><button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
+<div id="heelbar" class="hud" hidden><button id="h0">📍 Talón izq.</button><button id="h1">📍 Talón der.</button></div>
+<div id="panel"></div>
+<button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p>Fotos para el informe (máx. 4) <input type="file" id="photos" accept="image/*" multiple></p><div id="thumbs"></div>
+<p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script type="module">
 const $=id=>document.getElementById(id),v=$('v'),c=$('c'),g=c.getContext('2d'),say=s=>$('msg').textContent=s;
 let model,run=null,last=-1;
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const ang=(p,q)=>Math.atan2(q.x-p.x,q.y-p.y)*180/Math.PI;
 
+function rowsFor(view){
+ if(view==='heel')return[['rise','Elevación del talón','% imagen'],['shift','Desvío hacia dentro (+)','% de la subida']];
+ if(view==='trend')return[['drop','Caída de pelvis (media)','°'],['dropmax','Caída de pelvis (máxima)','°'],['lean','Inclinación de tronco','°']];
+ if(view==='deep')return[['val','Valgo de rodilla','°'],['lean','Inclinación lateral de tronco','°'],['shift','Desplazamiento de pelvis','% pierna'],['depth','Profundidad','% pierna']];
+ const gct=['gct','Tiempo de contacto','ms'],fr=[['drop','Caída de pelvis','°'],['lean','Inclinación de tronco','°'],['width','Pie respecto a línea media','% pierna']];
+ if(view==='sls')return[['val','Valgo de rodilla','°'],['lean','Inclinación de tronco','°'],['drop','Caída de pelvis','°'],['depth','Profundidad','% pierna']];
+ if(view==='side')return[gct,['foot','Ángulo del pie al apoyar','°']];
+ if(view==='front')return[gct,['val','Valgo de rodilla en apoyo','°'],...fr];
+ return[gct,['val','Valgo de rodilla al despegue','°'],...fr];
+}
 function stances(F,L,dt){
  const ids=L?[23,25,27,29,31]:[24,26,28,30,32];
  const ok=f=>f&&ids.every(i=>f[i].v>.5);
@@ -35,21 +76,34 @@ function stances(F,L,dt){
  const leg=mean(F.filter(ok).map(f=>f[ids[2]].y-f[ids[0]].y));
  const out=[];let cur=[],first=0;
  y.concat(null).forEach((n,i)=>{
-  if(n!==null&&n>ground-leg*.05){if(!cur.length)first=i;cur.push(ids.map(k=>F[i][k]))}
-  else{const d=cur.length*dt;if(d>.1&&d<.45&&first>0&&i<y.length)out.push(cur);cur=[]}
+  if(n!==null&&n>ground-leg*.05){if(!cur.length)first=i;cur.push([...ids.map(k=>F[i][k]),F[i]])}
+  else{const d=cur.length*dt;if(d>.1&&d<.45&&first>0&&i<y.length){cur.start=first;out.push(cur)}cur=[]}
  });
  return out;
 }
 
 function measure(S,L,dt,view){
- const sign=L?1:-1;
+ const sign=(L?1:-1)*(view==='front'?-1:1);
  const list=S.map(s=>{
   const m={gct:s.length*dt*1000};
   if(view==='side'){
    const [, , ,h,t]=s[0];m.foot=Math.atan2(h.y-t.y,Math.abs(t.x-h.x))*180/Math.PI;return m;
   }
-  const a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
-  const sm=a.map((_,i)=>mean(a.slice(Math.max(0,i-2),i+3)));
+  const mid=s.slice(Math.floor(s.length*.3),Math.ceil(s.length*.7));
+  const dev=([hip,k,an])=>Math.sign(k.x-(hip.x+(an.x-hip.x)*(k.y-hip.y)/(an.y-hip.y)))*sign*Math.abs((ang(hip,k)-ang(k,an)+540)%360-180);
+  const extra=mid.map(([hip,,an,,,f])=>{
+   const o=f[L?24:23],hx=(f[23].x+f[24].x)/2,hy=(f[23].y+f[24].y)/2,sx=(f[11].x+f[12].x)/2,sy=(f[11].y+f[12].y)/2,leg=Math.abs(an.y-hip.y)||1;
+   return{drop:Math.atan((o.y-hip.y)/(Math.abs(o.x-hip.x)||1))*180/Math.PI,lean:Math.abs(Math.atan2(sx-hx,hy-sy))*180/Math.PI,width:(an.x-hx)*Math.sign(hip.x-hx)/leg*100};
+  });
+  ['drop','lean','width'].forEach(k=>m[k]=mean(extra.map(e=>e[k])));
+  if(view==='front'){m.val=mean(mid.map(dev));return m}
+  let a;
+  if(s[0][5]?.mk){let last;const raw=s.map(r=>r[5].mk?.[L?0:1]);if(raw.filter(Number.isFinite).length<s.length*.6)return m;a=raw.map(n=>Number.isFinite(n)?last=n:last);const f0=a.find(Number.isFinite);a=a.map(n=>n??f0)}
+  else a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
+  const med=x=>[...x].sort((p,q)=>p-q)[Math.floor(x.length/2)];
+  const clean=a.map((_,i)=>med(a.slice(Math.max(0,i-2),i+3)));
+  const sm=clean.map((_,i)=>mean(clean.slice(Math.max(0,i-2),i+3)));
+  m.tval=mean(sm.slice(Math.floor(sm.length*.3),Math.ceil(sm.length*.7)));
   const early=sm.slice(0,Math.ceil(sm.length*.6)),max=Math.max(...early),i=early.indexOf(max);
   m.pro=max-sm[0];if(i>0)m.vel=m.pro/(i*dt);
   m.val=mean(s.slice(Math.floor(s.length*.75)).map(([hip,k,an])=>{
@@ -60,16 +114,14 @@ function measure(S,L,dt,view){
   return m;
  });
  const r={n:list.length};
- ['gct','foot','pro','vel','val'].forEach(k=>{const x=list.map(m=>m[k]).filter(Number.isFinite);if(x.length)r[k]=mean(x)});
+ ['gct','foot','pro','vel','tval','val','drop','lean','width'].forEach(k=>{const x=list.map(m=>m[k]).filter(Number.isFinite);if(x.length){x.sort((a,b)=>a-b);r[k]=(x[Math.floor((x.length-1)/2)]+x[Math.floor(x.length/2)])/2}});
  return r;
 }
 
 function report(F,dt,view){
  const l=measure(stances(F,true,dt),true,dt,view),r=measure(stances(F,false,dt),false,dt,view);
  if(!l.n&&!r.n)return say('No detecté apoyos. Revisa que se vean los dos pies y que los FPS sean correctos.');
- const rows=view==='side'
-  ?[['gct','Tiempo de contacto','ms'],['foot','Ángulo del pie al apoyar','°']]
-  :[['gct','Tiempo de contacto','ms'],['pro','Pronación','°'],['vel','Velocidad de pronación','°/s'],['val','Valgo de rodilla al despegue','°']];
+ const rows=rowsFor(view);
  const diff=[];
  rows.forEach(([k,name])=>{
   if(l[k]===undefined||r[k]===undefined)return;
@@ -77,10 +129,10 @@ function report(F,dt,view){
   const big=k==='gct'?d/((l[k]+r[k])/2)>.08:k==='vel'?d/Math.max(Math.abs(l[k]),Math.abs(r[k]),1)>.25:d>4;
   if(big)diff.push(name.toLowerCase());
  });
- const verdict=l.n<3||r.n<3?'Faltan apoyos para juzgar (mínimo 3 por pierna)':diff.length?'Posible disimetría en: '+diff.join(', '):'No se observa disimetría clara';
+ const verdict=l.n<3||r.n<3?'Faltan apoyos para juzgar (mínimo 3 por pierna)':diff.length?'Posible disimetría en: '+diff.join(', '):'';
  const card=(o,name,sg,col,other)=>{
   let h=`<div class="card">${name} (${o.n} apoyos)`;
-  if(view==='back'&&o.pro!==undefined)h+=foot(o.pro,sg,col);
+  if(view==='back')h+=`<div id="h${sg>0?'L':'R'}c" data-a="${o.tval??''}">${heel(o.tval,sg)}</div>`;
   rows.forEach(([k,label,u])=>{
    if(o[k]===undefined){h+=`<p>${label}<b>—</b></p>`;return}
    const max=Math.max(Math.abs(o[k]),Math.abs(other[k]||0),1);
@@ -89,7 +141,7 @@ function report(F,dt,view){
   });
   return h+'</div>';
  };
- $('res').innerHTML=`<div class="two">${card(l,'Izquierda',1,'#38f2c2',r)}${card(r,'Derecha',-1,'#c58bff',l)}</div><div class="card"><b>${diff.length?'⚠️':'🪐'}</b>${verdict}</div>`;
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierda',1,'#38f2c2',r)}${card(r,'Derecha',-1,'#c58bff',l)}</div>${verdict?`<div class="card"><b>⚠️</b>${verdict}</div>`:''}`;
  say('Análisis terminado.');
 }
 
@@ -100,36 +152,400 @@ function frame(){
  const lm=model.detectForVideo(v,last).landmarks[0];
  g.clearRect(0,0,c.width,c.height);
  if(!lm)return null;
+ applyFix(lm);
+ snap(lm);
  neon(lm);
  const q=lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}));
- live(q);return q;
+ anatomy(q);live(q);return q;
 }
 function neon(lm){
  const u=c.width/100,P=i=>[lm[i].x*c.width,lm[i].y*c.height],seen=i=>lm[i].visibility>.5;
- const col=(a,b=a)=>a%2&&b%2?'#2ff5ff':!(a%2)&&!(b%2)?'#d16bff':'#ffffff';
- g.lineCap='round';g.globalCompositeOperation='lighter';
- [[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]].forEach(([a,b])=>{
+ const col=(a,b=a)=>a%2&&b%2?'#c8ff00':!(a%2)&&!(b%2)?'#ff7a45':'#ffffff';
+ g.lineCap='round';
+ [[11,12],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28]].forEach(([a,b])=>{
   if(!seen(a)||!seen(b))return;
-  [[u*3.2,'22'],[u*1.6,'66'],[u*.5,'ff']].forEach(([w,al])=>{g.lineWidth=w;g.strokeStyle=col(a,b)+al;g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()});
+  [[u*1.1,'#00000088'],[u*.55,col(a,b)]].forEach(([w,st])=>{g.lineWidth=w;g.strokeStyle=st;g.beginPath();g.moveTo(...P(a));g.lineTo(...P(b));g.stroke()});
  });
- for(let i=11;i<33;i++){
-  if(!seen(i)||(i>16&&i<23))continue;
-  const [x,y]=P(i),big=i>=23&&i<=28;
-  g.fillStyle=col(i)+'44';g.beginPath();g.arc(x,y,u*(big?2.4:1.4),0,7);g.fill();
-  g.strokeStyle=col(i);g.lineWidth=u*.35;g.beginPath();g.arc(x,y,u*(big?1.5:.9),0,7);g.stroke();
-  g.fillStyle='#fff';g.beginPath();g.arc(x,y,u*.45,0,7);g.fill();
+ [[27,29,31],[28,30,32]].forEach(([a,h,t])=>{if(![a,h,t].every(seen))return;const [ax,ay]=P(a),[hx,hy]=P(h),[tx,ty]=P(t),len=Math.max(Math.hypot(tx-hx,ty-hy),u*4);
+  g.fillStyle=col(a)+'66';g.strokeStyle=col(a);g.lineWidth=u*.4;g.beginPath();g.ellipse((hx+tx)/2,(hy+ty)/2,len/2+u,u*1.8,Math.atan2(ty-hy,tx-hx),0,7);g.fill();g.stroke();
+  g.lineWidth=u*.55;g.beginPath();g.moveTo(ax,ay);g.lineTo((hx+tx)/2,(hy+ty)/2);g.stroke()});
+ [11,12,23,24,25,26,27,28].forEach(i=>{if(!seen(i))return;g.fillStyle='#fff';g.strokeStyle=col(i);g.lineWidth=u*.4;g.beginPath();g.arc(...P(i),u,0,7);g.fill();g.stroke()});
+ if([11,12,23,24].every(seen))sacrum(lm);
+ if([23,24,25,26,27,28].every(seen))guides(lm.map(p=>({x:p.x*c.width,y:p.y*c.height})));
+}
+let trail=[],data=null;
+const sac=q=>({x:(q[23].x+q[24].x)/2*.9+(q[11].x+q[12].x)/2*.1,y:(q[23].y+q[24].y)/2*.9+(q[11].y+q[12].y)/2*.1});
+function sacrum(lm){
+ const p=sac(lm),x=p.x*c.width,y=p.y*c.height,u=c.width/100;
+ trail.push([x,y]);if(trail.length>90)trail.shift();
+ g.strokeStyle='#ffd23f';g.lineWidth=u*.6;g.beginPath();trail.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke();
+ g.fillStyle='#ffd23f';g.beginPath();g.arc(x,y,u*1.6,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=u*.4;g.stroke();
+}
+function pelvis(F,dt,height){
+ const ok=f=>f&&[11,12,23,24,27,28].every(i=>f[i].v>.5),good=F.filter(ok);
+ if(good.length<20)return null;
+ const leg=mean(good.map(f=>(f[27].y+f[28].y-f[23].y-f[24].y)/2));
+ const k=height>0?height*.48/leg:100/leg,unit=height>0?'cm':'% de pierna';
+ const pts=F.map(f=>ok(f)?sac(f):null),win=Math.round(.8/dt);
+ const amp=key=>{const r=[];for(let i=0;i+win<=pts.length;i+=win){const a=pts.slice(i,i+win).filter(Boolean).map(p=>p[key]);if(a.length>win*.7)r.push((Math.max(...a)-Math.min(...a))*k)}r.sort((a,b)=>a-b);return r.length?r[Math.floor(r.length/2)]:null};
+ const x0=mean(pts.filter(Boolean).map(p=>p.x)),y0=mean(pts.filter(Boolean).map(p=>p.y));
+ return{unit,vert:amp('y'),lat:amp('x'),x:pts.map(p=>p?(p.x-x0)*k:NaN),y:pts.map(p=>p?(y0-p.y)*k:NaN),tilt:F.map(f=>ok(f)?Math.atan((f[24].y-f[23].y)/Math.abs(f[24].x-f[23].x||1))*180/Math.PI:NaN)};
+}
+const num=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'—';
+function pelvisCards(P,view){
+ if(!P)return'<div class="card">Pelvis: no se vio lo suficiente (hombros, caderas y tobillos).</div>';
+ const side=view==='side';
+ return `<div class="two"><div class="card">Oscilación vertical<b>${num(P.vert)}</b>${P.unit}</div><div class="card">${side?'Vaivén adelante-atrás':'Oscilación lateral'}<b>${num(P.lat)}</b>${P.unit}</div></div>`;
+}
+function draw(d){
+ const k=document.createElement('canvas');k.width=1240;k.height=1754;const x=k.getContext('2d');
+ const box=(a,b,w,h,col,r=18)=>{x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()};
+ const text=(t,a,b,size=28,col='#17222e',al='left',st='')=>{x.fillStyle=col;x.font=`${st||(size>30?'bold':'')} ${size}px system-ui,sans-serif`;x.textAlign=al;x.fillText(t,a,b)};
+ const wrap=(t,a,b,w,size)=>{let line='';x.font=`${size}px system-ui,sans-serif`;t.split(/\s+/).forEach(word=>{if(x.measureText(line+word).width>w&&line){text(line,a,b,size);b+=size*1.4;line=''}line+=word+' '});text(line,a,b,size);return b+size*1.4};
+ box(0,0,1240,1754,'#ffffff',0);
+ box(0,0,1240,190,'#0d0d0d',0);box(0,190,1240,10,'#c8ff00',0);
+ text('CARLOS SALES LAB',60,85,56,'#c8ff00','left','italic 900');
+ text('@carlossalespodo__',1180,85,28,'#ffffff','right');
+ text(`${d.name||'Sin nombre'}  ·  ${new Date().toLocaleDateString('es')}  ·  ${{back:'Carrera, vista posterior',front:'Carrera, vista anterior',side:'Carrera, vista lateral',heel:'Heel rise test',sls:'Single leg squat',trend:'Test de Trendelenburg',deep:'Deep squat'}[d.view]}${d.cad?'  ·  '+d.cad+' pasos/min':''}`,60,145,28,'#ffffff');
+ let y=250;
+ if(d.view==='back'){
+  text('Tipo de pisada',60,y,38);
+  [[d.l,'Pie izquierdo',60,1],[d.r,'Pie derecho',640,-1]].forEach(([o,title,a,sg])=>{
+   const t=kind(eff(o.tval,sg));box(a,y+25,540,350,'#f4f5f7');box(a,y+25,540,10,t.c,4);
+   x.save();x.translate(a+40,y+50);x.scale(1.65,1.65);x.fillStyle='#e8b99a';x.fill(new Path2D(LEG));
+   x.save();x.translate(60,95);x.rotate(t.r*sg*Math.PI/180);x.translate(-60,-95);x.fillStyle='#dca283';x.fill(new Path2D(HEEL));x.strokeStyle=t.c;x.lineWidth=4;x.stroke(new Path2D('M60 96V166'));x.restore();
+   x.strokeStyle=t.c;x.lineWidth=4;x.stroke(new Path2D('M60 4V96'));x.strokeStyle='#777';x.stroke(new Path2D('M15 174H105'));x.restore();
+   text(title,a+270,y+160,28,'#5b6775');text(t.t,a+270,y+220,48,t.c);
+  });
+  y+=450;
  }
- g.globalCompositeOperation='source-over';
+ if(d.shot){const f=Math.min(400/d.shot.width,540/d.shot.height);x.drawImage(d.shot,60,y,d.shot.width*f,d.shot.height*f)}
+ text('Izquierda',970,y+20,28,'#17222e','right','bold');text('Derecha',1180,y+20,28,'#17222e','right','bold');
+ const limits={val:[8,15],lean:[8,15],drop:[3,5],dropmax:[5,8],shift:[4,8]},rows=rowsFor(d.view);
+ rows.forEach(([key,n,u],i)=>{
+  const yy=y+85+i*88;box(500,yy-48,690,76,i%2?'#ffffff':'#f4f5f7',10);text(n,520,yy,24);
+  [[d.l[key],970],[d.r[key],1180]].forEach(([val,a])=>{
+   text(`${num(val,u==='°'?1:0)} ${u==='% pierna'?'%':u}`,a,yy,30,'#17222e','right','bold');
+   const lim=limits[key];if(lim&&Number.isFinite(val)){x.fillStyle=Math.abs(val)>lim[1]?'#e5383b':Math.abs(val)>lim[0]?'#f2b705':'#2bb673';x.beginPath();x.arc(a-135,yy-10,9,0,7);x.fill()}
+  });
+ });
+ y+=580;
+ const P=d.P;
+ if(P){
+  text('Pelvis',60,y,34);text(`Vertical ${num(P.vert)} ${P.unit}  ·  ${d.view==='side'?'Adelante-atrás':'Lateral'} ${num(P.lat)} ${P.unit}`,200,y,26,'#5b6775');
+  box(60,y+20,1120,150,'#f4f5f7');const fin=P.y.filter(Number.isFinite),lo=Math.min(...fin),span=Math.max(...fin)-lo||1;
+  x.strokeStyle='#0d0d0d';x.lineWidth=3;x.beginPath();let pen=false;P.y.forEach((n,i)=>{if(!Number.isFinite(n)){pen=false;return}const a=75+i/(P.y.length-1)*1090,b=y+155-(n-lo)/span*120;pen?x.lineTo(a,b):x.moveTo(a,b);pen=true});x.stroke();
+  y+=215;
+ }
+ text('Conclusiones',60,y,34);
+ let yy=y+40;
+ if(d.view==='back')yy=wrap(`Pisada: izquierda ${kind(eff(d.l.tval,1)).t.toLowerCase()}, derecha ${kind(eff(d.r.tval,-1)).t.toLowerCase()}.`,60,yy,1120,26);
+ yy=wrap(d.view==='heel'?`Heel rise (criterio del evaluador): izquierda ${d.hrL||'sin marcar'}, derecha ${d.hrR||'sin marcar'}.`:d.verdict,60,yy,1120,26);
+ if(d.view==='deep'&&d.lim?.length)yy=wrap('Articulaciones limitadas (evaluador): '+d.lim.join(', ')+'.',60,yy,1120,26);
+ if(d.notes)wrap('Observaciones: '+d.notes,60,yy+10,1120,26);
+ text('Semáforo y tipo de pisada: criterios orientativos a partir de vídeo 2D. No es un diagnóstico.',60,1700,22,'#5b6775');
+ text('carlossalespodo__',1180,1735,24,'#0d0d0d','right','bold');
+ return k;
 }
-function live(q){
- [['hL',25,27,29,1],['hR',26,28,30,-1]].forEach(([id,k,a,h,sg])=>{
-  const ok=$('view').value==='back'&&[k,a,h].every(i=>q[i].v>.5);
-  $(id).textContent=ok?((sg*(ang(q[k],q[a])-ang(q[a],q[h]))+540)%360-180).toFixed(0)+'°':'—';
+let photos=[];
+$('photos').onchange=async e=>{
+ photos=[];$('thumbs').innerHTML='';
+ for(const f of [...e.target.files].slice(0,4)){
+  const img=new Image();img.src=URL.createObjectURL(f);
+  try{await img.decode();photos.push(img);$('thumbs').appendChild(img)}catch(err){say('No pude abrir una de las fotos.')}
+ }
+};
+function photoPage(){
+ const k=document.createElement('canvas');k.width=1240;k.height=1754;const x=k.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#0d0d0d';x.fillRect(0,0,1240,130);
+ x.fillStyle='#c8ff00';x.font='italic 900 48px system-ui,sans-serif';x.fillText('Fotografías',60,85);
+ const one=photos.length<3;
+ photos.forEach((img,i)=>{
+  const W=one?1120:545,H=photos.length===1?1500:one?740:770,X=one?60:60+(i%2)*575,Y=170+(one?i*770:Math.floor(i/2)*790);
+  const f=Math.min(W/img.naturalWidth,H/img.naturalHeight),w=img.naturalWidth*f,h=img.naturalHeight*f;
+  x.drawImage(img,X+(W-w)/2,Y+(H-h)/2,w,h);
+ });
+ return k;
+}
+$('pdf').onclick=async()=>{
+ if(!data)return;
+  
+ try{
+  const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
+  doc.addImage(data.press?pressDraw().toDataURL('image/jpeg',.9):draw({...data,name:$('name').value,notes:$('notes').value,lim:[...lim],hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  if(photos.length){doc.addPage();doc.addImage(photoPage().toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
+  const file=new File([doc.output('blob')],'informe-carrera.pdf',{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
+ }catch(e){if(e.name!=='AbortError')say('No se pudo crear el PDF: '+e.message)}
+};
+const kneeDev=(f,L)=>{const [h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>f[i]);return Math.sign(k.x-(h.x+(a.x-h.x)*(k.y-h.y)/((a.y-h.y)||1)))*(L?-1:1)*Math.abs((ang(h,k)-ang(k,a)+540)%360-180)};
+const trunk=f=>Math.abs(Math.atan2((f[11].x+f[12].x-f[23].x-f[24].x)/2,(f[23].y+f[24].y-f[11].y-f[12].y)/2))*180/Math.PI;
+function guides(q){
+ const view=$('view').value,u=c.width/100;
+ if(view==='side')return;
+ if(view==='heel')return;
+ g.setLineDash([u*2,u*1.5]);g.strokeStyle='#ffffffcc';g.lineWidth=u*.5;
+ const mx=(q[23].x+q[24].x)/2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx,c.height);g.stroke();g.setLineDash([]);
+ if(view==='trend')return incl(q);
+ if(view==='deep'){[[23,25,27,true],[24,26,28,false]].forEach(([h,k,a,L])=>{const d=kneeDev(q,L);g.strokeStyle=d>15?'#ff4d6d':d>8?'#ffd23f':'#3dff8b';g.lineWidth=u;g.beginPath();g.moveTo(q[h].x,q[h].y);g.lineTo(q[a].x,q[a].y);g.stroke();g.beginPath();g.arc(q[k].x,q[k].y,u*3.5,0,7);g.stroke()});return}
+ if(view!=='sls')return;
+ const L=q[27].y>q[28].y,[h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>q[i]),d=kneeDev(q,L),col=d>15?'#ff4d6d':d>8?'#ffd23f':'#3dff8b';
+ g.strokeStyle=col;g.lineWidth=u;g.beginPath();g.moveTo(h.x,h.y);g.lineTo(a.x,a.y);g.stroke();
+ g.lineWidth=u*.8;g.beginPath();g.arc(k.x,k.y,u*4,0,7);g.stroke();
+ g.font=`bold ${u*5}px system-ui`;g.fillStyle=col;g.fillText(d.toFixed(0)+'°',Math.min(k.x+u*5,c.width-u*14),k.y);
+}
+let HP=[null,null],placing=null,t0=0;
+const sm=document.createElement('canvas');
+function gray(){const W=360,H=Math.round(W*v.videoHeight/v.videoWidth);sm.width=W;sm.height=H;const x=sm.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);const d=x.getImageData(0,0,W,H).data,a=new Float32Array(W*H);for(let i=0;i<a.length;i++)a[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;return{a,W,H}}
+function patch(G,x,y,R=12){const o=[];for(let j=-R;j<=R;j+=2)for(let i=-R;i<=R;i+=2)o.push(G.a[Math.min(G.H-1,Math.max(0,y+j))*G.W+Math.min(G.W-1,Math.max(0,x+i))]);const m=o.reduce((p,q)=>p+q,0)/o.length;return o.map(n=>n-m)}
+function match(G,p){
+ let best=1e18,bx=p.x,by=p.y;
+ for(let dy=-18;dy<=18;dy++)for(let dx=-9;dx<=9;dx++){const q=patch(G,p.x+dx,p.y+dy);let e=0;for(let i=0;i<q.length;i++)e+=(q[i]-p.tpl[i])**2;e*=1+(dx*dx+dy*dy)*.0004;if(e<best){best=e;bx=p.x+dx;by=p.y+dy}}
+ p.x=Math.max(0,Math.min(G.W-1,bx));p.y=Math.max(0,Math.min(G.H-1,by));
+}
+function drawHeels(){
+ if(c.width!==v.videoWidth){c.width=v.videoWidth;c.height=v.videoHeight}
+ g.clearRect(0,0,c.width,c.height);const f=c.width/360,u=c.width/100;
+ HP.forEach((p,i)=>{if(!p)return;const col=i?'#ff7a45':'#c8ff00';
+  g.strokeStyle=col;g.lineWidth=u*.7;g.beginPath();p.path.forEach((t,n)=>n?g.lineTo(t.x*f,t.y*f):g.moveTo(t.x*f,t.y*f));g.stroke();
+  g.setLineDash([u,u]);g.lineWidth=u*.3;g.beginPath();g.moveTo(p.x0*f,p.y0*f-u*25);g.lineTo(p.x0*f,p.y0*f+u*5);g.stroke();g.setLineDash([]);
+  g.fillStyle='#ff1744';g.strokeStyle='#fff';g.lineWidth=u*.4;g.beginPath();g.arc(p.x*f,p.y*f,u*1.8,0,7);g.fill();g.stroke()});
+}
+function trackHeels(){
+ if(v.paused||placing!==null||!HP.some(Boolean))return;
+ const G=gray();HP.forEach(p=>{if(!p)return;match(G,p);p.path.push({x:p.x,y:p.y});if(p.path.length>900)p.path.shift()});drawHeels();
+}
+const rewind=()=>HP.forEach(p=>{if(p){p.x=p.x0;p.y=p.y0;p.path=[]}});
+function heelMode(){
+ const on=$('view').value==='heel';$('heelbar').hidden=!on;placing=null;HP=[null,null];
+ g.clearRect(0,0,c.width,c.height);c.style.opacity=1;c.style.pointerEvents='none';v.controls=true;$('a').hidden=true;
+ if(on)say('Pausa con los talones apoyados y toca 📍 para colocar cada punto.');
+}
+function startPlace(i){
+ if(run||!v.videoWidth)return say('Carga un video primero.');
+ v.pause();placing=i;v.controls=false;c.style.pointerEvents='auto';c.style.touchAction='none';drawHeels();say('Toca el centro del talón '+(i?'derecho':'izquierdo')+' y arrástralo para ajustarlo.');
+}
+function movePoint(e){
+ const b=c.getBoundingClientRect(),x=Math.round((e.clientX-b.left)/b.width*360),y=Math.round((e.clientY-b.top)/b.width*360);
+ HP[placing]={x,y,x0:x,y0:y,path:[]};drawHeels();
+}
+function endPlace(){
+ const p=HP[placing];if(!p)return;p.tpl=patch(gray(),p.x,p.y);t0=v.currentTime;
+ HP.forEach((q,i)=>{if(q&&i!==placing){q.tpl=patch(gray(),q.x0,q.y0)}});
+ placing=null;v.controls=true;c.style.pointerEvents='none';say('Punto colocado. Dale a play o toca Analizar.');
+}
+function goHeel(){
+ if(!HP.some(Boolean))return say('Coloca primero el punto en el talón con 📍.');
+ rewind();run={heel:true};$('res').innerHTML='';data=null;$('pdf').hidden=true;v.currentTime=t0;v.playbackRate=.5;v.play();
+}
+function reportHeel(){
+ const res=HP.map((p,i)=>{
+  if(!p||p.path.length<10)return{};
+  const ys=p.path.map(t=>t.y).sort((a,b)=>a-b),top=ys[Math.floor(ys.length*.05)],rise=p.y0-top;
+  if(rise<6)return{};
+  const up=p.path.filter(t=>t.y<top+rise*.25),x=up.reduce((a,t)=>a+t.x,0)/up.length,inward=(x-p.x0)*(i?-1:1);
+  return{n:1,rise:rise/(360*v.videoHeight/v.videoWidth)*100,shift:inward/rise*100};
+ });
+ const [l,r]=res;
+ if(!l.n&&!r.n)return say('El punto no subió. Colócalo con el talón apoyado y vuelve a intentarlo.');
+ const card=(o,name,id,i)=>HP[i]?`<div class="card">${name}${o.n?rowsFor('heel').map(([k,n,un])=>`<p>${n}<b>${num(o[k])} ${un}</b></p>`).join(''):'<p>No se detectó elevación</p>'}<p>Resultado <select id="${id}"><option value="">Sin marcar</option><option>Positivo</option><option>Negativo</option></select></p></div>`:'';
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierdo','hrL',0)}${card(r,'Derecho','hrR',1)}</div>`+chart('Altura del talón',HP[0]?HP[0].path.map(t=>-t.y):[],HP[1]?HP[1].path.map(t=>-t.y):[]);
+ const shot=document.createElement('canvas');shot.width=c.width;shot.height=c.height;const x=shot.getContext('2d');x.drawImage(v,0,0,c.width,c.height);x.drawImage(c,0,0);
+ data={l,r,P:null,view:'heel',shot,verdict:'',name:$('name').value};$('pdf').hidden=false;say('Análisis terminado. Marca positivo o negativo.');
+}
+function incl(q){
+ const u=c.width/100,A=q[23].x<q[24].x?q[23]:q[24],B=A===q[23]?q[24]:q[23],cx=(A.x+B.x)/2,cy=(A.y+B.y)/2;
+ const t=Math.atan2(B.y-A.y,B.x-A.x),d=t*180/Math.PI,col=Math.abs(d)>5?'#ff4d6d':Math.abs(d)>3?'#ffd23f':'#3dff8b',R=u*20;
+ g.fillStyle='#000000aa';g.beginPath();g.arc(cx,cy,R,Math.PI,0);g.fill();
+ g.strokeStyle='#ffffff';g.lineWidth=u*.3;for(let a=-30;a<=30;a+=5){const r=(a*3-90)*Math.PI/180,k=a%10?.9:.83;g.beginPath();g.moveTo(cx+Math.cos(r)*R*k,cy+Math.sin(r)*R*k);g.lineTo(cx+Math.cos(r)*R,cy+Math.sin(r)*R);g.stroke()}
+ const n=(Math.max(-30,Math.min(30,d))*3-90)*Math.PI/180;g.strokeStyle=col;g.lineWidth=u;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(n)*R*.82,cy+Math.sin(n)*R*.82);g.stroke();
+ g.setLineDash([u*1.5,u]);g.strokeStyle='#fff';g.lineWidth=u*.4;g.beginPath();g.moveTo(cx-R*1.3,cy);g.lineTo(cx+R*1.3,cy);g.stroke();g.setLineDash([]);
+ g.strokeStyle=col;g.lineWidth=u*1.2;g.beginPath();g.moveTo(cx-Math.cos(t)*R*1.2,cy-Math.sin(t)*R*1.2);g.lineTo(cx+Math.cos(t)*R*1.2,cy+Math.sin(t)*R*1.2);g.stroke();
+ g.font=`italic 900 ${u*8}px system-ui`;g.textAlign='center';g.fillStyle=col;g.fillText(Math.abs(d).toFixed(1)+'°',cx,cy-R-u*3);g.textAlign='left';
+}
+function reportTest(F,dt,shot,view){
+ const good=F.filter(f=>f&&[11,12,23,24,25,26,27,28].every(i=>f[i].v>.5));
+ if(good.length<20)return say('Debe verse el cuerpo entero, de hombros a pies.');
+ const leg=mean(good.map(f=>Math.max(f[27].y-f[23].y,f[28].y-f[24].y)));
+ const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor((b.length-1)*p)]};
+ const hipDrop=(f,L)=>Math.atan((f[L?24:23].y-f[L?23:24].y)/(Math.abs(f[24].x-f[23].x)||1))*180/Math.PI;
+ const squat=(set,L)=>{
+  const hi=L?23:24,ys=set.map(f=>f[hi].y),base=pct(good.map(f=>f[hi].y),.05),low=pct(ys,.95);
+  if(low-base<leg*.04)return null;
+  return{deep:set.filter(f=>f[hi].y>base+(low-base)*.7),depth:(low-base)/leg*100};
+ };
+ let l={},r={};
+ if(view==='deep'){
+  const q=squat(good,true);if(!q)return say('No detecté la sentadilla. Empieza de pie y baja.');
+  const common={n:1,depth:q.depth,lean:mean(q.deep.map(trunk)),shift:mean(q.deep.map(f=>Math.abs((f[23].x+f[24].x-f[27].x-f[28].x)/2)/leg*100))};
+  l={...common,val:mean(q.deep.map(f=>kneeDev(f,true)))};r={...common,val:mean(q.deep.map(f=>kneeDev(f,false)))};
+ }else{
+  const both=good.filter(f=>Math.abs(f[27].y-f[28].y)<leg*.04),base=L=>both.length>5?mean(both.map(f=>hipDrop(f,L))):0;
+  [true,false].forEach(L=>{
+   const set=good.filter(f=>f[L?27:28].y-f[L?28:27].y>leg*.08);
+   if(set.length<10)return;
+   let o;
+   if(view==='sls'){const q=squat(set,L);if(!q)return;o={n:1,depth:q.depth,val:mean(q.deep.map(f=>kneeDev(f,L))),lean:mean(q.deep.map(trunk)),drop:mean(q.deep.map(f=>hipDrop(f,L)))-base(L)}}
+   else{const d=set.map(f=>hipDrop(f,L)-base(L));o={n:1,drop:mean(d),dropmax:pct(d,.95),lean:mean(set.map(trunk))}}
+   L?l=o:r=o;
+  });
+  if(!l.n&&!r.n)return say(view==='sls'?'No detecté la sentadilla sobre una pierna.':'No detecté el apoyo sobre una pierna. Levanta un pie claramente.');
+ }
+ const limits={val:[8,15],lean:[8,15],drop:[3,5],dropmax:[5,8],shift:[4,8]};
+ const light=(k,v)=>{const m=limits[k];return!m||!Number.isFinite(v)?'':Math.abs(v)>m[1]?'🔴':Math.abs(v)>m[0]?'🟡':'🟢'};
+ const card=(o,name)=>`<div class="card">${name}${rowsFor(view).map(([k,n,u])=>`<p>${n}<b>${light(k,o[k])} ${num(o[k])} ${u}</b></p>`).join('')}</div>`;
+ const flags=[];
+ [[l,'izquierda'],[r,'derecha']].forEach(([o,n])=>{
+  if(!o.n)return;
+  if(view==='trend'){if(o.drop>5)flags.push(`Trendelenburg positivo con apoyo en la pierna ${n}`);else if(o.lean>10)flags.push(`posible compensación con el tronco (${n})`)}
+  else if(o.val>8)flags.push(`valgo en la rodilla ${n}`);
+ });
+ const verdict=flags.join('; ');
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierda')}${card(r,'Derecha')}</div><div class="card">${verdict}${verdict?"<br>":""}<small>Umbrales orientativos, no es un diagnóstico.${view!=='deep'&&!(l.n&&r.n)?' Solo se detectó una pierna.':''}</small></div>`;
+ data={l,r,P:pelvis(F,dt,+$('height').value),view,shot,verdict,name:$('name').value};
+ $('pdf').hidden=false;say('Análisis terminado.');
+}
+let lastQ=null,amode='bones';const act={};
+function muscles(q,x){
+ const back=q[11].x<q[12].x,vw=$('view').value,sls=['sls','trend','deep'].includes(vw);
+ const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+ const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100,on=[];
+ const body=(a,b,w)=>{x.lineCap='round';x.strokeStyle='#2a2a33';x.lineWidth=w;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()};
+ x.fillStyle='#2a2a33';x.beginPath();[11,12,24,23].forEach((i,n)=>n?x.lineTo(q[i].x,q[i].y):x.moveTo(q[i].x,q[i].y));x.closePath();x.fill();
+ [[11,13],[13,15],[12,14],[14,16]].forEach(([a,b])=>body(q[a],q[b],u*9));
+ [[23,25,27,31],[24,26,28,32]].forEach(([h,k,a,t])=>{body(q[h],q[k],u*20);body(q[k],q[a],u*13);body(q[a],q[t],u*7)});
+ x.beginPath();x.fillStyle='#2a2a33';x.arc(q[0].x,q[0].y,T*.18,0,7);x.fill();
+ const belly=(a,b,w,v,off=0)=>{const d=dist(a,b)||1,nx=-(b.y-a.y)/d,ny=(b.x-a.x)/d,m={x:(a.x+b.x)/2+nx*off,y:(a.y+b.y)/2+ny*off},ang2=Math.atan2(b.y-a.y,b.x-a.x);
+  const c1=`rgb(${Math.round(95+160*v)},${Math.round(45+150*Math.max(0,v-.5)*2)},${Math.round(55-20*v)})`;
+  if(v>.55){x.fillStyle=`rgba(255,120,20,${(v-.4)*.45})`;x.beginPath();x.ellipse(m.x,m.y,d*.6,w*1.6,ang2,0,7);x.fill()}
+  x.fillStyle=c1;x.beginPath();x.ellipse(m.x,m.y,d/2,w,ang2,0,7);x.fill();x.strokeStyle='#00000066';x.lineWidth=u*.6;[-.4,0,.4].forEach(f=>{x.beginPath();x.moveTo(a.x+nx*off,a.y+ny*off);x.quadraticCurveTo(m.x+nx*w*f*2,m.y+ny*w*f*2,b.x+nx*off,b.y+ny*off);x.stroke()})};
+ const leg=(a,b)=>dist(q[a[0]],q[a[1]])+dist(q[a[1]],q[b]);
+ [['izq.',23,25,27,29,31,28],['der.',24,26,28,30,32,27]].forEach(([side,h,k,a,he,t,other])=>{
+  const len=leg([h,k],a)||1,stance=vw==='deep'?true:sls?q[a].y>=q[other].y:q[a].y>q[other].y-len*.05;
+  const bent=Math.max(0,Math.min(1,(1-(q[a].y-q[h].y)/len)*4));
+  const tg=sls?(stance?{quad:.4+bent*.6,glu:.4+bent*.5,med:.8,ham:.3+bent*.3,calf:.45,tib:.35,flex:.2}:{quad:.2,glu:.15,med:.2,ham:.35,calf:.15,tib:.25,flex:.6})
+   :stance?{quad:.6+bent*.4,glu:.75,med:.9,ham:.45,calf:.9,tib:.25,flex:.15}:{quad:.25,glu:.2,med:.25,ham:.75,calf:.2,tib:.8,flex:.75};
+  const A=act[side]??={};for(const key in tg)A[key]=(A[key]??tg[key])*.65+tg[key]*.35;
+  const H=q[h],K=q[k],An=q[a],w=u*7,out=Math.sign(H.x-hp.x)||1;
+  if(back){belly(mix(hp,sh,.08),mix(H,K,.2),u*12,A.glu);belly(mix(mix(H,sh,.18),H,.1),mix(H,K,.08),u*5,A.med);belly(mix(H,K,.2),mix(H,K,.97),w*.75,A.ham,u*3.5);belly(mix(H,K,.2),mix(H,K,.97),w*.75,A.ham,-u*3.5);belly(K,mix(K,An,.6),u*4.5,A.calf,u*2.8);belly(K,mix(K,An,.6),u*4.5,A.calf,-u*2.8);belly(mix(K,An,.55),An,u*1.8,A.calf*.6)}
+  else{belly(mix(hp,sh,.25),mix(H,K,.18),u*3.5,A.flex);belly(mix(H,sh,.1),mix(H,K,.12),u*4.5,A.med);belly(mix(H,K,.08),mix(H,K,.93),w,A.quad,u*out*2.5);belly(mix(H,K,.35),mix(H,K,.98),w*.55,A.quad,-u*out*5);belly(mix(K,An,.05),mix(K,An,.75),u*4,A.tib,u*out*1.5);belly(An,mix(An,q[t],.7),u*2,A.tib)}
+  const names=back?{glu:'glúteo mayor',med:'glúteo medio',ham:'isquiotibiales',calf:'gemelos'}:{quad:'cuádriceps',med:'glúteo medio',tib:'tibial anterior',flex:'flexor de cadera'};
+  const list=Object.keys(names).filter(n=>A[n]>.6).map(n=>names[n]);if(list.length)on.push(`${side} ${list.join(', ')}`);
+ });
+ if(back){belly(mix(hp,sh,.15),mix(hp,sh,.75),u*5,.45,u*5);belly(mix(hp,sh,.15),mix(hp,sh,.75),u*5,.45,-u*5);belly(mix(sh,hp,.45),mix(sh,q[0],.4),u*10,.3)}
+ else{for(let i=0;i<3;i++)[-1,1].forEach(d=>belly(mix(sh,hp,.45+i*.16),mix(sh,hp,.58+i*.16),u*5,.45,d*u*6));[11,12].forEach(i=>belly(q[i],mix(sh,hp,.3),u*8,.3))}
+ [11,12].forEach(i=>belly(q[i],mix(q[i],q[i+2],.4),u*6,.35));
+ $('on').textContent=on.length?'Activos (estimado): '+on.join(' · '):'';
+}
+function anatomy(q){
+ const a=$('a');lastQ=q;if(a.hidden)return;
+ if(a.width!==c.width||a.height!==c.height){a.width=c.width;a.height=c.height}
+ const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);
+ if(amode==='muscles')return muscles(q,x);
+ const mix=(p,r,t)=>({x:p.x+(r.x-p.x)*t,y:p.y+(r.y-p.y)*t}),dist=(p,r)=>Math.hypot(p.x-r.x,p.y-r.y),ok=(...i)=>i.every(k=>q[k].v>.4);
+ const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100;
+ x.lineCap='round';x.lineJoin='round';
+ const back=q[11].x<q[12].x;
+ const ball=(p,r)=>{const gr=x.createRadialGradient(p.x-r*.35,p.y-r*.35,r*.1,p.x,p.y,r*1.2);gr.addColorStop(0,'#fffaf0');gr.addColorStop(1,'#b9a77f');x.fillStyle=gr;x.strokeStyle='#8d8266';x.lineWidth=u;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();x.stroke()};
+ const line=(p,r,w)=>{[['#8d8266',w+u*1.6],['#efe6cf',w]].forEach(([col,l])=>{x.strokeStyle=col;x.lineWidth=l;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(r.x,r.y);x.stroke()})};
+ const bone=(p,r,w)=>{const d=dist(p,r)||1,n={x:-(r.y-p.y)/d,y:(r.x-p.x)/d},P=(t,o)=>{const m=mix(p,r,t);return[m.x+n.x*o*w,m.y+n.y*o*w]};
+  const gr=x.createLinearGradient(...P(.5,-.7),...P(.5,.7));gr.addColorStop(0,'#a8956c');gr.addColorStop(.45,'#fff6e0');gr.addColorStop(1,'#b7a47a');
+  x.fillStyle=gr;x.strokeStyle='#75684a';x.lineWidth=u*.7;x.beginPath();x.moveTo(...P(0,.75));x.bezierCurveTo(...P(.2,.3),...P(.75,.3),...P(1,.65));x.lineTo(...P(1,-.65));x.bezierCurveTo(...P(.75,-.3),...P(.2,-.3),...P(0,-.75));x.closePath();x.fill();x.stroke();
+  [[p,.75],[r,.65]].forEach(([e,k])=>[-1,1].forEach(m=>ball({x:e.x+n.x*w*k*.6*m,y:e.y+n.y*w*k*.6*m},w*k*.65)))};
+ const ax={x:(sh.x-hp.x)/T,y:(sh.y-hp.y)/T},side={x:-ax.y,y:ax.x},at=(t,o)=>{const p=mix(hp,sh,t);return{x:p.x+side.x*o,y:p.y+side.y*o}};
+ if(ok(11,12,23,24)){
+  const W=Math.max(dist(q[11],q[12]),T*.45)*.45;
+  [.45,.55,.65,.75,.85].forEach((t,i)=>{const w=W*[.8,.95,1,.95,.8][i];[-1,1].forEach(d=>{const s0=at(t+.06,0),m=at(t+.02,d*w),e=at(t-.07,d*w*.35);
+   [['#8d8266',u*4.5],['#efe6cf',u*2.8]].forEach(([col,l])=>{x.strokeStyle=col;x.lineWidth=l;x.beginPath();x.moveTo(s0.x,s0.y);x.quadraticCurveTo(m.x,m.y,e.x,e.y);x.stroke()})})});
+  for(let t=.08;t<=1.04;t+=.075)line(at(t,-u*4),at(t,u*4),u*5);
+  line(at(.93,0),q[11],u*4);line(at(.93,0),q[12],u*4);
+  const H=Math.max(dist(q[23],q[24]),T*.3);
+  [23,24].forEach(k=>{const d=Math.sign((q[k].x-hp.x)*side.x+(q[k].y-hp.y)*side.y)||1,A=at(.04,d*u*3),B=at(.24,d*H*.75),C=q[k],D=at(-.1,d*u*4);
+   x.fillStyle='#ded3b6';x.strokeStyle='#8d8266';x.lineWidth=u*1.5;x.beginPath();x.moveTo(A.x,A.y);x.quadraticCurveTo(at(.3,d*H*.3).x,at(.3,d*H*.3).y,B.x,B.y);x.lineTo(C.x,C.y);x.lineTo(D.x,D.y);x.closePath();x.fill();x.stroke()});
+  const sc=at(.02,0);ball(sc,u*6);
+ }
+ if(ok(0,11,12)){const n={x:q[0].x,y:q[0].y},r=T*.17;line(at(1,0),n,u*6);ball({x:n.x,y:n.y-r*.25},r);line({x:n.x-r*.5,y:n.y+r*.65},{x:n.x+r*.5,y:n.y+r*.65},u*5);
+  if(back){x.strokeStyle='#8d8266';x.lineWidth=u;x.beginPath();x.moveTo(n.x,n.y-r*1.2);x.quadraticCurveTo(n.x+r*.15,n.y-r*.6,n.x,n.y);x.moveTo(n.x-r*.8,n.y+r*.1);x.quadraticCurveTo(n.x,n.y+r*.5,n.x+r*.8,n.y+r*.1);x.stroke()}
+  else{x.fillStyle='#111';[-1,1].forEach(d=>{x.beginPath();x.arc(n.x+d*r*.35,n.y-r*.15,r*.2,0,7);x.fill()});x.beginPath();x.moveTo(n.x,n.y+r*.05);x.lineTo(n.x-r*.12,n.y+r*.3);x.lineTo(n.x+r*.12,n.y+r*.3);x.fill()}
+  if(back)[11,12].forEach(k=>{const A=mix(q[k],at(.95,0),.25),B=mix(q[k],at(.95,0),.75),C=mix(B,at(.6,0),.7);x.fillStyle='#d8ccaccc';x.strokeStyle='#75684a';x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.lineTo(C.x,C.y);x.closePath();x.fill();x.stroke()});
+}
+ [[11,13,15],[12,14,16]].forEach(([s0,e,w])=>{if(ok(s0,e))bone(q[s0],q[e],u*5);if(ok(e,w)){bone(q[e],q[w],u*3.5);ball(q[w],u*4)}});
+ const hole=(p,rx,ry,rot=0)=>{x.fillStyle='#3a3224';x.beginPath();x.ellipse(p.x,p.y,rx,ry,rot,0,7);x.fill()};
+ if(ok(23,24)){[[-u*4],[u*4]].forEach(([o])=>[.03,.07,.11].forEach(t=>hole(at(t,o*.5),u,u)));[23,24].forEach(k=>hole(mix(q[k],at(-.06,0),.4),u*4,u*3,.5))}
+ [[23,25,27,29,31],[24,26,28,30,32]].forEach(([h,k,an,he,to])=>{
+  const inw=Math.sign(hp.x-q[h].x)||1;
+  if(ok(h,k)){const troch={x:q[h].x-inw*u*7,y:q[h].y+u*9};bone(troch,q[k],u*8);line(q[h],troch,u*6);ball(q[h],u*7);ball(troch,u*5);[-1,1].forEach(m=>ball({x:q[k].x+m*u*4.5,y:q[k].y},u*5))}
+  if(ok(k,an)){const o=-inw*u*5.5,top={x:q[k].x,y:q[k].y+u*6};line({x:q[k].x-u*7,y:top.y},{x:q[k].x+u*7,y:top.y},u*3.5);bone(top,q[an],u*6);bone({x:q[k].x+o,y:q[k].y+u*11},{x:q[an].x+o,y:q[an].y+u*3},u*2.2);if(!back)ball(q[k],u*4.5)}
+  if(ok(an,he,to)){ball({x:q[an].x,y:q[an].y+u*4},u*4.5);bone(mix(q[an],q[he],.4),q[he],u*6);[-2,-1,0,1,2].forEach(j=>{const base={x:q[an].x+j*u*2.2,y:q[an].y+u*6},tip={x:q[to].x+j*u*4,y:q[to].y},mid=mix(base,tip,.65);bone(base,mid,u*1.7);bone(mix(mid,tip,.12),tip,u*1.2)})}
  });
 }
-function foot(a,sg,col){
- const r=Math.max(-25,Math.min(25,a))*-sg;
- return `<svg viewBox="0 0 120 150" role="img" aria-label="Pronación ${a.toFixed(1)} grados"><path d="M60 5V140" stroke="#ffffff44" stroke-dasharray="4 5"/><path d="M60 8V80" stroke="${col}" stroke-width="10" stroke-linecap="round"/><g transform="rotate(${r} 60 80)"><path d="M42 80Q60 68 78 80L82 125Q60 146 38 125Z" fill="${col}33" stroke="${col}" stroke-width="3"/><path d="M60 80V138" stroke="${col}" stroke-width="3"/></g></svg>`;
+function view3(m){const a=$('a'),same=!a.hidden&&amode===m;amode=m;a.hidden=same;$('on').textContent='';$('onnote').hidden=same||m!=='muscles';
+ $('anat').textContent=!same&&m==='bones'?'Ocultar huesos':'🦴 Ver huesos';$('mus').textContent=!same&&m==='muscles'?'Ocultar músculos':'💪 Ver músculos';
+ $('c').style.opacity=same?1:0;
+ if(!same){if(lastQ)anatomy(lastQ);else say('Dale a play para ver el movimiento.')}}
+$('anat').onclick=()=>view3('bones');$('mus').onclick=()=>view3('muscles');
+let fix={},editing=false,drag=null,shown=null;
+const parent=i=>i<25?[23,24]:i<27?[i-2,i]:i<29?[i-2,i]:i<31?[i-4,i-2]:[i-6,i-4];
+function axis(q,i){const [a,b]=parent(i),dx=q[b].x-q[a].x,dy=q[b].y-q[a].y,d=Math.hypot(dx,dy)||1;return{ex:dx/d,ey:dy/d,d}}
+function applyFix(lm){
+ const raw=lm.map(p=>({x:p.x*c.width,y:p.y*c.height}));
+ Object.entries(fix).forEach(([i,[a,b]])=>{const {ex,ey,d}=axis(raw,+i);lm[i].x+=(a*ex-b*ey)*d/c.width;lm[i].y+=(a*ey+b*ex)*d/c.height;lm[i].visibility=1});
+ shown={raw,q:lm.map(p=>({x:p.x*c.width,y:p.y*c.height}))};
+}
+function dots(){if(!editing||!shown)return;g.strokeStyle='#fff';g.fillStyle='#ff5a1f';g.lineWidth=c.width/250;for(let i=23;i<33;i++){g.beginPath();g.arc(shown.q[i].x,shown.q[i].y,c.width/60,0,7);g.fill();g.stroke()}}
+const at2=e=>{const b=c.getBoundingClientRect();return{x:(e.clientX-b.left)*c.width/b.width,y:(e.clientY-b.top)*c.height/b.height}};
+c.onpointerdown=e=>{if(!editing||!shown)return;const p=at2(e);let best=c.width/12;drag=null;for(let i=23;i<33;i++){const d=Math.hypot(shown.q[i].x-p.x,shown.q[i].y-p.y);if(d<best){best=d;drag=i}}if(drag!==null)c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(drag===null)return;const p=at2(e),r=shown.raw[drag],{ex,ey,d}=axis(shown.raw,drag),dx=p.x-r.x,dy=p.y-r.y;fix[drag]=[(dx*ex+dy*ey)/d,(dy*ex-dx*ey)/d];frame();dots()};
+c.onpointerup=c.onpointercancel=()=>{drag=null};
+$('edit').onclick=()=>{if(!$('a').hidden)view3(amode);if(run||!v.videoWidth)return say('Carga un video y espera a que termine el análisis.');editing=!editing;v.pause();v.controls=!editing;c.style.pointerEvents=editing?'auto':'none';c.style.touchAction=editing?'none':'auto';$('edit').textContent=editing?'✅ Terminar corrección':'✏️ Corregir puntos';frame();dots();say(editing?'Arrastra los puntos naranjas a su sitio.':'Correcciones guardadas. Toca Analizar.')};
+$('clear').onclick=()=>{fix={};if(v.videoWidth){frame();dots()}say('Correcciones borradas.')};
+const off=document.createElement('canvas');
+function blobs(d,w,h,hue){
+ const m=new Uint8Array(w*h),out=[];
+ for(let i=0;i<w*h;i++){const r=d[i*4],g_=d[i*4+1],b=d[i*4+2],hi=Math.max(r,g_,b),df=hi-Math.min(r,g_,b);
+  if(hi<80||df<hi*.45)continue;const H=(60*(hi===r?(g_-b)/df:hi===g_?(b-r)/df+2:(r-g_)/df+4)+360)%360;
+  if(Math.abs((H-hue+540)%360-180)<28)m[i]=1}
+ for(let i=0;i<w*h;i++){if(!m[i])continue;const st=[i];m[i]=0;let n=0,sx=0,sy=0;
+  while(st.length){const j=st.pop(),x=j%w,y=(j-x)/w;n++;sx+=x;sy+=y;
+   [x>0&&j-1,x<w-1&&j+1,y>0&&j-w,y<h-1&&j+w].forEach(k=>{if(k!==false&&m[k]){m[k]=0;st.push(k)}})}
+  if(n>5)out.push({x:sx/n,y:sy/n,n})}
+ return out;
+}
+function markers(q){q.mk=null}
+function snap(lm){
+ const hue=+$('mk').value;if(!hue)return;
+ const W=Math.min(720,c.width),f=W/c.width,H=Math.round(c.height*f);off.width=W;off.height=H;
+ const x=off.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);
+ const found=blobs(x.getImageData(0,0,W,H).data,W,H,hue),torso=Math.hypot((lm[11].x+lm[12].x-lm[23].x-lm[24].x)/2*W,(lm[11].y+lm[12].y-lm[23].y-lm[24].y)/2*H);
+ const pairs=[];[11,12,23,24,25,26,27,28,29,30].forEach(i=>found.forEach((b,j)=>{const d=Math.hypot(b.x-lm[i].x*W,b.y-lm[i].y*H);if(d<torso*(i>26?.18:.28))pairs.push([d,i,j])}));
+ const usedI=new Set(),usedB=new Set();
+ pairs.sort((a,b)=>a[0]-b[0]).forEach(([,i,j])=>{if(usedI.has(i)||usedB.has(j))return;usedI.add(i);usedB.add(j);lm[i].x=found[j].x/W;lm[i].y=found[j].y/H;lm[i].visibility=1});
+ $('snapn').textContent=`Pegatinas detectadas: ${usedI.size}`;
+}
+let recent=[[],[]];
+function live(q){
+ markers(q);panelTick(q);
+ const view=$('view').value;document.querySelector?.('.hud')?.toggleAttribute('hidden',view==='side'||view==='front'||view==='heel');
+ if(view==='sls'){$('tL').textContent='Valgo de rodilla';$('tR').textContent='Tronco';$('hL').style&&($('hL').style.color=$('hR').style.color='');$('hL').textContent=kneeDev(q,q[27].y>q[28].y).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
+ if(view==='deep'){$('tL').textContent='Rodilla izq.';$('tR').textContent='Rodilla der.';$('hL').textContent=kneeDev(q,true).toFixed(0)+'°';$('hR').textContent=kneeDev(q,false).toFixed(0)+'°';return}
+ if(view==='trend'){$('tL').textContent='Inclinación pelvis';$('tR').textContent='Tronco';$('hL').textContent=Math.abs(Math.atan((q[24].y-q[23].y)/(Math.abs(q[24].x-q[23].x)||1))*180/Math.PI).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
+ if(view!=='back')return;
+ $('tL').textContent='Pie izquierdo';$('tR').textContent='Pie derecho';
+ [['hL',25,27,29,1],['hR',26,28,30,-1]].forEach(([id,k,a,h,sg],i)=>{
+  const other=i?27:28;
+  const n=q.mk?q.mk[i]:[k,a,h].every(j=>q[j].v>.5)?(sg*(ang(q[k],q[a])-ang(q[a],q[h]))+540)%360-180:NaN;
+  if(Number.isFinite(n)&&q[a].y>=q[other].y){recent[i].push(n);if(recent[i].length>40)recent[i].shift()}
+  const st=kind(eff(recent[i].length>5?[...recent[i]].sort((x,y)=>x-y)[recent[i].length>>1]:NaN,sg));
+  $(id).textContent=st.t;if($(id).style)$(id).style.color=st.c;
+ });
+}
+const LEG='M42 0C40 45 47 70 47 92L73 92C73 70 80 45 78 0Z';
+const HEEL='M47 88C45 108 36 118 36 138C36 160 46 170 60 170C74 170 84 160 84 138C84 118 75 108 73 88Z';
+const kind=a=>!Number.isFinite(a)?{t:'Sin datos',c:'#888888',r:0}:a>8?{t:'Pronador',c:'#ff5a1f',r:11}:a<-2?{t:'Supinador',c:'#3db8ff',r:-11}:{t:'Neutro',c:'#3ddc84',r:0};
+const eff=(a,sg)=>({Pronador:10,Neutro:3,Supinador:-10})[$(sg>0?'pL':'pR').value]??a;
+function heel(a,sg){
+ const k=kind(eff(a,sg));
+ return `<svg viewBox="0 0 120 190" role="img" aria-label="Talón: ${k.t}"><path d="${LEG}" fill="#e8b99a"/><g transform="rotate(${k.r*sg} 60 95)"><path d="${HEEL}" fill="#dca283"/><path d="M60 96V166" stroke="${k.c}" stroke-width="4" stroke-linecap="round"/></g><path d="M60 4V96" stroke="${k.c}" stroke-width="4" stroke-linecap="round"/><path d="M60 0V185" stroke="#ffffff66" stroke-dasharray="3 5"/><path d="M15 174H105" stroke="#777" stroke-width="3"/></svg><b style="color:${k.c}">${k.t}</b>`;
 }
 function sole(o,L,view){
  const col=L?'#38f2c2':'#c58bff',z=o.foot===undefined?null:o.foot>8?2:o.foot<-1.6?0:1;
@@ -146,40 +562,210 @@ function extras(F,dt,view){
  const l=measure(stances(F,true,dt),true,dt,view),r=measure(stances(F,false,dt),false,dt,view);
  if(!l.n&&!r.n)return;
  const series=(hip,k,an,h,sg)=>F.map(f=>f&&[hip,k,an,h].every(i=>f[i].v>.5)?(view==='back'?(sg*(ang(f[k],f[an])-ang(f[an],f[h]))+540)%360-180:180-Math.abs((ang(f[hip],f[k])-ang(f[k],f[an])+540)%360-180)):NaN);
- const L=series(23,25,27,29,1),R=series(24,26,28,30,-1);
+ const knee=(hip,k,an,sg)=>F.map(f=>f&&[hip,k,an].every(i=>f[i].v>.5)?Math.sign(f[k].x-(f[hip].x+(f[an].x-f[hip].x)*(f[k].y-f[hip].y)/(f[an].y-f[hip].y)))*sg*Math.abs((ang(f[hip],f[k])-ang(f[k],f[an])+540)%360-180):NaN);
+ const L=view==='front'?knee(23,25,27,-1):series(23,25,27,29,1),R=view==='front'?knee(24,26,28,1):series(24,26,28,30,-1);
  const ms=o=>o.gct?o.gct.toFixed(0)+' ms':'—';
  $('res').insertAdjacentHTML('beforeend',`<div class="two"><div class="card">${sole(l,true,view)}<b>${ms(l)}</b></div><div class="card">${sole(r,false,view)}<b>${ms(r)}</b></div></div>`
-  +chart(view==='back'?'Ángulo del retropié (°)':'Ángulo de rodilla (°)',L,R));
+  +(view==='back'?'':chart(view==='back'?'Ángulo del retropié (°)':view==='front'?'Valgo (+) / varo (−) de rodilla (°)':'Ángulo de rodilla (°)',L,R)));
+}
+[['pL','hL',1],['pR','hR',-1]].forEach(([sel,hud,sg])=>$(sel).onchange=()=>{
+ const card=$(hud+'c'),a=card&&card.dataset.a!==''?+card.dataset.a:NaN,k=kind(eff(a,sg));
+ $(hud).textContent=k.t;$(hud).style.color=k.c;if(card)card.innerHTML=heel(a,sg);
+});
+$('view').onchange=setUI;$('h0').onclick=()=>startPlace(0);$('h1').onclick=()=>startPlace(1);
+c.addEventListener('pointerdown',e=>{if(placing===null)return;c.setPointerCapture(e.pointerId);movePoint(e)});
+c.addEventListener('pointermove',e=>{if(placing!==null&&e.buttons)movePoint(e)});
+c.addEventListener('pointerup',()=>{if(placing!==null)endPlace()});
+const TESTS=[['back','🏃 Carrera atrás','#c8ff00','Análisis de pisada, rodilla y pelvis'],['front','🏃 Carrera frente','#c8ff00','Rodilla, pelvis y apoyo'],['side','🏃 Carrera lateral','#c8ff00','Contacto y apoyo del pie'],['deep','🏋️ Deep squat','#ff7a45','Toca las articulaciones limitadas'],['sls','🦵 Single leg squat','#3db8ff','Valgo de rodilla y pie con lupa'],['trend','⚖️ Trendelenburg','#c58bff','Nivel de la pelvis en apoyo monopodal'],['heel','🦶 Heel rise','#ff4d6d','Recorrido del talón'],['press','👣 Plataforma de presiones','#00e5c0','Huella estática y dinámica']];
+const lim=new Set();let hist=[];
+const JOINTS=[['Hombro der.',108,92],['Hombro izq.',192,92],['Columna dorsal',150,118],['Zona lumbar',150,158],['Cadera der.',118,192],['Cadera izq.',182,192],['Rodilla der.',62,230],['Rodilla izq.',238,230],['Tobillo der.',96,316],['Tobillo izq.',204,316]];
+function mannequin(){
+ return `<div class="card"><b>Movilidad</b><svg viewBox="0 0 300 350" style="max-width:340px" role="group" aria-label="Muñeco en sentadilla"><g stroke="#8b93a7" stroke-linecap="round" fill="none"><path d="M118 192L62 230L96 316M182 192L238 230L204 316" stroke-width="26"/><path d="M96 316H66M204 316H234" stroke-width="18"/><path d="M108 92L150 100L192 92M150 100V180M118 192H182" stroke-width="30"/><path d="M108 92L72 140L128 150M192 92L228 140L172 150" stroke-width="16"/></g><circle cx="150" cy="48" r="30" fill="#8b93a7"/>${JOINTS.map(([n,x,y])=>`<circle class="j${lim.has(n)?' x':''}" data-j="${n}" cx="${x}" cy="${y}" r="13" tabindex="0" role="button" aria-label="${n}" aria-pressed="${lim.has(n)}"/>`).join('')}<text x="12" y="345" fill="#888">Der.</text><text x="262" y="345" fill="#888">Izq.</text></svg><p id="limlist">${lim.size?'🔴 '+[...lim].join(' · '):'Toca un círculo para marcarlo como limitado'}</p></div>`;
+}
+const gauge=()=>`<div class="card">Inclinómetro pélvico<svg viewBox="0 0 300 180" style="max-width:360px"><path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="#3ddc84" stroke-width="18"/><path d="M30 150A120 120 0 0 1 90 46M210 46A120 120 0 0 1 270 150" fill="none" stroke="#ff4d6d" stroke-width="18"/>${[-60,-30,0,30,60].map(a=>`<path d="M150 42V56" stroke="#fff" stroke-width="3" transform="rotate(${a} 150 150)"/>`).join('')}<g id="needle"><g id="swing" class="sway"><path d="M145 150L150 40L155 150Z" fill="#fff"/></g></g><circle cx="150" cy="150" r="14" fill="#c58bff"/></svg><b id="tdeg">—</b><span id="tside">Dale a play</span></div>`;
+function setUI(){
+ const view=$('view').value,T=TESTS.find(t=>t[0]===view);
+ document.body.dataset.v=view;document.body.style.setProperty('--ac',T[2]);
+ $('tabs').innerHTML=TESTS.map(t=>`<button data-t="${t[0]}" class="${t[0]===view?'on':''}" style="--ac:${t[2]}">${t[1]}</button>`).join('');
+ $('banner').innerHTML=`${T[1]}<small>${T[3]}</small>`;
+ $('panel').innerHTML=view==='deep'?mannequin():view==='press'?pressPanel():view==='trend'?gauge():view==='sls'?'<div class="card">Lupa del pie de apoyo<br><canvas id="lupa" width="300" height="300"></canvas></div><div class="card">Valgo de rodilla en vivo<b id="vnow">—</b><div id="vgraph"></div></div>':'';
+ hist=[];run=null;v.pause();v.playbackRate=1;data=null;$('pdf').hidden=true;$('res').innerHTML='';
+ heelMode();if(view==='press')pressShow();else if(view!=='heel'&&v.videoWidth&&model)frame();
+}
+function panelTick(q){
+ const view=$('view').value;
+ if(view==='trend'&&$('needle')){
+  const [A,B]=q[23].x<q[24].x?[q[23],q[24]]:[q[24],q[23]],d=Math.atan2(B.y-A.y,B.x-A.x)*180/Math.PI;
+  $('swing').setAttribute('class','');$('needle').style.transform=`rotate(${Math.max(-80,Math.min(80,d*6))}deg)`;
+  $('tdeg').textContent=Math.abs(d).toFixed(1)+'°';$('tside').textContent=Math.abs(d)<2?'Pelvis nivelada':`Más baja a la ${d>0?'derecha':'izquierda'} de la imagen`;
+ }
+ if(view==='sls'&&$('lupa')){
+  const L=q[27].y>q[28].y,k=q[L?25:26],a=q[L?27:28],size=Math.max(60,Math.hypot(k.x-a.x,k.y-a.y)*.8),x=$('lupa').getContext('2d');
+  x.fillStyle='#000';x.fillRect(0,0,300,300);x.drawImage(v,a.x-size/2,a.y-size*.45,size,size,0,0,300,300);
+  x.strokeStyle='#ffffff99';x.setLineDash([8,8]);x.beginPath();x.moveTo(150,0);x.lineTo(150,300);x.stroke();
+  const d=kneeDev(q,L);hist.push(d);if(hist.length>150)hist.shift();
+  const col=d>15?'#ff4d6d':d>8?'#ffd23f':'#3ddc84',Y=n=>100-Math.max(-10,Math.min(30,n))*2.5;
+  $('vnow').textContent=d.toFixed(0)+'°';$('vnow').style.color=col;
+  $('vgraph').innerHTML=`<svg class="wide" viewBox="0 0 300 130"><rect width="300" height="${Y(15)}" fill="#ff4d6d22"/><rect y="${Y(15)}" width="300" height="${Y(8)-Y(15)}" fill="#ffd23f22"/><rect y="${Y(8)}" width="300" height="${130-Y(8)}" fill="#3ddc8422"/><path d="M0 ${Y(0)}H300" stroke="#fff6" stroke-dasharray="4 4"/><polyline fill="none" stroke="${col}" stroke-width="3" points="${hist.map((n,i)=>(i*2)+','+Y(n)).join(' ')}"/></svg>`;
+ }
+}
+$('tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;$('view').value=t;setUI()};
+$('panel').onclick=e=>{const j=e.target.dataset.j;if(!j)return;lim.has(j)?lim.delete(j):lim.add(j);$('panel').innerHTML=mannequin()};
+setUI();
+const PR={stat:{title:'Estática',pts:[]},dyn:{title:'Dinámica',pts:[]}};
+const STEPS=['talón IZQUIERDO (borde de atrás)','base de los dedos del pie IZQUIERDO','talón DERECHO (borde de atrás)','base de los dedos del pie DERECHO'];
+function footStats(d,W,H,pts){
+ return[0,1].map(i=>{
+  const A=pts[i*2],B=pts[i*2+1],O=pts[(1-i)*2],O2=pts[(1-i)*2+1],L=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/L,uy=(B.y-A.y)/L;
+  const med=Math.sign(((O.x+O2.x)/2-A.x)*-uy+((O.y+O2.y)/2-A.y)*ux)||1,area=[0,0,0],load=[0,0,0],m=[0,0,0],lat=[0,0,0];let peak=0,peakT=0,peakN=0;
+  const mine=(x,y,P,Q)=>Math.hypot(x-(P.x+Q.x)/2,y-(P.y+Q.y)/2);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const t=((x-A.x)*ux+(y-A.y)*uy)/L;if(t<0||t>1)continue;const side=(x-A.x)*-uy+(y-A.y)*ux;if(Math.abs(side)>L*.38||mine(x,y,A,B)>mine(x,y,O,O2))continue;
+   const n=(y*W+x)*4,r=d[n],gr=d[n+1],b=d[n+2],hi=Math.max(r,gr,b),df=hi-Math.min(r,gr,b);if(hi<60||df<hi*.35)continue;
+   let h=(60*(hi===r?(gr-b)/df:hi===gr?(b-r)/df+2:(r-gr)/df+4)+360)%360;if(h>300)h=0;
+   const w=.15+Math.max(0,240-h)/240,k=Math.min(2,Math.floor(t*3));area[k]++;load[k]+=w;if(w>peak+.02){peak=w;peakT=0;peakN=0}if(w>=peak-.02){peakT+=t;peakN++}(side*med>0?m:lat)[k]+=w;
+  }
+  const sum=a=>a.reduce((p,q)=>p+q,0),A3=sum(area),T=sum(load);
+  if(A3<200)return null;
+  return{peak:peakT/(peakN||1),arch:area[1]/A3,total:T,rear:load[0]/T*100,mid:load[1]/T*100,fore:load[2]/T*100,medial:sum(m)/T*100,foreMed:m[2]/(load[2]||1)*100};
+ });
+}
+const footType=a=>a<=.21?'Cavo':a>=.26?'Plano':'Neutro';
+function findings(f,dyn){
+ const out=[];
+ f.forEach((o,i)=>{const n=i?'derecho':'izquierdo',t=footType(o.arch);
+  if(t==='Cavo')out.push(`Pie ${n} cavo: valorar metatarsalgia, fasciopatía plantar e inestabilidad lateral de tobillo`);
+  if(t==='Plano')out.push(`Pie ${n} plano: valorar disfunción del tibial posterior, fasciopatía plantar y hallux valgus`);
+  if(!dyn&&o.fore>50)out.push(`Sobrecarga de antepié ${n}: valorar metatarsalgia o neuroma de Morton`);
+  if(!dyn&&o.rear>70)out.push(`Sobrecarga de talón ${n}: valorar talalgia`);
+  if(!dyn&&o.peak>.45)out.push(`Máxima presión fuera del talón en el pie ${n} (en estática se espera en el retropié): valorar equino o sobrecarga anterior`);
+  if(dyn&&o.medial>58)out.push(`Carga medial en pie ${n}: patrón compatible con pronación`);
+  if(dyn&&o.medial<42)out.push(`Carga lateral en pie ${n}: patrón compatible con supinación`);
+ });
+ const share=f[0].total/(f[0].total+f[1].total)*100;
+ if(!dyn&&Math.abs(share-50)>3)out.push(`Asimetría de carga hacia el pie ${share>50?'izquierdo':'derecho'}: valorar dismetría o actitud antiálgica`);
+ return out;
+}
+const pressPanel=()=>Object.entries(PR).map(([k,p])=>`<div class="card"><label class="up">📤 Subir huella ${p.title.toLowerCase()}<input type="file" accept="image/*" data-pf="${k}"></label><p id="st-${k}">Foto recta del mapa de colores, con el pie izquierdo a la izquierda.</p><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-mode="${k}:2d">⚡ Tecno</button><button data-mode="${k}:3d">🧊 3D</button><button data-mode="${k}:orig">Original</button></div><div class="scan"><canvas class="pc" id="pc-${k}" data-pc="${k}" hidden></canvas></div><button data-undo="${k}">↩︎ Repetir puntos</button><div id="pr-${k}"></div></div>`).join('');
+const jet=v=>`hsl(${240-240*Math.max(0,Math.min(1,v))},100%,55%)`;
+function field(p){
+ const W=p.base.width,H=p.base.height,d=p.base.getContext('2d').getImageData(0,0,W,H).data;let a=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++){const r=d[i*4],gr=d[i*4+1],b=d[i*4+2],hi=Math.max(r,gr,b),df=hi-Math.min(r,gr,b);if(hi<60||df<hi*.35)continue;let h=(60*(hi===r?(gr-b)/df:hi===gr?(b-r)/df+2:(r-gr)/df+4)+360)%360;if(h>300)h=0;a[i]=.15+Math.max(0,240-h)/240}
+ for(let n=0;n<2;n++)for(const [step,len,lines,ls] of [[1,W,H,W],[W,H,W,1]]){const o=new Float32Array(W*H);for(let l=0;l<lines;l++){let sum=0;const at=i=>i<0||i>=len?0:a[l*ls+i*step];for(let i=-3;i<=3;i++)sum+=at(i);for(let i=0;i<len;i++){o[l*ls+i*step]=sum/7;sum+=at(i+4)-at(i-3)}}a=o}
+ return{a,W,H};
+}
+function tech(p,mode){
+ if(p.cache?.[mode]&&p.cacheFor===p.base)return p.cache[mode];
+ if(p.cacheFor!==p.base){p.field=field(p);p.cache={};p.cacheFor=p.base}
+ const {a,W,H}=p.field,cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');
+ x.fillStyle='#05080f';x.fillRect(0,0,W*2,H*2);x.strokeStyle='#00e5c022';x.lineWidth=1;
+ for(let i=0;i<=W*2;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,H*2);x.stroke()}for(let j=0;j<=H*2;j+=40){x.beginPath();x.moveTo(0,j);x.lineTo(W*2,j);x.stroke()}
+ if(mode==='3d'){
+  for(let j=0;j<H;j+=5)for(let i=0;i<W;i+=5){const v=a[j*W+i];if(v<.08)continue;const X=i*2,Y=H*.55+j*1.3,h=v*110;x.fillStyle=`hsl(${240-240*Math.min(1,v)},100%,28%)`;x.fillRect(X,Y-h,7,h);x.fillStyle=jet(v);x.fillRect(X,Y-h-3,7,5)}
+ }else{
+  for(let j=0;j<H;j+=2)for(let i=0;i<W;i+=2){const v=a[j*W+i];if(v<.08)continue;x.fillStyle=jet(Math.floor(v*10)/10);x.fillRect(i*2,j*2,4,4);
+   if(a[j*W+i-3]<.08||a[j*W+i+3]<.08||a[(j-3)*W+i]<.08||a[(j+3)*W+i]<.08){x.fillStyle='#ffffffcc';x.fillRect(i*2,j*2,3,3)}}
+ }
+ const gr=x.createLinearGradient(20,0,220,0);[0,.25,.5,.75,1].forEach(v=>gr.addColorStop(v,jet(v)));x.fillStyle=gr;x.fillRect(20,H*2-30,200,10);x.fillStyle='#fff';x.font='16px system-ui';x.fillText('baja',20,H*2-38);x.fillText('alta',190,H*2-38);
+ return p.cache[mode]=cv;
+}
+function pressPaint(k){
+ const p=PR[k],cv=$('pc-'+k);if(!cv||!p.base)return;cv.hidden=false;const mode=p.pts.length<4&&p.mode==='3d'?'2d':p.mode||'2d';
+ const src=mode==='orig'?p.base:tech(p,mode),z=mode==='orig'?1:2;cv.width=src.width;cv.height=src.height;
+ const x=cv.getContext('2d');x.drawImage(src,0,0);if(mode==='3d')return;x.scale(z,z);x.lineWidth=p.base.width/300;const R=p.base.width/90;
+ p.pts.forEach((q,i)=>{if(i%2){const A=p.pts[i-1],ux=q.x-A.x,uy=q.y-A.y;x.strokeStyle=mode==='orig'?'#000':'#00e5c0';x.setLineDash([R,R/2]);x.beginPath();x.moveTo(A.x,A.y);x.lineTo(q.x,q.y);[0,1/3,2/3,1].forEach(t=>{x.moveTo(A.x+ux*t-uy*.18,A.y+uy*t+ux*.18);x.lineTo(A.x+ux*t+uy*.18,A.y+uy*t-ux*.18)});x.stroke();x.setLineDash([]);
+   const o=p.f?.[(i-1)/2];if(o)[['RP',o.rear],['MP',o.mid],['AP',o.fore]].forEach(([n,val],j)=>{const t=(j+.5)/3,X=A.x+ux*t,Y=A.y+uy*t;x.font=`bold ${R*2.2}px system-ui`;x.textAlign='center';x.fillStyle='#000c';x.fillRect(X-R*4.5,Y-R*1.7,R*9,R*3);x.fillStyle='#fff';x.fillText(`${n} ${val.toFixed(0)}%`,X,Y+R*.6)})}
+  x.fillStyle='#fff';x.strokeStyle='#00e5c0';x.beginPath();x.arc(q.x,q.y,R,0,7);x.fill();x.stroke()});
+ $('st-'+k).textContent=p.pts.length<4?`Toca: ${STEPS[p.pts.length]}`:'Huella analizada';
+}
+function pressRun(k){
+ const p=PR[k],d=p.base.getContext('2d').getImageData(0,0,p.base.width,p.base.height).data,f=footStats(d,p.base.width,p.base.height,p.pts);
+ p.f=null;if(!f[0]||!f[1]){$('pr-'+k).innerHTML='<p>No encontré colores de presión entre esos puntos. Repite los puntos o usa una imagen más clara.</p>';return}
+ p.f=f;pressPaint(k);p.list=findings(f,k==='dyn').map(t=>({t,on:true}));p.type=f.map(o=>footType(o.arch));data={press:true};$('pdf').hidden=false;pressResult(k);
+}
+function pressResult(k){
+ const p=PR[k];if(!p.f||!$('pr-'+k))return;const share=p.f[0].total/(p.f[0].total+p.f[1].total)*100;
+ const col=(o,i)=>`<div class="card">${i?'Derecho':'Izquierdo'}<select data-type="${k}:${i}">${['Cavo','Neutro','Plano'].map(t=>`<option${p.type[i]===t?' selected':''}>${t}</option>`).join('')}</select><small>Índice de arco ${o.arch.toFixed(2)}</small><p>Antepié<b>${o.fore.toFixed(0)}%</b></p><p>Mediopié<b>${o.mid.toFixed(0)}%</b></p><p>Retropié<b>${o.rear.toFixed(0)}%</b></p><p>Carga medial<b>${o.medial.toFixed(0)}%</b></p></div>`;
+ $('pr-'+k).innerHTML=`<div class="two">${p.f.map(col).join('')}</div><p>Reparto: izq. ${share.toFixed(0)}% · der. ${(100-share).toFixed(0)}%</p>${p.list.length?'<p>Posibles patologías a valorar (desmarca las que descartes):</p>'+p.list.map((o,i)=>`<label class="f"><input type="checkbox" data-chk="${k}:${i}"${o.on?' checked':''}> ${o.t}</label>`).join(''):''}<small>Referencia estática: retropié 60% / antepié 40%, reparto entre pies 50/50 (±3%), máxima presión en el talón.${k==='dyn'?' En dinámica revisa en tu software que el centro de presiones salga del talón, avance por el lado del 5.º metatarsiano, cruce hacia el 2.º y termine en el dedo gordo.':''} Fuente: Hurtado, Uso de la baropodometría, Ortho-tips 2006. Hipótesis, no diagnóstico.</small>`;
+}
+function pressShow(){for(const k in PR){pressPaint(k);pressResult(k);if(PR[k].f){data={press:true};$('pdf').hidden=false}}}
+$('panel').addEventListener('change',async e=>{
+ const t=e.target,d=t.dataset;
+ if(d.pf){const f=t.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(err){return say('No pude abrir la imagen.')}
+  const b=document.createElement('canvas'),z=Math.min(1,700/img.naturalWidth);b.width=img.naturalWidth*z;b.height=img.naturalHeight*z;b.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,b.width,b.height);
+  Object.assign(PR[d.pf],{base:b,pts:[],f:null});$('pr-'+d.pf).innerHTML='';pressPaint(d.pf)}
+ if(d.type){const [k,i]=d.type.split(':');PR[k].type[i]=t.value}
+ if(d.chk){const [k,i]=d.chk.split(':');PR[k].list[i].on=t.checked}
+});
+$('panel').addEventListener('click',e=>{
+ const d=e.target.dataset;
+ if(d.mode){const [k,m]=d.mode.split(':');PR[k].mode=m;if(m==='3d'&&PR[k].pts.length<4)say('El 3D se activa tras marcar los 4 puntos.');pressPaint(k)}
+ if(d.undo){Object.assign(PR[d.undo],{pts:[],f:null});$('pr-'+d.undo).innerHTML='';pressPaint(d.undo)}
+ if(d.pc){const p=PR[d.pc],b=e.target.getBoundingClientRect();if(p.pts.length>=4)return;
+  p.pts.push({x:(e.clientX-b.left)*p.base.width/b.width,y:(e.clientY-b.top)*p.base.height/b.height});pressPaint(d.pc);if(p.pts.length===4)pressRun(d.pc)}
+});
+function pressDraw(){
+ const k=document.createElement('canvas');k.width=1240;k.height=1754;const x=k.getContext('2d');
+ const text=(t,a,b,size=26,col='#17222e',bold='')=>{x.fillStyle=col;x.font=`${bold} ${size}px system-ui,sans-serif`;x.fillText(t,a,b)};
+ x.fillStyle='#fff';x.fillRect(0,0,1240,1754);x.fillStyle='#0d0d0d';x.fillRect(0,0,1240,150);
+ text('CARLOS SALES LAB',60,75,52,'#c8ff00','italic 900');text(`Plataforma de presiones · ${$('name').value||'Sin nombre'} · ${new Date().toLocaleDateString('es')}`,60,125,28,'#fff');
+ let y=200;const all=[];
+ for(const [key,p] of Object.entries(PR)){
+  if(!p.f)continue;text(p.title,60,y+10,36,'#17222e','bold');
+  const cv=document.createElement('canvas');cv.width=p.base.width;cv.height=p.base.height;const t=tech(p,'2d');cv.width=t.width;cv.height=t.height;cv.getContext('2d').drawImage(t,0,0);
+  const z=Math.min(500/cv.width,500/cv.height);x.drawImage(cv,60,y+30,cv.width*z,cv.height*z);
+  p.f.forEach((o,i)=>{const a=600+i*300;text(i?'Derecho':'Izquierdo',a,y+60,30,'#5b6775','bold');text(p.type[i],a,y+110,44,'#0a8f7a','bold');
+   [['Índice de arco',o.arch.toFixed(2)],['Antepié',o.fore.toFixed(0)+'%'],['Mediopié',o.mid.toFixed(0)+'%'],['Retropié',o.rear.toFixed(0)+'%'],['Carga medial',o.medial.toFixed(0)+'%']].forEach(([n,val],j)=>text(`${n}: ${val}`,a,y+170+j*50))});
+  p.list.filter(o=>o.on).forEach(o=>all.push(`${p.title}: ${o.t}`));y+=580;
+ }
+ const wrap=t=>{let line='';x.font='24px system-ui,sans-serif';t.split(' ').forEach(w=>{if(x.measureText(line+w).width>1120&&line){text(line,60,y,24);y+=32;line=''}line+=w+' '});text(line,60,y,24);y+=38};
+ if(all.length){text('A valorar',60,y+10,32,'#17222e','bold');y+=50;all.forEach(wrap)}
+ if($('notes').value)wrap('Observaciones: '+$('notes').value);
+ text('Referencia: Hurtado A. Uso de la baropodometría. Ortho-tips 2006;2(4). Estimación por color, no es un diagnóstico.',60,1720,22,'#5b6775');
+ return k;
 }
 function tick(_,meta){
  try{
-  const p=frame();
-  if(run&&p){run.F[Math.round(meta.mediaTime/run.step)]=p}
+  const p=$('view').value==='heel'?(trackHeels(),null):frame();
+  if(run&&p){run.F[Math.round(meta.mediaTime/run.step)]=p;
+   if(!run.shot&&meta.mediaTime>v.duration/2){const k=run.shot=document.createElement('canvas');k.width=c.width;k.height=c.height;const x=k.getContext('2d');x.drawImage(v,0,0,k.width,k.height);x.drawImage(c,0,0)}}
  }catch(e){say('Error del esqueleto: '+e.message)}
  if(run)say('Analizando: '+Math.round(v.currentTime/v.duration*100)+' %');
  v.requestVideoFrameCallback(tick);
 }
 function finish(){
- if(!run)return;const {F,dt}=run;run=null;v.playbackRate=1;
+ if(!run)return;
+ if(run.heel){run=null;v.playbackRate=1;return reportHeel()}const {F,dt,shot}=run;run=null;v.playbackRate=1;
  const all=Array.from({length:F.length},(_,i)=>F[i]||F[i-1]||F[i-2]||null);
  if(!all.some(Boolean))return say('No detecté a la persona. Deben verse de la cintura a los pies.');
+ if(['sls','trend','deep'].includes($('view').value))return reportTest(all,dt,shot,$('view').value);
  report(all,dt,$('view').value);
  extras(all,dt,$('view').value);
+ const view=$('view').value,P=pelvis(all,dt,+$('height').value);
+ $('res').insertAdjacentHTML('beforeend',pelvisCards(P,view)+(P?chart('Oscilación vertical del sacro',P.y,[]):''));
+ const starts=[...stances(all,true,dt),...stances(all,false,dt)].map(x=>x.start).sort((a,b)=>a-b);
+ const cad=starts.length>3?Math.round((starts.length-1)/((starts.at(-1)-starts[0])*dt)*60):null;
+ if(cad)$('res').insertAdjacentHTML('afterbegin',`<div class="card">Cadencia<b>${cad}</b>pasos/min</div>`);
+ const l=measure(stances(all,true,dt),true,dt,view),r=measure(stances(all,false,dt),false,dt,view);
+ const card=$('res').querySelectorAll('.card');
+ const verdict=[...card].map(e=>e.textContent).find(t=>/disimetr|apoyos para juzgar/i.test(t))?.replace(/^[⚠️🪐\s]+/u,'')||'';
+ data={cad,l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
 }
 v.onended=finish;
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];HP=[null,null];data=null;lastQ=null;recent=[[],[]];hist=[];lim.clear();setTimeout(setUI);fix={};shown=null;if(editing)$('edit').onclick();$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
 v.onerror=()=>say('No se puede abrir este video. Usa MP4 o MOV.');
 $('go').onclick=()=>{
+ if($('view').value==='heel')return goHeel();
  if(!model||!v.videoWidth)return say('Espera a que cargue el video y el esqueleto.');
  const rec=+$('rec').value,play=+$('play').value,skip=Math.max(1,Math.round(rec/120));
  if(!(rec>0&&play>0))return say('Revisa los FPS.');
  run={F:[],step:skip/play,dt:skip/rec};$('res').innerHTML='';
- v.currentTime=0;v.playbackRate=.5;v.play();
+ trail=[];data=null;$('pdf').hidden=true;if(editing)$('edit').onclick();v.currentTime=0;v.playbackRate=.25;v.play();
 };
 try{
  const B='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
  const {PoseLandmarker,FilesetResolver}=await import(B+'/vision_bundle.mjs');
- model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(B+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'},runningMode:'VIDEO'});
+ model=await PoseLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(B+'/wasm'),{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task'},runningMode:'VIDEO'});
  say('Listo. Elige un video.');
  v.requestVideoFrameCallback(tick);
 }catch(e){say('No cargó el esqueleto: '+e.message)}
