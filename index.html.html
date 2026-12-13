@@ -26,12 +26,12 @@ textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid
 <div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
 <div class="hud"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
 <div class="hud"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
-<p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="side">Lateral</option></select></p>
+<p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="trend">Trendelenburg (de espaldas)</option><option value="deep">Deep squat (de frente)</option><option value="heel">Heel rise (de espaldas)</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <p><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
-<p>Pegatinas en el pie <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
-<button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
+<p>Pegatinas en el cuerpo <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
+<small id="snapn"></small><button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p>Fotos para el informe (máx. 4) <input type="file" id="photos" accept="image/*" multiple></p><div id="thumbs"></div>
 <p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
@@ -43,6 +43,9 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const ang=(p,q)=>Math.atan2(q.x-p.x,q.y-p.y)*180/Math.PI;
 
 function rowsFor(view){
+ if(view==='heel')return[['rise','Elevación del talón','% pierna'],['shift','Desplazamiento a varo (+)','% pierna'],['turn','Cambio de ángulo del talón (+ varo)','°']];
+ if(view==='trend')return[['drop','Caída de pelvis (media)','°'],['dropmax','Caída de pelvis (máxima)','°'],['lean','Inclinación de tronco','°']];
+ if(view==='deep')return[['val','Valgo de rodilla','°'],['lean','Inclinación lateral de tronco','°'],['shift','Desplazamiento de pelvis','% pierna'],['depth','Profundidad','% pierna']];
  const gct=['gct','Tiempo de contacto','ms'],fr=[['drop','Caída de pelvis','°'],['lean','Inclinación de tronco','°'],['width','Pie respecto a línea media','% pierna']];
  if(view==='sls')return[['val','Valgo de rodilla','°'],['lean','Inclinación de tronco','°'],['drop','Caída de pelvis','°'],['depth','Profundidad','% pierna']];
  if(view==='side')return[gct,['foot','Ángulo del pie al apoyar','°']];
@@ -136,6 +139,7 @@ function frame(){
  g.clearRect(0,0,c.width,c.height);
  if(!lm)return null;
  applyFix(lm);
+ snap(lm);
  neon(lm);
  const q=lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}));
  anatomy(q);live(q);return q;
@@ -188,7 +192,7 @@ function draw(d){
  box(0,0,1240,190,'#0d0d0d',0);box(0,190,1240,10,'#c8ff00',0);
  text('CARLOS SALES LAB',60,85,56,'#c8ff00','left','italic 900');
  text('@carlossalespodo__',1180,85,28,'#ffffff','right');
- text(`${d.name||'Sin nombre'}  ·  ${new Date().toLocaleDateString('es')}  ·  ${{back:'Carrera, vista posterior',front:'Carrera, vista anterior',side:'Carrera, vista lateral',sls:'Single leg squat'}[d.view]}${d.cad?'  ·  '+d.cad+' pasos/min':''}`,60,145,28,'#ffffff');
+ text(`${d.name||'Sin nombre'}  ·  ${new Date().toLocaleDateString('es')}  ·  ${{back:'Carrera, vista posterior',front:'Carrera, vista anterior',side:'Carrera, vista lateral',heel:'Heel rise test',sls:'Single leg squat',trend:'Test de Trendelenburg',deep:'Deep squat'}[d.view]}${d.cad?'  ·  '+d.cad+' pasos/min':''}`,60,145,28,'#ffffff');
  let y=250;
  if(d.view==='back'){
   text('Tipo de pisada',60,y,38);
@@ -203,7 +207,7 @@ function draw(d){
  }
  if(d.shot){const f=Math.min(400/d.shot.width,540/d.shot.height);x.drawImage(d.shot,60,y,d.shot.width*f,d.shot.height*f)}
  text('Izquierda',970,y+20,28,'#17222e','right','bold');text('Derecha',1180,y+20,28,'#17222e','right','bold');
- const limits={val:[8,15],lean:[8,15],drop:[5,10]},rows=rowsFor(d.view);
+ const limits={val:[8,15],lean:[8,15],drop:[3,5],dropmax:[5,8],shift:[4,8]},rows=rowsFor(d.view);
  rows.forEach(([key,n,u],i)=>{
   const yy=y+85+i*88;box(500,yy-48,690,76,i%2?'#ffffff':'#f4f5f7',10);text(n,520,yy,24);
   [[d.l[key],970],[d.r[key],1180]].forEach(([val,a])=>{
@@ -222,7 +226,7 @@ function draw(d){
  text('Conclusiones',60,y,34);
  let yy=y+40;
  if(d.view==='back')yy=wrap(`Pisada: izquierda ${kind(eff(d.l.tval,1)).t.toLowerCase()}, derecha ${kind(eff(d.r.tval,-1)).t.toLowerCase()}.`,60,yy,1120,26);
- yy=wrap(d.verdict,60,yy,1120,26);
+ yy=wrap(d.view==='heel'?`Heel rise (criterio del evaluador): izquierda ${d.hrL||'sin marcar'}, derecha ${d.hrR||'sin marcar'}.`:d.verdict,60,yy,1120,26);
  if(d.notes)wrap('Observaciones: '+d.notes,60,yy+10,1120,26);
  text('Semáforo y tipo de pisada: criterios orientativos a partir de vídeo 2D. No es un diagnóstico.',60,1700,22,'#5b6775');
  text('carlossalespodo__',1180,1735,24,'#0d0d0d','right','bold');
@@ -252,7 +256,7 @@ $('pdf').onclick=async()=>{
  if(!data)return;
  try{
   const doc=new jspdf.jsPDF({unit:'mm',format:'a4'});
-  doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
+  doc.addImage(draw({...data,name:$('name').value,notes:$('notes').value,hrL:$('hrL')?.value,hrR:$('hrR')?.value}).toDataURL('image/jpeg',.9),'JPEG',0,0,210,297);
   if(photos.length){doc.addPage();doc.addImage(photoPage().toDataURL('image/jpeg',.9),'JPEG',0,0,210,297)}
   const file=new File([doc.output('blob')],'informe-carrera.pdf',{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file]});else doc.save(file.name);
@@ -262,35 +266,89 @@ const kneeDev=(f,L)=>{const [h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>f[i]);retur
 const trunk=f=>Math.abs(Math.atan2((f[11].x+f[12].x-f[23].x-f[24].x)/2,(f[23].y+f[24].y-f[11].y-f[12].y)/2))*180/Math.PI;
 function guides(q){
  const view=$('view').value,u=c.width/100;
- if(view!=='front'&&view!=='sls'&&view!=='back')return;
+ if(view==='side')return;
+ if(view==='heel')return heelTrack(q);
  g.setLineDash([u*2,u*1.5]);g.strokeStyle='#ffffffcc';g.lineWidth=u*.5;
  const mx=(q[23].x+q[24].x)/2;g.beginPath();g.moveTo(mx,0);g.lineTo(mx,c.height);g.stroke();g.setLineDash([]);
+ if(view==='deep'){[[23,25,27,true],[24,26,28,false]].forEach(([h,k,a,L])=>{const d=kneeDev(q,L);g.strokeStyle=d>15?'#ff4d6d':d>8?'#ffd23f':'#3dff8b';g.lineWidth=u;g.beginPath();g.moveTo(q[h].x,q[h].y);g.lineTo(q[a].x,q[a].y);g.stroke();g.beginPath();g.arc(q[k].x,q[k].y,u*3.5,0,7);g.stroke()});return}
  if(view!=='sls')return;
  const L=q[27].y>q[28].y,[h,k,a]=(L?[23,25,27]:[24,26,28]).map(i=>q[i]),d=kneeDev(q,L),col=d>15?'#ff4d6d':d>8?'#ffd23f':'#3dff8b';
  g.strokeStyle=col;g.lineWidth=u;g.beginPath();g.moveTo(h.x,h.y);g.lineTo(a.x,a.y);g.stroke();
  g.lineWidth=u*.8;g.beginPath();g.arc(k.x,k.y,u*4,0,7);g.stroke();
  g.font=`bold ${u*5}px system-ui`;g.fillStyle=col;g.fillText(d.toFixed(0)+'°',Math.min(k.x+u*5,c.width-u*14),k.y);
 }
-function reportSLS(F,dt,shot){
- const good=F.filter(f=>f&&[11,12,23,24,25,26,27,28,31,32].every(i=>f[i].v>.5));
+let heels=[[],[]];
+const heelMid=(q,i)=>({x:(q[27+i].x+q[29+i].x)/2,y:(q[27+i].y+q[29+i].y)/2});
+function heelTrack(q){
+ const u=c.width/100;
+ [0,1].forEach(i=>{const p=heelMid(q,i),T=heels[i];T.push(p);if(T.length>120)T.shift();
+  g.strokeStyle=i?'#ff7a45':'#c8ff00';g.lineWidth=u*.6;g.beginPath();T.forEach((t,n)=>n?g.lineTo(t.x,t.y):g.moveTo(t.x,t.y));g.stroke();
+  g.fillStyle='#ff1744';g.strokeStyle='#fff';g.lineWidth=u*.35;g.beginPath();g.arc(p.x,p.y,u*1.4,0,7);g.fill();g.stroke()});
+}
+function reportHeel(F,dt,shot){
+ const good=F.filter(f=>f&&[23,24,25,26,27,28,29,30].every(i=>f[i].v>.4));
+ if(good.length<20)return say('Deben verse las piernas completas y los talones.');
+ const res=[0,1].map(i=>{
+  const h=29+i,a=27+i,leg=mean(good.map(f=>Math.abs(f[a].y-f[23+i].y)));
+  const ys=good.map(f=>f[h].y).sort((x,y)=>x-y),base=ys[Math.floor((ys.length-1)*.9)],top=ys[Math.floor((ys.length-1)*.05)];
+  if(base-top<leg*.04)return{};
+  const down=good.filter(f=>f[h].y>base-(base-top)*.2),up=good.filter(f=>f[h].y<top+(base-top)*.3);
+  if(!down.length||!up.length)return{};
+  const dir=f=>Math.sign(f[28-i].x-f[a].x)||1,off=f=>(heelMid(f,i).x-f[25+i].x)*dir(f)/leg*100;
+  const tilt=f=>Math.atan((f[h].x-f[a].x)*dir(f)/(Math.abs(f[h].y-f[a].y)||1))*180/Math.PI;
+  return{n:1,rise:(base-top)/leg*100,shift:mean(up.map(off))-mean(down.map(off)),turn:mean(up.map(tilt))-mean(down.map(tilt))};
+ });
+ const [l,r]=res;
+ if(!l.n&&!r.n)return say('No detecté que ningún talón se elevara.');
+ const card=(o,name,id)=>`<div class="card">${name}${o.n?rowsFor('heel').map(([k,n,un])=>`<p>${n}<b>${num(o[k])} ${un}</b></p>`).join('')+`<p>${o.turn>2?'La app estima: variza':'La app estima: no variza claramente'}</p>`:'<p>Sin elevación detectada</p>'}<p>Resultado <select id="${id}"><option value="">Sin marcar</option><option>Positivo</option><option>Negativo</option></select></p></div>`;
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierda','hrL')}${card(r,'Derecha','hrR')}</div><div class="card"><small>Habitualmente se marca positivo (alterado) si el talón no variza o cuesta elevarlo. La decisión es del evaluador.</small></div>`+chart('Altura de los talones',F.map(f=>f?-f[29].y:NaN),F.map(f=>f?-f[30].y:NaN));
+ data={l,r,P:null,view:'heel',shot,verdict:'',name:$('name').value};$('pdf').hidden=false;say('Análisis terminado. Marca el resultado.');
+}
+function reportTest(F,dt,shot,view){
+ const good=F.filter(f=>f&&[11,12,23,24,25,26,27,28].every(i=>f[i].v>.5));
  if(good.length<20)return say('Debe verse el cuerpo entero, de hombros a pies.');
- const L=mean(good.map(f=>f[27].y))>mean(good.map(f=>f[28].y)),hi=L?23:24,an=L?27:28,toe=L?31:32,sg=L?-1:1;
- const ys=good.map(f=>f[hi].y).sort((a,b)=>a-b),base=ys[Math.floor(ys.length*.1)],low=ys[Math.floor(ys.length*.95)],leg=mean(good.map(f=>Math.abs(f[an].y-f[hi].y)));
- if(low-base<leg*.04)return say('No detecté la sentadilla. Empieza de pie y baja sobre una pierna.');
- const deep=good.filter(f=>f[hi].y>base+(low-base)*.7),up=good.filter(f=>f[hi].y<base+(low-base)*.25);
- const foot=f=>sg*Math.atan((f[an].x-f[toe].x)/(Math.abs(f[toe].y-f[an].y)||1))*180/Math.PI;
- const o={n:1,val:mean(deep.map(f=>kneeDev(f,L))),pro:up.length?mean(deep.map(foot))-mean(up.map(foot)):undefined,lean:mean(deep.map(trunk)),drop:mean(deep.map(f=>Math.atan((f[L?24:23].y-f[hi].y)/(Math.abs(f[24].x-f[23].x)||1))*180/Math.PI)),depth:(low-base)/leg*100};
- const light=(v,a,b)=>v>b?'🔴':v>a?'🟡':'🟢',lights={val:light(o.val,8,15),lean:light(o.lean,8,15),drop:light(o.drop,5,10)};
- const gauge=(v,max)=>`<div class="bar"><i style="width:${Math.min(100,Math.abs(v)/max*100)}%"></i></div>`;
- $('res').innerHTML=`<div class="card">Pierna de apoyo<b>${L?'Izquierda':'Derecha'}</b></div>`+rowsFor('sls').map(([k,n,un])=>`<div class="card">${lights[k]||''} ${n}<b>${num(o[k])} ${un}</b>${gauge(o[k]||0,k==='depth'?50:25)}</div>`).join('')+chart('Valgo (+) / varo (−) de rodilla (°)',L?F.map(f=>f?kneeDev(f,true):NaN):[],L?[]:F.map(f=>f?kneeDev(f,false):NaN));
- const verdict=o.val>15?'Valgo de rodilla marcado: conviene revisarlo':o.val>8?'Valgo de rodilla moderado':'Sin valgo de rodilla llamativo';
- $('res').insertAdjacentHTML('beforeend',`<div class="card">${verdict}<br><small>Semáforo orientativo, no es un diagnóstico.</small></div>`);
- data={l:L?o:{},r:L?{}:o,P:pelvis(F,dt,+$('height').value),view:'sls',shot,verdict,name:$('name').value};
+ const leg=mean(good.map(f=>Math.max(f[27].y-f[23].y,f[28].y-f[24].y)));
+ const pct=(a,p)=>{const b=[...a].sort((x,y)=>x-y);return b[Math.floor((b.length-1)*p)]};
+ const hipDrop=(f,L)=>Math.atan((f[L?24:23].y-f[L?23:24].y)/(Math.abs(f[24].x-f[23].x)||1))*180/Math.PI;
+ const squat=(set,L)=>{
+  const hi=L?23:24,ys=set.map(f=>f[hi].y),base=pct(good.map(f=>f[hi].y),.05),low=pct(ys,.95);
+  if(low-base<leg*.04)return null;
+  return{deep:set.filter(f=>f[hi].y>base+(low-base)*.7),depth:(low-base)/leg*100};
+ };
+ let l={},r={};
+ if(view==='deep'){
+  const q=squat(good,true);if(!q)return say('No detecté la sentadilla. Empieza de pie y baja.');
+  const common={n:1,depth:q.depth,lean:mean(q.deep.map(trunk)),shift:mean(q.deep.map(f=>Math.abs((f[23].x+f[24].x-f[27].x-f[28].x)/2)/leg*100))};
+  l={...common,val:mean(q.deep.map(f=>kneeDev(f,true)))};r={...common,val:mean(q.deep.map(f=>kneeDev(f,false)))};
+ }else{
+  const both=good.filter(f=>Math.abs(f[27].y-f[28].y)<leg*.04),base=L=>both.length>5?mean(both.map(f=>hipDrop(f,L))):0;
+  [true,false].forEach(L=>{
+   const set=good.filter(f=>f[L?27:28].y-f[L?28:27].y>leg*.08);
+   if(set.length<10)return;
+   let o;
+   if(view==='sls'){const q=squat(set,L);if(!q)return;o={n:1,depth:q.depth,val:mean(q.deep.map(f=>kneeDev(f,L))),lean:mean(q.deep.map(trunk)),drop:mean(q.deep.map(f=>hipDrop(f,L)))-base(L)}}
+   else{const d=set.map(f=>hipDrop(f,L)-base(L));o={n:1,drop:mean(d),dropmax:pct(d,.95),lean:mean(set.map(trunk))}}
+   L?l=o:r=o;
+  });
+  if(!l.n&&!r.n)return say(view==='sls'?'No detecté la sentadilla sobre una pierna.':'No detecté el apoyo sobre una pierna. Levanta un pie claramente.');
+ }
+ const limits={val:[8,15],lean:[8,15],drop:[3,5],dropmax:[5,8],shift:[4,8]};
+ const light=(k,v)=>{const m=limits[k];return!m||!Number.isFinite(v)?'':Math.abs(v)>m[1]?'🔴':Math.abs(v)>m[0]?'🟡':'🟢'};
+ const card=(o,name)=>`<div class="card">${name}${rowsFor(view).map(([k,n,u])=>`<p>${n}<b>${light(k,o[k])} ${num(o[k])} ${u}</b></p>`).join('')}</div>`;
+ const flags=[];
+ [[l,'izquierda'],[r,'derecha']].forEach(([o,n])=>{
+  if(!o.n)return;
+  if(view==='trend'){if(o.drop>5)flags.push(`Trendelenburg positivo con apoyo en la pierna ${n}`);else if(o.lean>10)flags.push(`posible compensación con el tronco (${n})`)}
+  else if(o.val>8)flags.push(`valgo en la rodilla ${n}`);
+ });
+ const verdict=flags.length?flags.join('; '):'Sin hallazgos llamativos en lo medido';
+ $('res').innerHTML=`<div class="two">${card(l,'Izquierda')}${card(r,'Derecha')}</div><div class="card">${verdict}<br><small>Umbrales orientativos, no es un diagnóstico.${view!=='deep'&&!(l.n&&r.n)?' Solo se detectó una pierna.':''}</small></div>`;
+ data={l,r,P:pelvis(F,dt,+$('height').value),view,shot,verdict,name:$('name').value};
  $('pdf').hidden=false;say('Análisis terminado.');
 }
 let lastQ=null,amode='bones';const act={};
 function muscles(q,x){
- const back=q[11].x<q[12].x,sls=$('view').value==='sls';
+ const back=q[11].x<q[12].x,vw=$('view').value,sls=['sls','trend','deep'].includes(vw);
  const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
  const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100,on=[];
  const body=(a,b,w)=>{x.lineCap='round';x.strokeStyle='#2a2a33';x.lineWidth=w;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()};
@@ -304,7 +362,7 @@ function muscles(q,x){
   x.fillStyle=c1;x.beginPath();x.ellipse(m.x,m.y,d/2,w,ang2,0,7);x.fill();x.strokeStyle='#00000066';x.lineWidth=u*.6;[-.4,0,.4].forEach(f=>{x.beginPath();x.moveTo(a.x+nx*off,a.y+ny*off);x.quadraticCurveTo(m.x+nx*w*f*2,m.y+ny*w*f*2,b.x+nx*off,b.y+ny*off);x.stroke()})};
  const leg=(a,b)=>dist(q[a[0]],q[a[1]])+dist(q[a[1]],q[b]);
  [['izq.',23,25,27,29,31,28],['der.',24,26,28,30,32,27]].forEach(([side,h,k,a,he,t,other])=>{
-  const len=leg([h,k],a)||1,stance=sls?q[a].y>=q[other].y:q[a].y>q[other].y-len*.05;
+  const len=leg([h,k],a)||1,stance=vw==='deep'?true:sls?q[a].y>=q[other].y:q[a].y>q[other].y-len*.05;
   const bent=Math.max(0,Math.min(1,(1-(q[a].y-q[h].y)/len)*4));
   const tg=sls?(stance?{quad:.4+bent*.6,glu:.4+bent*.5,med:.8,ham:.3+bent*.3,calf:.45,tib:.35,flex:.2}:{quad:.2,glu:.15,med:.2,ham:.35,calf:.15,tib:.25,flex:.6})
    :stance?{quad:.6+bent*.4,glu:.75,med:.9,ham:.45,calf:.9,tib:.25,flex:.15}:{quad:.25,glu:.2,med:.25,ham:.75,calf:.2,tib:.8,flex:.75};
@@ -394,26 +452,24 @@ function blobs(d,w,h,hue){
   if(n>5)out.push({x:sx/n,y:sy/n,n})}
  return out;
 }
-function markers(q){
- const hue=+$('mk').value;q.mk=null;if(!hue||$('view').value!=='back')return;
- off.width=c.width;off.height=c.height;const x=off.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);
- q.mk=[[25,27,29,1],[26,28,30,-1]].map(([k,a,h,sg])=>{
-  const len=Math.hypot(q[a].x-q[k].x,q[a].y-q[k].y);
-  const x0=Math.max(0,Math.round(Math.min(q[a].x,q[h].x)-len*.22)),x1=Math.min(c.width,Math.round(Math.max(q[a].x,q[h].x)+len*.22));
-  const y0=Math.max(0,Math.round(q[k].y+len*.25)),y1=Math.min(c.height,Math.round(Math.max(q[h].y,q[a].y)+len*.2));
-  if(x1-x0<8||y1-y0<8)return NaN;
-  const p=blobs(x.getImageData(x0,y0,x1-x0,y1-y0).data,x1-x0,y1-y0,hue).sort((a,b)=>b.n-a.n).slice(0,4).sort((a,b)=>a.y-b.y).map(b=>({x:b.x+x0,y:b.y+y0}));
-  g.font=`bold ${c.width/35}px system-ui`;p.forEach((m,i)=>{g.strokeStyle='#fff';g.lineWidth=c.width/300;g.beginPath();g.arc(m.x,m.y,c.width/80,0,7);g.stroke();g.fillStyle='#fff';g.fillText(i+1,m.x+c.width/60,m.y)});
-  if(p.length<4)return NaN;
-  [[0,1],[2,3]].forEach(([i,j])=>{g.beginPath();g.moveTo(p[i].x,p[i].y);g.lineTo(p[j].x,p[j].y);g.stroke()});
-  return (sg*(ang(p[0],p[1])-ang(p[2],p[3]))+540)%360-180;
- });
+function markers(q){q.mk=null}
+function snap(lm){
+ const hue=+$('mk').value;if(!hue)return;
+ const W=Math.min(720,c.width),f=W/c.width,H=Math.round(c.height*f);off.width=W;off.height=H;
+ const x=off.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);
+ const found=blobs(x.getImageData(0,0,W,H).data,W,H,hue),torso=Math.hypot((lm[11].x+lm[12].x-lm[23].x-lm[24].x)/2*W,(lm[11].y+lm[12].y-lm[23].y-lm[24].y)/2*H);
+ const pairs=[];[11,12,23,24,25,26,27,28,29,30].forEach(i=>found.forEach((b,j)=>{const d=Math.hypot(b.x-lm[i].x*W,b.y-lm[i].y*H);if(d<torso*(i>26?.18:.28))pairs.push([d,i,j])}));
+ const usedI=new Set(),usedB=new Set();
+ pairs.sort((a,b)=>a[0]-b[0]).forEach(([,i,j])=>{if(usedI.has(i)||usedB.has(j))return;usedI.add(i);usedB.add(j);lm[i].x=found[j].x/W;lm[i].y=found[j].y/H;lm[i].visibility=1});
+ $('snapn').textContent=`Pegatinas detectadas: ${usedI.size}`;
 }
 let recent=[[],[]];
 function live(q){
  markers(q);
- const view=$('view').value;document.querySelector?.('.hud')?.toggleAttribute('hidden',view!=='back'&&view!=='sls');
+ const view=$('view').value;document.querySelector?.('.hud')?.toggleAttribute('hidden',view==='side'||view==='front'||view==='heel');
  if(view==='sls'){$('tL').textContent='Valgo de rodilla';$('tR').textContent='Tronco';$('hL').style&&($('hL').style.color=$('hR').style.color='');$('hL').textContent=kneeDev(q,q[27].y>q[28].y).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
+ if(view==='deep'){$('tL').textContent='Rodilla izq.';$('tR').textContent='Rodilla der.';$('hL').textContent=kneeDev(q,true).toFixed(0)+'°';$('hR').textContent=kneeDev(q,false).toFixed(0)+'°';return}
+ if(view==='trend'){$('tL').textContent='Inclinación pelvis';$('tR').textContent='Tronco';$('hL').textContent=Math.abs(Math.atan((q[24].y-q[23].y)/(Math.abs(q[24].x-q[23].x)||1))*180/Math.PI).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
  if(view!=='back')return;
  $('tL').textContent='Pie izquierdo';$('tR').textContent='Pie derecho';
  [['hL',25,27,29,1],['hR',26,28,30,-1]].forEach(([id,k,a,h,sg],i)=>{
@@ -470,7 +526,8 @@ function finish(){
  if(!run)return;const {F,dt,shot}=run;run=null;v.playbackRate=1;
  const all=Array.from({length:F.length},(_,i)=>F[i]||F[i-1]||F[i-2]||null);
  if(!all.some(Boolean))return say('No detecté a la persona. Deben verse de la cintura a los pies.');
- if($('view').value==='sls')return reportSLS(all,dt,shot);
+ if($('view').value==='heel')return reportHeel(all,dt,shot);
+ if(['sls','trend','deep'].includes($('view').value))return reportTest(all,dt,shot,$('view').value);
  report(all,dt,$('view').value);
  extras(all,dt,$('view').value);
  const view=$('view').value,P=pelvis(all,dt,+$('height').value);
@@ -484,7 +541,7 @@ function finish(){
  data={cad,l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
 }
 v.onended=finish;
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];data=null;lastQ=null;recent=[[],[]];fix={};shown=null;if(editing)$('edit').onclick();$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];heels=[[],[]];data=null;lastQ=null;recent=[[],[]];fix={};shown=null;if(editing)$('edit').onclick();$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
 v.onerror=()=>say('No se puede abrir este video. Usa MP4 o MOV.');
 $('go').onclick=()=>{
  if(!model||!v.videoWidth)return say('Espera a que cargue el video y el esqueleto.');
