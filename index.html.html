@@ -11,6 +11,12 @@ h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
 .card b{display:block;font-size:26px;color:#38f2c2}.card svg{width:100%;max-width:150px}.card svg.wide{max-width:none;display:block;margin:6px 0}
 .bar{height:8px;background:#222b4d;border-radius:4px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:4px;background:#38f2c2}
 .two .card:nth-child(2) b{color:#c58bff}.two .card:nth-child(2) i{background:#c58bff}
+body{background:linear-gradient(160deg,#111 0,#0a0a0a 60%,#1a1f00) fixed;color:#fff}
+h2{font:italic 900 28px/1.1 system-ui,sans-serif;text-transform:uppercase;text-shadow:none;border-left:10px solid #c8ff00;padding-left:10px}
+button{font-weight:800;font-style:italic;text-transform:uppercase}#go,#pdf,#anat{width:100%;border:0;color:#0a0a0a;background:#c8ff00;margin:8px 0}
+#pdf{background:#ff5a1f}#anat{background:#fff}button,select,input{border-radius:6px}select,input{background:#1a1a1a;border-color:#444}
+.box,.card{border:0;border-top:4px solid #c8ff00;border-radius:8px;box-shadow:none}.card{background:#181818}.card b,.two .card:nth-child(2) b{font-style:italic;color:#c8ff00}
+.two .card:nth-child(2) b{color:#ff5a1f}.bar i{background:#c8ff00}#msg{color:#c8ff00}#a{display:block;width:100%;max-height:70vh;object-fit:contain;background:#050505;border-radius:8px}#a[hidden]{display:none}
 </style></head><body><h2>🛰️ Carlos Sales Lab</h2>
 <input type="file" id="file" accept="video/*">
 <div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div>
@@ -18,6 +24,7 @@ h2{letter-spacing:.04em;text-shadow:0 0 14px #38f2c2}
 <p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
+<button id="anat">🦴 Ver esqueleto anatómico</button><canvas id="a" hidden></canvas>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -117,7 +124,7 @@ function frame(){
  if(!lm)return null;
  neon(lm);
  const q=lm.map(p=>({x:p.x*c.width,y:p.y*c.height,v:p.visibility}));
- live(q);return q;
+ anatomy(q);live(q);return q;
 }
 function neon(lm){
  const u=c.width/100,P=i=>[lm[i].x*c.width,lm[i].y*c.height],seen=i=>lm[i].visibility>.5;
@@ -238,6 +245,39 @@ function reportSLS(F,dt,shot){
  data={l:L?o:{},r:L?{}:o,P:pelvis(F,dt,+$('height').value),view:'sls',shot,verdict,name:$('name').value};
  $('pdf').hidden=false;say('Análisis terminado.');
 }
+let lastQ=null;
+function anatomy(q){
+ const a=$('a');lastQ=q;if(a.hidden)return;
+ if(a.width!==c.width||a.height!==c.height){a.width=c.width;a.height=c.height}
+ const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);
+ const mix=(p,r,t)=>({x:p.x+(r.x-p.x)*t,y:p.y+(r.y-p.y)*t}),dist=(p,r)=>Math.hypot(p.x-r.x,p.y-r.y),ok=(...i)=>i.every(k=>q[k].v>.4);
+ const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100;
+ x.lineCap='round';x.lineJoin='round';
+ const ball=(p,r)=>{x.fillStyle='#efe6cf';x.strokeStyle='#8d8266';x.lineWidth=u;x.beginPath();x.arc(p.x,p.y,r,0,7);x.fill();x.stroke()};
+ const line=(p,r,w)=>{[['#8d8266',w+u*1.6],['#efe6cf',w]].forEach(([col,l])=>{x.strokeStyle=col;x.lineWidth=l;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(r.x,r.y);x.stroke()})};
+ const bone=(p,r,w)=>{const d=dist(p,r)||1,nx=-(r.y-p.y)/d*w*.5,ny=(r.x-p.x)/d*w*.5;line(p,r,w);[p,r].forEach(e=>{ball({x:e.x+nx,y:e.y+ny},w*.75);ball({x:e.x-nx,y:e.y-ny},w*.75)})};
+ const ax={x:(sh.x-hp.x)/T,y:(sh.y-hp.y)/T},side={x:-ax.y,y:ax.x},at=(t,o)=>{const p=mix(hp,sh,t);return{x:p.x+side.x*o,y:p.y+side.y*o}};
+ if(ok(11,12,23,24)){
+  const W=Math.max(dist(q[11],q[12]),T*.45)*.45;
+  [.45,.55,.65,.75,.85].forEach((t,i)=>{const w=W*[.8,.95,1,.95,.8][i];[-1,1].forEach(d=>{const s0=at(t+.06,0),m=at(t+.02,d*w),e=at(t-.07,d*w*.35);
+   [['#8d8266',u*4.5],['#efe6cf',u*2.8]].forEach(([col,l])=>{x.strokeStyle=col;x.lineWidth=l;x.beginPath();x.moveTo(s0.x,s0.y);x.quadraticCurveTo(m.x,m.y,e.x,e.y);x.stroke()})})});
+  for(let t=.08;t<=1.04;t+=.075)line(at(t,-u*4),at(t,u*4),u*5);
+  line(at(.93,0),q[11],u*4);line(at(.93,0),q[12],u*4);
+  const H=Math.max(dist(q[23],q[24]),T*.3);
+  [23,24].forEach(k=>{const d=Math.sign((q[k].x-hp.x)*side.x+(q[k].y-hp.y)*side.y)||1,A=at(.04,d*u*3),B=at(.24,d*H*.75),C=q[k],D=at(-.1,d*u*4);
+   x.fillStyle='#ded3b6';x.strokeStyle='#8d8266';x.lineWidth=u*1.5;x.beginPath();x.moveTo(A.x,A.y);x.quadraticCurveTo(at(.3,d*H*.3).x,at(.3,d*H*.3).y,B.x,B.y);x.lineTo(C.x,C.y);x.lineTo(D.x,D.y);x.closePath();x.fill();x.stroke()});
+  const sc=at(.02,0);ball(sc,u*6);
+ }
+ if(ok(0,11,12)){const n={x:q[0].x,y:q[0].y},r=T*.17;line(at(1,0),n,u*6);ball({x:n.x,y:n.y-r*.25},r);line({x:n.x-r*.5,y:n.y+r*.65},{x:n.x+r*.5,y:n.y+r*.65},u*5);
+  x.fillStyle='#111';[-1,1].forEach(d=>{x.beginPath();x.arc(n.x+d*r*.35,n.y-r*.15,r*.2,0,7);x.fill()})}
+ [[11,13,15],[12,14,16]].forEach(([s0,e,w])=>{if(ok(s0,e))bone(q[s0],q[e],u*5);if(ok(e,w)){bone(q[e],q[w],u*3.5);ball(q[w],u*4)}});
+ [[23,25,27,29,31],[24,26,28,30,32]].forEach(([h,k,an,he,to])=>{
+  if(ok(h,k)){bone(q[h],q[k],u*8);ball(q[h],u*7)}
+  if(ok(k,an)){const o=(h===23?1:-1)*u*5;bone(q[k],q[an],u*6);line({x:q[k].x+o,y:q[k].y+u*8},{x:q[an].x+o,y:q[an].y},u*2.5);ball(q[k],u*5.5)}
+  if(ok(an,he,to)){bone(q[an],q[he],u*4);[-1,0,1].forEach(j=>line(q[an],{x:q[to].x+j*u*6,y:q[to].y},u*2.5))}
+ });
+}
+$('anat').onclick=()=>{const a=$('a');a.hidden=!a.hidden;$('anat').textContent=a.hidden?'🦴 Ver esqueleto anatómico':'Ocultar esqueleto anatómico';if(!a.hidden){if(lastQ)anatomy(lastQ);else say('Dale a play para ver moverse los huesos.')}};
 function live(q){
  const sls=$('view').value==='sls',back=$('view').value==='back';
  $('tL').textContent=sls?'Valgo de rodilla':'Retropié izq.';$('tR').textContent=sls?'Tronco':'Retropié der.';
@@ -299,7 +339,7 @@ function finish(){
  data={cad,l,r,P,view,shot,verdict,name:$('name').value};$('pdf').hidden=false;
 }
 v.onended=finish;
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];data=null;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;run=null;$('res').innerHTML='';trail=[];data=null;lastQ=null;$('a').width=$('a').width;$('pdf').hidden=true;g.clearRect(0,0,c.width,c.height);v.src=URL.createObjectURL(f);say('Video cargado. Dale a play o Analizar.')};
 v.onerror=()=>say('No se puede abrir este video. Usa MP4 o MOV.');
 $('go').onclick=()=>{
  if(!model||!v.videoWidth)return say('Espera a que cargue el video y el esqueleto.');
