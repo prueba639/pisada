@@ -18,16 +18,18 @@ button{font-weight:800;font-style:italic;text-transform:uppercase}#go,#pdf,#anat
 .box,.card{border:0;border-top:4px solid #c8ff00;border-radius:8px;box-shadow:none}.card{background:#181818}.card b,.two .card:nth-child(2) b{font-style:italic;color:#c8ff00}
 .two .card:nth-child(2) b{color:#ff5a1f}.bar i{background:#c8ff00}#msg{color:#c8ff00}#a{display:block;width:100%;max-height:70vh;object-fit:contain;background:#050505;border-radius:8px}#a[hidden]{display:none}
 textarea{width:100%;font:inherit;padding:10px;border-radius:6px;border:1px solid #444;background:#1a1a1a;color:#fff}.hud[hidden]{display:none}.card b{font-size:24px}
+.pair{display:flex;gap:4px;align-items:flex-start}.pair .box{flex:1;min-width:0}.pair #a{flex:1;min-width:0;width:50%;max-height:none;margin-top:12px}.pair #a[hidden]{display:none}
 </style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__</small></h2>
 <input type="file" id="file" accept="video/*">
-<div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div>
+<div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas></div><canvas id="a" hidden></canvas></div>
 <div class="hud"><div class="card"><span id="tL">Pie izquierdo</span><b id="hL">—</b></div><div class="card"><span id="tR">Pie derecho</span><b id="hR">—</b></div></div>
+<div class="hud"><p>Izq. <select id="pL"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p><p>Der. <select id="pR"><option value="">Automático</option><option>Supinador</option><option>Neutro</option><option>Pronador</option></select></p></div>
 <p>Vista <select id="view"><option value="back">Posterior</option><option value="front">Anterior (de frente)</option><option value="sls">Single leg squat (de frente)</option><option value="side">Lateral</option></select></p>
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <p><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
 <p>Pegatinas en el pie <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
-<button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small><canvas id="a" hidden></canvas>
+<button id="anat">🦴 Ver huesos</button><button id="mus">💪 Ver músculos</button><p id="on"></p><small id="onnote" hidden>La activación es una estimación según la fase del movimiento. Un vídeo no mide la actividad muscular; eso requiere electromiografía.</small>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><p><textarea id="notes" rows="3" placeholder="Observaciones para el informe"></textarea></p><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -110,7 +112,7 @@ function report(F,dt,view){
  const verdict=l.n<3||r.n<3?'Faltan apoyos para juzgar (mínimo 3 por pierna)':diff.length?'Posible disimetría en: '+diff.join(', '):'No se observa disimetría clara';
  const card=(o,name,sg,col,other)=>{
   let h=`<div class="card">${name} (${o.n} apoyos)`;
-  if(view==='back')h+=heel(o.tval,sg);
+  if(view==='back')h+=`<div id="h${sg>0?'L':'R'}c" data-a="${o.tval??''}">${heel(o.tval,sg)}</div>`;
   rows.forEach(([k,label,u])=>{
    if(o[k]===undefined){h+=`<p>${label}<b>—</b></p>`;return}
    const max=Math.max(Math.abs(o[k]),Math.abs(other[k]||0),1);
@@ -188,7 +190,7 @@ function draw(d){
  if(d.view==='back'){
   text('Tipo de pisada',60,y,38);
   [[d.l,'Pie izquierdo',60,1],[d.r,'Pie derecho',640,-1]].forEach(([o,title,a,sg])=>{
-   const t=kind(o.tval);box(a,y+25,540,350,'#f4f5f7');box(a,y+25,540,10,t.c,4);
+   const t=kind(eff(o.tval,sg));box(a,y+25,540,350,'#f4f5f7');box(a,y+25,540,10,t.c,4);
    x.save();x.translate(a+40,y+50);x.scale(1.65,1.65);x.fillStyle='#e8b99a';x.fill(new Path2D(LEG));
    x.save();x.translate(60,95);x.rotate(t.r*sg*Math.PI/180);x.translate(-60,-95);x.fillStyle='#dca283';x.fill(new Path2D(HEEL));x.strokeStyle=t.c;x.lineWidth=4;x.stroke(new Path2D('M60 96V166'));x.restore();
    x.strokeStyle=t.c;x.lineWidth=4;x.stroke(new Path2D('M60 4V96'));x.strokeStyle='#777';x.stroke(new Path2D('M15 174H105'));x.restore();
@@ -216,7 +218,7 @@ function draw(d){
  }
  text('Conclusiones',60,y,34);
  let yy=y+40;
- if(d.view==='back')yy=wrap(`Pisada: izquierda ${kind(d.l.tval).t.toLowerCase()}, derecha ${kind(d.r.tval).t.toLowerCase()}.`,60,yy,1120,26);
+ if(d.view==='back')yy=wrap(`Pisada: izquierda ${kind(eff(d.l.tval,1)).t.toLowerCase()}, derecha ${kind(eff(d.r.tval,-1)).t.toLowerCase()}.`,60,yy,1120,26);
  yy=wrap(d.verdict,60,yy,1120,26);
  if(d.notes)wrap('Observaciones: '+d.notes,60,yy+10,1120,26);
  text('Semáforo y tipo de pisada: criterios orientativos a partir de vídeo 2D. No es un diagnóstico.',60,1700,22,'#5b6775');
@@ -297,7 +299,7 @@ function muscles(q,x){
 function anatomy(q){
  const a=$('a');lastQ=q;if(a.hidden)return;
  if(a.width!==c.width||a.height!==c.height){a.width=c.width;a.height=c.height}
- const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);
+ const x=a.getContext('2d');x.clearRect(0,0,a.width,a.height);x.drawImage(v,0,0,a.width,a.height);
  if(amode==='muscles')return muscles(q,x);
  const mix=(p,r,t)=>({x:p.x+(r.x-p.x)*t,y:p.y+(r.y-p.y)*t}),dist=(p,r)=>Math.hypot(p.x-r.x,p.y-r.y),ok=(...i)=>i.every(k=>q[k].v>.4);
  const sh=mix(q[11],q[12],.5),hp=mix(q[23],q[24],.5),T=dist(sh,hp)||1,u=T/100;
@@ -393,15 +395,16 @@ function live(q){
   const other=i?27:28;
   const n=q.mk?q.mk[i]:[k,a,h].every(j=>q[j].v>.5)?(sg*(ang(q[k],q[a])-ang(q[a],q[h]))+540)%360-180:NaN;
   if(Number.isFinite(n)&&q[a].y>=q[other].y){recent[i].push(n);if(recent[i].length>40)recent[i].shift()}
-  const st=kind(recent[i].length>5?[...recent[i]].sort((x,y)=>x-y)[recent[i].length>>1]:NaN);
+  const st=kind(eff(recent[i].length>5?[...recent[i]].sort((x,y)=>x-y)[recent[i].length>>1]:NaN,sg));
   $(id).textContent=st.t;if($(id).style)$(id).style.color=st.c;
  });
 }
 const LEG='M42 0C40 45 47 70 47 92L73 92C73 70 80 45 78 0Z';
 const HEEL='M47 88C45 108 36 118 36 138C36 160 46 170 60 170C74 170 84 160 84 138C84 118 75 108 73 88Z';
 const kind=a=>!Number.isFinite(a)?{t:'Sin datos',c:'#888888',r:0}:a>8?{t:'Pronador',c:'#ff5a1f',r:11}:a<-2?{t:'Supinador',c:'#3db8ff',r:-11}:{t:'Neutro',c:'#3ddc84',r:0};
+const eff=(a,sg)=>({Pronador:10,Neutro:3,Supinador:-10})[$(sg>0?'pL':'pR').value]??a;
 function heel(a,sg){
- const k=kind(a);
+ const k=kind(eff(a,sg));
  return `<svg viewBox="0 0 120 190" role="img" aria-label="Talón: ${k.t}"><path d="${LEG}" fill="#e8b99a"/><g transform="rotate(${k.r*sg} 60 95)"><path d="${HEEL}" fill="#dca283"/><path d="M60 96V166" stroke="${k.c}" stroke-width="4" stroke-linecap="round"/></g><path d="M60 4V96" stroke="${k.c}" stroke-width="4" stroke-linecap="round"/><path d="M60 0V185" stroke="#ffffff66" stroke-dasharray="3 5"/><path d="M15 174H105" stroke="#777" stroke-width="3"/></svg><b style="color:${k.c}">${k.t}</b>`;
 }
 function sole(o,L,view){
@@ -425,6 +428,10 @@ function extras(F,dt,view){
  $('res').insertAdjacentHTML('beforeend',`<div class="two"><div class="card">${sole(l,true,view)}<b>${ms(l)}</b></div><div class="card">${sole(r,false,view)}<b>${ms(r)}</b></div></div>`
   +(view==='back'?'':chart(view==='back'?'Ángulo del retropié (°)':view==='front'?'Valgo (+) / varo (−) de rodilla (°)':'Ángulo de rodilla (°)',L,R)));
 }
+[['pL','hL',1],['pR','hR',-1]].forEach(([sel,hud,sg])=>$(sel).onchange=()=>{
+ const card=$(hud+'c'),a=card&&card.dataset.a!==''?+card.dataset.a:NaN,k=kind(eff(a,sg));
+ $(hud).textContent=k.t;$(hud).style.color=k.c;if(card)card.innerHTML=heel(a,sg);
+});
 function tick(_,meta){
  try{
   const p=frame();
