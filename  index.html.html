@@ -32,7 +32,8 @@ body:not([data-v=back]) #pisada{display:none}body:is([data-v=deep],[data-v=sls],
 body[data-v=press] :is(#file,.pair,#live,#anat,#mus,#fix,#stick,#snapn,#pisada,#go,#heelbar,#height,#fps){display:none}
 .pc{display:block;position:static;width:100%;height:auto;pointer-events:auto;border-radius:8px;touch-action:manipulation}.pc[hidden]{display:none}.up{display:block;padding:14px;border-radius:10px;background:var(--ac);color:#000;font-weight:800}.up input{display:none}label.f{display:block;text-align:left;margin:6px 0}
 .scan{position:relative;overflow:hidden;border-radius:12px;margin:6px 0}.scan:has(canvas:not([hidden]))::after{content:'';position:absolute;left:0;right:0;height:14%;top:-15%;background:linear-gradient(transparent,#00e5c055);border-bottom:2px solid #00e5c0;animation:scan 3s linear infinite;pointer-events:none}@keyframes scan{to{top:101%}}
-</style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__ · v18</small></h2>
+.patho{display:flex;gap:10px;align-items:center;text-align:left;border-left:6px solid;border-radius:14px;background:#0d1117;padding:10px;margin:10px 0}.feet{display:flex;flex:none}.chip{display:inline-block;background:#ffffff14;border:1px solid #ffffff30;border-radius:20px;padding:3px 10px;margin:3px 3px 3px 0;font-size:13px}.patho label{font-size:13px;color:#9aa}
+</style></head><body><h2>Carlos Sales Lab<br><small style="font-size:14px;color:#c8ff00">@carlossalespodo__ · v20</small></h2>
 <nav id="tabs"></nav><div id="banner"></div>
 <input type="file" id="file" accept="video/*">
 <div class="pair"><div class="box"><video id="v" controls muted playsinline></video><canvas id="c"></canvas><canvas id="a" hidden></canvas></div></div>
@@ -646,7 +647,37 @@ function findings(f,dyn){
  if(!dyn&&Math.abs(share-50)>3)out.push(`Asimetría de carga hacia el pie ${share>50?'izquierdo':'derecho'}: valorar dismetría o actitud antiálgica`);
  return out;
 }
-const pressPanel=()=>Object.entries(PR).map(([k,p])=>`<div class="card"><label class="up">📤 Subir huella ${p.title.toLowerCase()}<input type="file" accept="image/*" data-pf="${k}"></label><p id="st-${k}">Foto recta del mapa de colores, con el pie izquierdo a la izquierda.</p><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-mode="${k}:2d">⚡ Tecno</button><button data-mode="${k}:3d">🧊 3D</button><button data-mode="${k}:orig">Original</button></div><div class="scan"><canvas class="pc" id="pc-${k}" data-pc="${k}" hidden></canvas></div><button data-undo="${k}">↩︎ Repetir puntos</button><div id="pr-${k}"></div></div>`).join('');
+function copInfo(p,i){
+ const pts=p.cop?.[i];if(!pts||pts.length<3||p.pts.length<4)return null;
+ const A=p.pts[i*2],B=p.pts[i*2+1],O=p.pts[(1-i)*2],O2=p.pts[(1-i)*2+1],L=Math.hypot(B.x-A.x,B.y-A.y)||1,ux=(B.x-A.x)/L,uy=(B.y-A.y)/L;
+ const med=Math.sign(((O.x+O2.x)/2-A.x)*-uy+((O.y+O2.y)/2-A.y)*ux)||1;
+ const all=[];pts.forEach((q,n)=>{if(!n)return;const a=pts[n-1];for(let j=n===1?0:1;j<=10;j++){const x=a.x+(q.x-a.x)*j/10,y=a.y+(q.y-a.y)*j/10;all.push({t:((x-A.x)*ux+(y-A.y)*uy)/L,s:((x-A.x)*-uy+(y-A.y)*ux)*med/L})}});
+ const mids=all.filter(q=>q.t>.33&&q.t<.66),mid=mids.length?mids.reduce((a,q)=>a+q.s,0)/mids.length:null,start=all[0],end=all.at(-1),out=[];
+ out.push(start.t<.25?'Inicio en el talón, como se espera.':'Inicio adelantado, fuera del talón: valorar contacto de medio o antepié.');
+ let type='Neutro';
+ if(mid===null)out.push('No hay trazado suficiente en el mediopié.');
+ else if(mid>.02){type='Pronador';out.push('En el mediopié se desplaza hacia medial: patrón compatible con pronación.')}
+ else if(mid<-.12){type='Supinador';out.push('En el mediopié va muy lateral: patrón compatible con supinación.')}
+ else out.push('En el mediopié discurre central o algo lateral, como se espera.');
+ out.push(end.t<.85?'Termina antes de los dedos: valorar despegue incompleto o limitación del primer radio.':end.s<-.03?'Despegue por el lado lateral: valorar la función del primer radio.':'Despegue hacia medial o dedo gordo, como se espera.');
+ return{type,out,mid};
+}
+function copDraw(x,p,time){
+ p.cop?.forEach((pts,i)=>{if(!pts?.length)return;const R=p.base.width/90,col=i?'#ff7a45':'#c8ff00';
+  x.lineCap=x.lineJoin='round';[['#000',R*1.4],[col,R*.7]].forEach(([c_,w])=>{x.strokeStyle=c_;x.lineWidth=w;x.beginPath();pts.forEach((q,n)=>n?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.stroke()});
+  x.fillStyle='#fff';pts.forEach(q=>{x.beginPath();x.arc(q.x,q.y,R*.4,0,7);x.fill()});
+  if(time===undefined||pts.length<2||p.tracing===i)return;
+  const lens=pts.slice(1).map((q,n)=>Math.hypot(q.x-pts[n].x,q.y-pts[n].y));let d=(time%2000)/2000*lens.reduce((a,b)=>a+b,0),n=0;while(n<lens.length-1&&d>lens[n])d-=lens[n++];
+  const f=Math.min(1,d/(lens[n]||1)),X=pts[n].x+(pts[n+1].x-pts[n].x)*f,Y=pts[n].y+(pts[n+1].y-pts[n].y)*f;
+  x.shadowColor=col;x.shadowBlur=20;x.fillStyle='#fff';x.beginPath();x.arc(X,Y,R*1.3,0,7);x.fill();x.shadowBlur=0});
+}
+function copText(){
+ const box=$('cop-txt'),p=PR.dyn;if(!box)return;
+ const cards=[0,1].map(i=>{const o=copInfo(p,i);return o?`<div class="card">CoP ${i?'derecho':'izquierdo'}<b>${o.type}</b>${o.out.map(t=>`<p>${t}</p>`).join('')}</div>`:''}).join('');
+ box.innerHTML=cards?cards+'<small>Interpretación orientativa de la línea que tú has trazado.</small>':'<small>Copia la línea del centro de presiones de tu software: marca los 4 puntos, toca CoP y ve tocando desde el talón hasta los dedos.</small>';
+}
+setInterval(()=>{const p=PR.dyn;if($('view').value==='press'&&p.cop?.some(a=>a?.length>1)&&(p.mode||'2d')!=='3d')pressPaint('dyn')},80);
+const pressPanel=()=>Object.entries(PR).map(([k,p])=>`<div class="card"><label class="up">📤 Subir huella ${p.title.toLowerCase()}<input type="file" accept="image/*" data-pf="${k}"></label><p id="st-${k}">Foto recta del mapa de colores, con el pie izquierdo a la izquierda.</p><div class="two" style="grid-template-columns:1fr 1fr 1fr"><button data-mode="${k}:2d">⚡ Tecno</button><button data-mode="${k}:3d">🧊 3D</button><button data-mode="${k}:orig">Original</button></div><div class="scan"><canvas class="pc" id="pc-${k}" data-pc="${k}" hidden></canvas></div><button data-undo="${k}">↩︎ Repetir puntos</button>${k==='dyn'?'<p><button data-cop="0">✏️ CoP izq.</button> <button data-cop="1">✏️ CoP der.</button></p><div id="cop-txt"></div>':''}<div id="pr-${k}"></div></div>`).join('');
 const jet=v=>`hsl(${240-240*Math.max(0,Math.min(1,v))},100%,55%)`;
 function field(p){
  const W=p.base.width,H=p.base.height,d=p.base.getContext('2d').getImageData(0,0,W,H).data;let a=new Float32Array(W*H);
@@ -676,32 +707,46 @@ function pressPaint(k){
  p.pts.forEach((q,i)=>{if(i%2){const A=p.pts[i-1],ux=q.x-A.x,uy=q.y-A.y;x.strokeStyle=mode==='orig'?'#000':'#00e5c0';x.setLineDash([R,R/2]);x.beginPath();x.moveTo(A.x,A.y);x.lineTo(q.x,q.y);[0,1/3,2/3,1].forEach(t=>{x.moveTo(A.x+ux*t-uy*.18,A.y+uy*t+ux*.18);x.lineTo(A.x+ux*t+uy*.18,A.y+uy*t-ux*.18)});x.stroke();x.setLineDash([]);
    const o=p.f?.[(i-1)/2];if(o)[['RP',o.rear],['MP',o.mid],['AP',o.fore]].forEach(([n,val],j)=>{const t=(j+.5)/3,X=A.x+ux*t,Y=A.y+uy*t;x.font=`bold ${R*2.2}px system-ui`;x.textAlign='center';x.fillStyle='#000c';x.fillRect(X-R*4.5,Y-R*1.7,R*9,R*3);x.fillStyle='#fff';x.fillText(`${n} ${val.toFixed(0)}%`,X,Y+R*.6)})}
   x.fillStyle='#fff';x.strokeStyle='#00e5c0';x.beginPath();x.arc(q.x,q.y,R,0,7);x.fill();x.stroke()});
- $('st-'+k).textContent=p.pts.length<4?`Toca: ${STEPS[p.pts.length]}`:'Huella analizada';
+ copDraw(x,p,Date.now());
+ $('st-'+k).textContent=p.tracing!=null?'Toca la línea CoP desde el talón hacia los dedos y pulsa ✅':p.pts.length<4?`Toca: ${STEPS[p.pts.length]}`:'Huella analizada';
 }
 function pressRun(k){
  const p=PR[k],d=p.base.getContext('2d').getImageData(0,0,p.base.width,p.base.height).data,f=footStats(d,p.base.width,p.base.height,p.pts);
  p.f=null;if(!f[0]||!f[1]){$('pr-'+k).innerHTML='<p>No encontré colores de presión entre esos puntos. Repite los puntos o usa una imagen más clara.</p>';return}
  p.f=f;pressPaint(k);p.list=findings(f,k==='dyn').map(t=>({t,on:true}));p.type=f.map(o=>footType(o.arch));data={press:true};$('pdf').hidden=false;pressResult(k);
 }
+function pathoCard(o,key){
+ const t=o.t,both=t.startsWith('Asimetría'),right=/derecho/.test(t),cut=t.indexOf(': ');
+ const zones=/cavo/.test(t)?[[50,45],[50,155],[28,105]]:/plano/.test(t)?[[68,105],[60,32]]:/antepié|fuera del talón/.test(t)?[[50,48]]:/talón/.test(t)?[[50,155]]:/medial/.test(t)?[[70,105]]:/lateral/.test(t)?[[28,105]]:[[50,95]];
+ const col=/cavo|plano|Sobrecarga/.test(t)?'#ff4d6d':'#ffb020';
+ const foot=r=>`<svg viewBox="0 0 100 190" style="width:74px" aria-hidden="true"><g ${r?'transform="matrix(-1 0 0 1 100 0)"':''}><path d="M48 12C78 12 86 45 78 78C72 104 72 118 76 142C82 182 30 190 28 150C27 124 36 108 26 80C12 45 22 12 48 12Z" fill="#00e5c022" stroke="#00e5c0" stroke-width="3"/>${zones.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="17" fill="${col}"><animate attributeName="opacity" values=".35;.9;.35" dur="1.6s" repeatCount="indefinite"/></circle>`).join('')}</g></svg>`;
+ const list=(cut>0?t.slice(cut+2):t).replace(/^.*?valorar /,'').replace(/^patrón compatible con /,'').split(/, | y | o | e /);
+ return `<div class="patho" style="border-color:${col}"><div class="feet">${both?foot(false)+foot(true):foot(right)}</div><div><strong style="color:${col}">${cut>0?t.slice(0,cut):t}</strong><div>${list.map(n=>`<span class="chip">${n}</span>`).join('')}</div><label><input type="checkbox" data-chk="${key}"${o.on?' checked':''}> Incluir en el informe</label></div></div>`;
+}
 function pressResult(k){
  const p=PR[k];if(!p.f||!$('pr-'+k))return;const share=p.f[0].total/(p.f[0].total+p.f[1].total)*100;
  const col=(o,i)=>`<div class="card">${i?'Derecho':'Izquierdo'}<select data-type="${k}:${i}">${['Cavo','Neutro','Plano'].map(t=>`<option${p.type[i]===t?' selected':''}>${t}</option>`).join('')}</select><small>Índice de arco ${o.arch.toFixed(2)}</small><p>Antepié<b>${o.fore.toFixed(0)}%</b></p><p>Mediopié<b>${o.mid.toFixed(0)}%</b></p><p>Retropié<b>${o.rear.toFixed(0)}%</b></p><p>Carga medial<b>${o.medial.toFixed(0)}%</b></p></div>`;
- $('pr-'+k).innerHTML=`<div class="two">${p.f.map(col).join('')}</div><p>Reparto: izq. ${share.toFixed(0)}% · der. ${(100-share).toFixed(0)}%</p>${p.list.length?'<p>Posibles patologías a valorar (desmarca las que descartes):</p>'+p.list.map((o,i)=>`<label class="f"><input type="checkbox" data-chk="${k}:${i}"${o.on?' checked':''}> ${o.t}</label>`).join(''):''}<small>Referencia estática: retropié 60% / antepié 40%, reparto entre pies 50/50 (±3%), máxima presión en el talón.${k==='dyn'?' En dinámica revisa en tu software que el centro de presiones salga del talón, avance por el lado del 5.º metatarsiano, cruce hacia el 2.º y termine en el dedo gordo.':''} Fuente: Hurtado, Uso de la baropodometría, Ortho-tips 2006. Hipótesis, no diagnóstico.</small>`;
+ $('pr-'+k).innerHTML=`<div class="two">${p.f.map(col).join('')}</div><p>Reparto: izq. ${share.toFixed(0)}% · der. ${(100-share).toFixed(0)}%</p>${p.list.length?'<p><b>Posibles patologías a valorar</b></p>'+p.list.map((o,i)=>pathoCard(o,`${k}:${i}`)).join(''):''}<small>Referencia estática: retropié 60% / antepié 40%, reparto entre pies 50/50 (±3%), máxima presión en el talón.${k==='dyn'?' En dinámica revisa en tu software que el centro de presiones salga del talón, avance por el lado del 5.º metatarsiano, cruce hacia el 2.º y termine en el dedo gordo.':''} Fuente: Hurtado, Uso de la baropodometría, Ortho-tips 2006. Hipótesis, no diagnóstico.</small>`;
 }
-function pressShow(){for(const k in PR){pressPaint(k);pressResult(k);if(PR[k].f){data={press:true};$('pdf').hidden=false}}}
+function pressShow(){copText();for(const k in PR){pressPaint(k);pressResult(k);if(PR[k].f){data={press:true};$('pdf').hidden=false}}}
 $('panel').addEventListener('change',async e=>{
  const t=e.target,d=t.dataset;
  if(d.pf){const f=t.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(err){return say('No pude abrir la imagen.')}
   const b=document.createElement('canvas'),z=Math.min(1,700/img.naturalWidth);b.width=img.naturalWidth*z;b.height=img.naturalHeight*z;b.getContext('2d',{willReadFrequently:true}).drawImage(img,0,0,b.width,b.height);
-  Object.assign(PR[d.pf],{base:b,pts:[],f:null});$('pr-'+d.pf).innerHTML='';pressPaint(d.pf)}
+  Object.assign(PR[d.pf],{base:b,pts:[],f:null,cop:null,tracing:null});copText();$('pr-'+d.pf).innerHTML='';pressPaint(d.pf)}
  if(d.type){const [k,i]=d.type.split(':');PR[k].type[i]=t.value}
  if(d.chk){const [k,i]=d.chk.split(':');PR[k].list[i].on=t.checked}
 });
 $('panel').addEventListener('click',e=>{
  const d=e.target.dataset;
  if(d.mode){const [k,m]=d.mode.split(':');PR[k].mode=m;if(m==='3d'&&PR[k].pts.length<4)say('El 3D se activa tras marcar los 4 puntos.');pressPaint(k)}
- if(d.undo){Object.assign(PR[d.undo],{pts:[],f:null});$('pr-'+d.undo).innerHTML='';pressPaint(d.undo)}
- if(d.pc){const p=PR[d.pc],b=e.target.getBoundingClientRect();if(p.pts.length>=4)return;
+ if(d.undo){Object.assign(PR[d.undo],{pts:[],f:null,cop:null,tracing:null});copText();$('pr-'+d.undo).innerHTML='';pressPaint(d.undo)}
+ if(d.cop!==undefined){const p=PR.dyn,i=+d.cop;if(p.pts.length<4)return say('Primero sube la huella dinámica y marca los 4 puntos.');
+  if(p.tracing===i)p.tracing=null;else{p.tracing=i;p.cop??=[[],[]];p.cop[i]=[];if(p.mode==='3d')p.mode='2d'}
+  document.querySelectorAll('[data-cop]').forEach(b=>b.textContent=p.tracing===+b.dataset.cop?'✅ Terminar':'✏️ CoP '+(+b.dataset.cop?'der.':'izq.'));pressPaint('dyn');copText();return}
+ if(d.pc){const p=PR[d.pc],b=e.target.getBoundingClientRect();
+  if(p.tracing!=null){p.cop[p.tracing].push({x:(e.clientX-b.left)*p.base.width/b.width,y:(e.clientY-b.top)*p.base.height/b.height});pressPaint(d.pc);copText();return}
+  if(p.pts.length>=4)return;
   p.pts.push({x:(e.clientX-b.left)*p.base.width/b.width,y:(e.clientY-b.top)*p.base.height/b.height});pressPaint(d.pc);if(p.pts.length===4)pressRun(d.pc)}
 });
 function pressDraw(){
@@ -712,10 +757,11 @@ function pressDraw(){
  let y=200;const all=[];
  for(const [key,p] of Object.entries(PR)){
   if(!p.f)continue;text(p.title,60,y+10,36,'#17222e','bold');
-  const cv=document.createElement('canvas');cv.width=p.base.width;cv.height=p.base.height;const t=tech(p,'2d');cv.width=t.width;cv.height=t.height;cv.getContext('2d').drawImage(t,0,0);
+  const cv=document.createElement('canvas');cv.width=p.base.width;cv.height=p.base.height;const t=tech(p,'2d');cv.width=t.width;cv.height=t.height;cv.getContext('2d').drawImage(t,0,0);copDraw(cv.getContext('2d'),{...p,base:t,cop:p.cop?.map(a=>a.map(q=>({x:q.x*2,y:q.y*2})))});
   const z=Math.min(500/cv.width,500/cv.height);x.drawImage(cv,60,y+30,cv.width*z,cv.height*z);
   p.f.forEach((o,i)=>{const a=600+i*300;text(i?'Derecho':'Izquierdo',a,y+60,30,'#5b6775','bold');text(p.type[i],a,y+110,44,'#0a8f7a','bold');
    [['Índice de arco',o.arch.toFixed(2)],['Antepié',o.fore.toFixed(0)+'%'],['Mediopié',o.mid.toFixed(0)+'%'],['Retropié',o.rear.toFixed(0)+'%'],['Carga medial',o.medial.toFixed(0)+'%']].forEach(([n,val],j)=>text(`${n}: ${val}`,a,y+170+j*50))});
+  [0,1].forEach(i=>{const o=copInfo(p,i);if(o)all.push(`CoP ${i?'derecho':'izquierdo'} (${o.type.toLowerCase()}): ${o.out.join(' ')}`)});
   p.list.filter(o=>o.on).forEach(o=>all.push(`${p.title}: ${o.t}`));y+=580;
  }
  const wrap=t=>{let line='';x.font='24px system-ui,sans-serif';t.split(' ').forEach(w=>{if(x.measureText(line+w).width>1120&&line){text(line,60,y,24);y+=32;line=''}line+=w+' '});text(line,60,y,24);y+=38};
