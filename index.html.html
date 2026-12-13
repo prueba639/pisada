@@ -25,6 +25,7 @@ button{font-weight:800;font-style:italic;text-transform:uppercase}#go,#pdf,#anat
 <p>FPS grabados <input type="number" id="rec" value="240"> FPS archivo <input type="number" id="play" value="30"></p>
 <p>Nombre <input id="name" size="14"> Altura (cm) <input type="number" id="height" placeholder="170"></p>
 <p><button id="edit">✏️ Corregir puntos</button> <button id="clear">Borrar correcciones</button></p>
+<p>Pegatinas en el pie <select id="mk"><option value="">Sin pegatinas (menos preciso)</option><option value="100">Verde flúor</option><option value="325">Rosa flúor</option><option value="215">Azul</option></select></p>
 <button id="anat">🦴 Ver esqueleto anatómico</button><canvas id="a" hidden></canvas>
 <button id="go">Analizar</button><div id="msg" role="status">Cargando…</div><div id="res"></div><button id="pdf" hidden>📄 Crear informe PDF</button>
 <p>Graba con la cámara fija y la persona visible de la cintura a los pies. Son estimaciones, no un diagnóstico.</p>
@@ -73,7 +74,9 @@ function measure(S,L,dt,view){
   });
   ['drop','lean','width'].forEach(k=>m[k]=mean(extra.map(e=>e[k])));
   if(view==='front'){m.val=mean(mid.map(dev));return m}
-  const a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
+  let a;
+  if(s[0][5]?.mk){let last;const raw=s.map(r=>r[5].mk?.[L?0:1]);if(raw.filter(Number.isFinite).length<s.length*.6)return m;a=raw.map(n=>Number.isFinite(n)?last=n:last);const f0=a.find(Number.isFinite);a=a.map(n=>n??f0)}
+  else a=s.map(([,k,an,h])=>sign*(ang(k,an)-ang(an,h)));
   const med=x=>[...x].sort((p,q)=>p-q)[Math.floor(x.length/2)];
   const clean=a.map((_,i)=>med(a.slice(Math.max(0,i-2),i+3)));
   const sm=clean.map((_,i)=>mean(clean.slice(Math.max(0,i-2),i+3)));
@@ -283,10 +286,13 @@ function anatomy(q){
   if(back)[11,12].forEach(k=>{const A=mix(q[k],at(.95,0),.25),B=mix(q[k],at(.95,0),.75),C=mix(B,at(.6,0),.7);x.fillStyle='#d8ccaccc';x.strokeStyle='#75684a';x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.lineTo(C.x,C.y);x.closePath();x.fill();x.stroke()});
 }
  [[11,13,15],[12,14,16]].forEach(([s0,e,w])=>{if(ok(s0,e))bone(q[s0],q[e],u*5);if(ok(e,w)){bone(q[e],q[w],u*3.5);ball(q[w],u*4)}});
+ const hole=(p,rx,ry,rot=0)=>{x.fillStyle='#3a3224';x.beginPath();x.ellipse(p.x,p.y,rx,ry,rot,0,7);x.fill()};
+ if(ok(23,24)){[[-u*4],[u*4]].forEach(([o])=>[.03,.07,.11].forEach(t=>hole(at(t,o*.5),u,u)));[23,24].forEach(k=>hole(mix(q[k],at(-.06,0),.4),u*4,u*3,.5))}
  [[23,25,27,29,31],[24,26,28,30,32]].forEach(([h,k,an,he,to])=>{
-  if(ok(h,k)){bone(q[h],q[k],u*8);ball(q[h],u*7)}
-  if(ok(k,an)){const o=(h===23?1:-1)*u*5;bone(q[k],q[an],u*6);line({x:q[k].x+o,y:q[k].y+u*8},{x:q[an].x+o,y:q[an].y},u*2.5);ball(q[k],u*5.5)}
-  if(ok(an,he,to)){bone(q[an],q[he],u*4);[-1,0,1].forEach(j=>line(q[an],{x:q[to].x+j*u*6,y:q[to].y},u*2.5))}
+  const inw=Math.sign(hp.x-q[h].x)||1;
+  if(ok(h,k)){const troch={x:q[h].x-inw*u*7,y:q[h].y+u*9};bone(troch,q[k],u*8);line(q[h],troch,u*6);ball(q[h],u*7);ball(troch,u*5);[-1,1].forEach(m=>ball({x:q[k].x+m*u*4.5,y:q[k].y},u*5))}
+  if(ok(k,an)){const o=-inw*u*5.5,top={x:q[k].x,y:q[k].y+u*6};line({x:q[k].x-u*7,y:top.y},{x:q[k].x+u*7,y:top.y},u*3.5);bone(top,q[an],u*6);bone({x:q[k].x+o,y:q[k].y+u*11},{x:q[an].x+o,y:q[an].y+u*3},u*2.2);if(!back)ball(q[k],u*4.5)}
+  if(ok(an,he,to)){ball({x:q[an].x,y:q[an].y+u*4},u*4.5);bone(mix(q[an],q[he],.4),q[he],u*6);[-2,-1,0,1,2].forEach(j=>{const base={x:q[an].x+j*u*2.2,y:q[an].y+u*6},tip={x:q[to].x+j*u*4,y:q[to].y},mid=mix(base,tip,.65);bone(base,mid,u*1.7);bone(mix(mid,tip,.12),tip,u*1.2)})}
  });
 }
 $('anat').onclick=()=>{const a=$('a');a.hidden=!a.hidden;$('anat').textContent=a.hidden?'🦴 Ver esqueleto anatómico':'Ocultar esqueleto anatómico';if(!a.hidden){if(lastQ)anatomy(lastQ);else say('Dale a play para ver moverse los huesos.')}};
@@ -305,7 +311,36 @@ c.onpointermove=e=>{if(drag===null)return;const p=at2(e),r=shown.raw[drag],{ex,e
 c.onpointerup=c.onpointercancel=()=>{drag=null};
 $('edit').onclick=()=>{if(run||!v.videoWidth)return say('Carga un video y espera a que termine el análisis.');editing=!editing;v.pause();v.controls=!editing;c.style.pointerEvents=editing?'auto':'none';c.style.touchAction=editing?'none':'auto';$('edit').textContent=editing?'✅ Terminar corrección':'✏️ Corregir puntos';frame();dots();say(editing?'Arrastra los puntos naranjas a su sitio.':'Correcciones guardadas. Toca Analizar.')};
 $('clear').onclick=()=>{fix={};if(v.videoWidth){frame();dots()}say('Correcciones borradas.')};
+const off=document.createElement('canvas');
+function blobs(d,w,h,hue){
+ const m=new Uint8Array(w*h),out=[];
+ for(let i=0;i<w*h;i++){const r=d[i*4],g_=d[i*4+1],b=d[i*4+2],hi=Math.max(r,g_,b),df=hi-Math.min(r,g_,b);
+  if(hi<80||df<hi*.45)continue;const H=(60*(hi===r?(g_-b)/df:hi===g_?(b-r)/df+2:(r-g_)/df+4)+360)%360;
+  if(Math.abs((H-hue+540)%360-180)<28)m[i]=1}
+ for(let i=0;i<w*h;i++){if(!m[i])continue;const st=[i];m[i]=0;let n=0,sx=0,sy=0;
+  while(st.length){const j=st.pop(),x=j%w,y=(j-x)/w;n++;sx+=x;sy+=y;
+   [x>0&&j-1,x<w-1&&j+1,y>0&&j-w,y<h-1&&j+w].forEach(k=>{if(k!==false&&m[k]){m[k]=0;st.push(k)}})}
+  if(n>5)out.push({x:sx/n,y:sy/n,n})}
+ return out;
+}
+function markers(q){
+ const hue=+$('mk').value;q.mk=null;if(!hue||$('view').value!=='back')return;
+ off.width=c.width;off.height=c.height;const x=off.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,c.width,c.height);
+ q.mk=[[25,27,29,1],[26,28,30,-1]].map(([k,a,h,sg])=>{
+  const len=Math.hypot(q[a].x-q[k].x,q[a].y-q[k].y);
+  const x0=Math.max(0,Math.round(Math.min(q[a].x,q[h].x)-len*.22)),x1=Math.min(c.width,Math.round(Math.max(q[a].x,q[h].x)+len*.22));
+  const y0=Math.max(0,Math.round(q[k].y+len*.25)),y1=Math.min(c.height,Math.round(Math.max(q[h].y,q[a].y)+len*.2));
+  if(x1-x0<8||y1-y0<8)return NaN;
+  const p=blobs(x.getImageData(x0,y0,x1-x0,y1-y0).data,x1-x0,y1-y0,hue).sort((a,b)=>b.n-a.n).slice(0,4).sort((a,b)=>a.y-b.y).map(b=>({x:b.x+x0,y:b.y+y0}));
+  g.font=`bold ${c.width/35}px system-ui`;p.forEach((m,i)=>{g.strokeStyle='#fff';g.lineWidth=c.width/300;g.beginPath();g.arc(m.x,m.y,c.width/80,0,7);g.stroke();g.fillStyle='#fff';g.fillText(i+1,m.x+c.width/60,m.y)});
+  if(p.length<4)return NaN;
+  [[0,1],[2,3]].forEach(([i,j])=>{g.beginPath();g.moveTo(p[i].x,p[i].y);g.lineTo(p[j].x,p[j].y);g.stroke()});
+  return (sg*(ang(p[0],p[1])-ang(p[2],p[3]))+540)%360-180;
+ });
+}
 function live(q){
+ markers(q);
+ if(q.mk){$('tL').textContent='Retropié izq. (pegatinas)';$('tR').textContent='Retropié der. (pegatinas)';['hL','hR'].forEach((id,i)=>$(id).textContent=Number.isFinite(q.mk[i])?q.mk[i].toFixed(0)+'°':'—');return}
  const sls=$('view').value==='sls',back=$('view').value==='back';
  $('tL').textContent=sls?'Valgo de rodilla':'Retropié izq.';$('tR').textContent=sls?'Tronco':'Retropié der.';
  if(sls){$('hL').textContent=kneeDev(q,q[27].y>q[28].y).toFixed(0)+'°';$('hR').textContent=trunk(q).toFixed(0)+'°';return}
