@@ -1,7 +1,7 @@
 {
   "name": "Carlos Sales Lab",
   "short_name": "Sales Lab",
-  "start_url": "./index.html",
+  "start_url": "./index.html.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0a0a0a",
