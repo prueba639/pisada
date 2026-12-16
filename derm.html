@@ -373,51 +373,94 @@ const t0=tbar;tbar=()=>{t0();$('t1').insertAdjacentHTML('afterbegin',`<button cl
 </style>
 <script>
 (()=>{
-const Z=[['Uñas',[-.34,.13,1.2],['hongos','unas'],'Lámina ungueal'],['Dedos',[.2,.08,1.04],['lesiones','verrugas'],'Dedos'],['Antepié',[0,-.2,.55],['verrugas','lesiones'],'Antepié'],['Dorso',[0,.36,.15],['pecas','lesiones'],''],['Talón',[0,-.22,-1],['verrugas','pecas'],'Talón']];
-/* geometría: cortes transversales [z, centro x, semiancho, alto] */
-const S=[[-1.25,0,.04,.04],[-1.17,0,.27,.22],[-.95,0,.38,.34],[-.65,.02,.37,.4],[-.3,.05,.35,.37],[.05,.04,.4,.31],[.4,0,.51,.24],[.65,-.02,.53,.19],[.8,-.02,.47,.13],[.86,-.02,.3,.04]];
-const pts=[],rings=[];
-const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
-for(let s=0;s<S.length-1;s++)for(let q=0;q<5;q++){const v=[0,1,2,3].map(j=>cr(...[-1,0,1,2].map(o=>S[Math.max(0,Math.min(S.length-1,s+o))][j]),q/5));const[z,cx,w,h]=v,r=[];
-for(let i=0;i<36;i++){const a=i/36*6.2832,c=Math.cos(a),n=Math.sin(a),arch=n<0?Math.max(0,-c)*Math.exp(-((z+.15)**2)/.14)*.2:0;r.push([cx+w*c,n>0?-.22+n*h*1.6:-.22+n*.09+arch,z])}rings.push(r)}
-[[-.34,1.07,.16,.13,.23],[-.06,1.07,.1,.09,.19],[.14,1.01,.095,.085,.17],[.31,.93,.09,.08,.15],[.45,.83,.085,.075,.13]].forEach(([x,z,w,h,l])=>{for(let s=1;s<9;s++){const t=-1+s*2/9,k=Math.sqrt(1-t*t),r=[];for(let i=0;i<16;i++){const a=i/16*6.2832;r.push([x+w*k*Math.cos(a),-.17+h*k*Math.sin(a),z+t*l])}rings.push(r)}});
-rings.forEach(r=>r.forEach(p=>pts.push({p,s:[(Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5]})));
 const box=document.createElement('div');box.id='holo';
-box.innerHTML='<div class="hh">EXPLORADOR 3D DEL PIE<br><span style="opacity:.6">GIRA Y TOCA UN PUNTO</span></div><canvas aria-label="Pie en 3D interactivo"></canvas><div class="hb"></div><div id="hp" aria-live="polite"></div>';
+box.innerHTML='<div class="hh">ANATOMÍA 3D DEL PIE</div><canvas aria-label="Pie en 3D interactivo"></canvas><div class="hb"></div><div id="hp" aria-live="polite"><p>Elige qué quieres ver. Puedes girar el pie con el dedo.</p></div>';
 $('home').prepend(box);
-const c=box.querySelector('canvas'),x=c.getContext('2d'),bar=box.querySelector('.hb');
-const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let ry=-.7,rx=.75,ty=null,tx=null,sel=-1,drag=null,moved=0,t0=performance.now(),auto=!still,hot=[];
-const VIEW=[[-.34,1.15],[-.5,1],[2.7,-.8],[-.3,1.25],[2.2,-.25]];
-function pick(i){sel=i;auto=false;[ry,rx]=[ry%6.2832,rx];[ty,tx]=VIEW[i];const z=Z[i];
-[...bar.children].forEach((b,j)=>b.classList.toggle('on',i==j));
-const hp=$('hp');hp.innerHTML=`<b>${z[0]}</b>`;z[2].forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent='Estudiar: '+M[k].n;b.onclick=()=>{open_(k);const e=z[3]&&document.querySelector(`#ft [data-n="${z[3]}"]`);if(e)e.dispatchEvent(new MouseEvent('click',{bubbles:true}))};hp.append(b)})}
-Z.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z[0];b.onclick=()=>pick(i);bar.append(b)});
-c.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=0;auto=false;ty=tx=null;c.setPointerCapture(e.pointerId)};
-c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.01;rx=Math.max(-1.4,Math.min(1.4,rx+dy*.01));drag=[e.clientX,e.clientY]};
-c.onpointercancel=()=>drag=null;
-c.onpointerup=e=>{drag=null;if(moved>8)return;const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;const h=hot.map(([a,b],i)=>[Math.hypot(a-X,b-Y),i]).sort((a,b)=>a[0]-b[0])[0];if(h&&h[0]<34)pick(h[1])};
+const c=box.querySelector('canvas'),x=c.getContext('2d'),bar=box.querySelector('.hb'),hp=box.querySelector('#hp');
+const S=[[-1.25,0,.04,.04],[-1.17,0,.27,.22],[-.95,0,.38,.34],[-.65,.02,.37,.4],[-.3,.05,.35,.37],[.05,.04,.4,.31],[.4,0,.51,.24],[.65,-.02,.53,.19],[.8,-.02,.47,.13],[.86,-.02,.3,.04]];
+const rings=[],cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+for(let s=0;s<S.length-1;s++)for(let q=0;q<5;q++){const[z,cx,w,h]=[0,1,2,3].map(j=>cr(...[-1,0,1,2].map(o=>S[Math.max(0,Math.min(S.length-1,s+o))][j]),q/5)),r=[];
+for(let i=0;i<36;i++){const a=i/36*6.2832,co=Math.cos(a),n=Math.sin(a),arch=n<0?Math.max(0,-co)*Math.exp(-((z+.15)**2)/.14)*.2:0;r.push([cx+w*co,n>0?-.22+n*h*1.6:-.22+n*.09+arch,z])}rings.push(r)}
+const TOE=[[-.34,1.07,.16,.13,.23],[-.06,1.07,.1,.09,.19],[.14,1.01,.095,.085,.17],[.31,.93,.09,.08,.15],[.45,.83,.085,.075,.13]];
+TOE.forEach(([X,z,w,h,l])=>{for(let s=1;s<9;s++){const t=-1+s*2/9,k=Math.sqrt(1-t*t),r=[];for(let i=0;i<16;i++){const a=i/16*6.2832;r.push([X+w*k*Math.cos(a),-.17+h*k*Math.sin(a),z+t*l])}rings.push(r)}});
+const DOR=[0,-1.15],PLA=[3.14,1.15],MED=[-1.15,.6];
+const each=f=>TOE.map(([X,z],i)=>f(X,z,i,[-.2,-.07,.05,.17,.29][i]));
+const L={
+'Huesos':{col:'235,246,255',w:5,s:[
+['Falanges','Huesos de los dedos: dos en el dedo gordo y tres en los demás.',each((X,z)=>[[X,-.15,z-.19],[X,-.17,z-.03]]).concat(each((X,z)=>[[X,-.17,z+.03],[X,-.18,z+.15]])),DOR],
+['Metatarsianos','Cinco huesos largos; sus cabezas soportan la carga del antepié.',each((X,z,i,m)=>[[m,-.06,.05],[X,-.14,z-.26]]),DOR],
+['Tarso medio','Escafoides, cuboides y tres cuñas: forman la bóveda del pie.',[[[-.22,-.02,-.05],[-.04,.02,-.06],[.12,-.05,-.07],[.28,-.11,-.08]],[[-.2,.01,-.28],[0,.03,-.3]],[[.17,-.12,-.22],[.25,-.14,-.35]]],DOR],
+['Astrágalo','Une el pie con la tibia y el peroné.',[[[-.08,.06,-.42],[-.01,.2,-.62],[0,.18,-.75]]],MED],
+['Calcáneo','El hueso del talón, primero en apoyar al caminar.',[[[.06,-.05,-.55],[.02,-.17,-.82],[0,-.19,-1.08]]],MED]]},
+'Músculos':{col:'232,92,100',w:15,m:1,s:[
+['Abductor del hallux','Recorre el borde interno y separa el dedo gordo.',[[[-.23,-.2,-.95],[-.36,-.2,-.2],[-.37,-.21,.75]]],MED],
+['Flexor corto','Bajo la planta; flexiona los cuatro dedos menores.',each((X,z)=>[[0,-.27,-.85],[X*.5,-.3,0],[X,-.24,z]]).slice(1),PLA],
+['Abductor del 5º','Borde externo; sostiene el arco lateral.',[[[.2,-.24,-.9],[.4,-.24,-.1],[.46,-.22,.68]]],PLA],
+['Extensor corto','En el dorso; ayuda a levantar los dedos.',each((X,z)=>[[.22,.14,-.35],[X*.7,.06,.3],[X,-.08,z]]).slice(0,4),DOR],
+['Tendón de Aquiles','Transmite la fuerza del gemelo y el sóleo al talón.',[[[0,.6,-1.02],[0,.22,-1.14],[0,-.1,-1.19]]],MED]]},
+'Arterias':{col:'255,70,85',w:3.5,s:[
+['Tibial posterior','Pasa tras el maléolo interno; ahí se toma el pulso tibial.',[[[-.27,.55,-.78],[-.33,.1,-.76],[-.27,-.19,-.5]]],MED],
+['Plantar medial','Riega el lado interno de la planta.',[[[-.27,-.19,-.5],[-.22,-.26,0],[-.3,-.26,.7]]],PLA],
+['Plantar lateral','Cruza la planta y forma el arco plantar.',[[[-.27,-.19,-.5],[.22,-.28,-.1],[.3,-.28,.45],[0,-.29,.55],[-.22,-.24,.55]]],PLA],
+['Pedia (dorsal)','Se palpa en el dorso; clave en el pie diabético.',[[[0,.55,-.55],[-.06,.34,-.35],[-.14,.2,.1],[-.2,.02,.6]]],DOR],
+['Digitales','Llevan la sangre a cada dedo.',each((X,z)=>[[X*.5,-.22,.55],[X-.05,-.2,z],[X,-.19,z+.12]]),PLA]]},
+'Nervios':{col:'255,214,70',w:3,s:[
+['Tibial','Se comprime en el túnel del tarso, tras el maléolo interno.',[[[-.22,.55,-.82],[-.31,.08,-.82],[-.24,-.21,-.55]]],MED],
+['Plantar medial','Sensibilidad de la planta interna y de tres dedos y medio.',[[[-.24,-.21,-.55],[-.17,-.29,0],[-.34,-.24,.95]],[[-.17,-.29,0],[-.06,-.25,1.05]],[[-.17,-.29,0],[.12,-.24,1]]],PLA],
+['Plantar lateral','Sensibilidad del lado externo. Entre 3º y 4º aparece el neuroma de Morton.',[[[-.24,-.21,-.55],[.25,-.29,-.05],[.33,-.24,.9]],[[.25,-.29,-.05],[.46,-.23,.8]]],PLA],
+['Peroneo superficial','Da sensibilidad a casi todo el dorso.',each((X,z)=>[[.2,.5,-.5],[.14,.24,-.1],[X,-.06,z-.1]]),DOR],
+['Sural','Recorre el borde externo del pie.',[[[.2,.5,-.95],[.38,0,-.72],[.45,-.1,0],[.5,-.16,.8]]],[1.45,.2]]]},
+'Uña':{nail:1,s:[
+['Lámina','La placa dura de queratina que vemos.'],['Lúnula','Media luna blanca: la parte visible de la matriz.'],['Matriz','Bajo la cutícula; aquí se fabrica la uña.'],['Cutícula','Sella la entrada a gérmenes; conviene no cortarla.'],['Pliegues laterales','Piel de los lados; se inflaman en la uña encarnada.'],['Borde libre','Extremo que se corta: en recto y sin apurar.'],['Lecho','Piel bajo la lámina que la sujeta y le da color rosado.']]}};
+let cur3=null,sel=0,ry=-.7,rx=.75,ty=null,tx=null,drag=null,zm=1,cen=[0,0,0],auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const view=v=>{ty=ry+Math.atan2(Math.sin(v[0]-ry),Math.cos(v[0]-ry));tx=v[1];auto=false};
+const btn=(t,f,on)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className=on?'on':'';b.setAttribute('aria-pressed',!!on);b.onclick=f;return b};
+function ui(){const l=L[cur3],s=l.s[sel];bar.replaceChildren(...Object.keys(L).map(k=>btn(k,()=>{cur3=k;sel=0;view(L[k].nail?[0,-1.5]:L[k].s[0][3]);ui()},k==cur3)));
+const d=document.createElement('div');d.className='ch';d.append(...l.s.map((p,i)=>btn(p[0],()=>{sel=i;if(!l.nail)view(p[3]);ui()},i==sel)));
+const t=document.createElement('p');t.textContent=s[1];hp.replaceChildren(d,t)}
+bar.append(...Object.keys(L).map(k=>btn(k,()=>{cur3=k;view(L[k].nail?[0,-1.5]:L[k].s[0][3]);ui()})));
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];auto=false;ty=tx=null;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag||(cur3=='Uña'))return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.5,Math.min(1.5,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]};
+c.onpointerup=c.onpointercancel=()=>drag=null;
+function pill(t,X,Y,W){x.font='700 12px Inter,sans-serif';const w=x.measureText(t).width+16;X=Math.max(w/2+4,Math.min(W-w/2-4,X));x.fillStyle='#050b16dd';x.fillRect(X-w/2,Y-11,w,22);x.fillStyle='#fff';x.textAlign='center';x.fillText(t,X,Y+4)}
 function frame(t){requestAnimationFrame(frame);if($('home').hidden||!c.clientWidth)return;
 const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(c.width!=W*d){c.width=W*d;c.height=H*d}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
 if(auto)ry+=.006;if(ty!==null){ry+=(ty-ry)*.08;rx+=(tx-rx)*.08}
-const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),k=Math.min(W*.31,H*.31);
-const P=([a,b,z])=>{const X=a*cy+z*sy,Z1=z*cy-a*sy,Y=b*cx-Z1*sx,D=b*sx+Z1*cx,f=4/(4+D);return[W/2+X*k*f,H*.5-Y*k*f,D]};
-const e=still?1:1-Math.pow(1-Math.min(1,(t-t0)/2200),3),scan=Math.sin(t/900)*1.3;
-x.globalCompositeOperation='lighter';
-/* plataforma */
-x.lineWidth=1;for(let i=1;i<=4;i++){x.strokeStyle=`rgba(92,200,184,${.22-i*.04})`;x.beginPath();x.ellipse(W/2,H*.84,k*.4*i+(t/40%(k*.4)),(k*.4*i+(t/40%(k*.4)))*.2,0,0,7);x.stroke()}
-let n=0;for(const r of rings){const q=r.map(()=>{const o=pts[n++];return P(o.p.map((v,j)=>o.s[j]+(v-o.s[j])*e))});
-const near=Math.exp(-((r[0][2]-scan)**2)/.006),dep=Math.max(0,.5-q[0][2]*.3);
-x.strokeStyle=`rgba(${80+near*170|0},${200+near*55|0},${225},${(.1+dep*.16+near*.7)*e})`;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();
-for(const p of q){const a=Math.max(.08,.55-p[2]*.35);x.fillStyle=`rgba(127,243,223,${a})`;x.fillRect(p[0]-.9,p[1]-.9,1.8,1.8)}}
-hot=Z.map((z,i)=>{const p=P(z[1]),on=i==sel,col=on?'255,120,100':'255,205,110',pu=(t/1100+i*.2)%1;
-const g=x.createRadialGradient(p[0],p[1],0,p[0],p[1],on?30:17);g.addColorStop(0,`rgba(${col},.95)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],on?30:17,0,7);x.fill();
-x.strokeStyle=`rgba(${col},${1-pu})`;x.lineWidth=2;x.beginPath();x.arc(p[0],p[1],6+pu*(on?28:16),0,7);x.stroke();
-if(on){x.globalCompositeOperation='source-over';x.font='700 13px Inter,sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText(z[0],p[0],p[1]-34);x.globalCompositeOperation='lighter'}return p});
-x.globalCompositeOperation='source-over'}
+const nail=cur3=='Uña',goal=nail?[-.34,-.05,1.09]:[0,0,0];zm+=((nail?5.6:1)-zm)*.06;cen=cen.map((v,i)=>v+(goal[i]-v)*.09);
+const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),k=Math.min(W*.33,H*.33);
+const R=([a,b,z])=>{const Z=z*cy-a*sy;return[a*cy+z*sy,b*cx-Z*sx,b*sx+Z*cx]},O=R(cen);
+const P=p=>{const q=R(p),f=4/(4+q[2]-O[2]);return[W/2+(q[0]-O[0])*k*f*zm,H/2-(q[1]-O[1])*k*f*zm]};
+const path=(pts,close)=>{x.beginPath();pts.map(P).forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));close&&x.closePath()};
+x.lineWidth=1;const fade=nail?Math.max(0,1-(zm-1)/2.5):cur3?.55:1;
+for(const r of rings){x.strokeStyle=`rgba(92,200,200,${.2*fade})`;path(r,1);x.stroke();x.fillStyle=`rgba(127,243,223,${.4*fade})`;for(const q of r){const p=P(q);x.fillRect(p[0]-.8,p[1]-.8,1.6,1.6)}}
+if(!cur3)return;const l=L[cur3];
+if(nail){const N=(u,v)=>[-.34+u*.1,-.04,1.11+v*.14];
+const arc=(cv,ru,rv,a0,a1)=>Array.from({length:21},(_,i)=>{const a=a0+(a1-a0)*i/20;return N(Math.cos(a)*ru,cv+Math.sin(a)*rv)});
+const toe=[N(-1.55,-2.1),N(-1.55,.4),...arc(.4,1.55,1.1,Math.PI,0),N(1.55,-2.1)],plate=[...arc(.62,1,.35,Math.PI,0),...arc(-.55,1,.25,0,-Math.PI)];
+x.globalAlpha=1-fade;const fill=(pts,col)=>{path(pts,1);x.fillStyle=col;x.fill()};
+fill(toe,'#deb590');fill(plate,'#f0c9c6');fill([...arc(.72,.93,.28,Math.PI,0),...arc(.72,.93,.1,0,Math.PI)],'#fbf3ea');fill([...arc(-.55,.66,.42,0,Math.PI)],'#fbe9e6');
+const cut=arc(-.56,1.02,-.24,0,Math.PI);x.strokeStyle='#b9825f';x.lineWidth=5;path(cut);x.stroke();
+const PART=[[plate],[[...arc(-.55,.66,.42,0,Math.PI)]],[[N(-.82,-.6),N(-.72,-1.25),N(.72,-1.25),N(.82,-.6)]],[cut,1],[[N(-1.05,-.6),N(-1.08,.65)],1,[N(1.05,-.6),N(1.08,.65)]],[[...arc(.72,.93,.28,Math.PI,0),...arc(.72,.93,.1,0,Math.PI)]],[[N(-.75,-.2),N(-.75,.55),N(.75,.55),N(.75,-.2)]]];
+const [a,line,b]=PART[sel];x.strokeStyle='#0f8f86';x.lineWidth=line?6:3;x.setLineDash(sel==2||sel==6?[7,5]:[]);
+for(const pts of[a,b])if(pts){path(pts,!line);x.stroke();if(!line){x.fillStyle='#5cc8b866';x.fill()}}
+x.setLineDash([]);const all=b?a.concat(b):a,q=all.map(P),mx=q.reduce((s,p)=>s+p[0],0)/q.length,my=q.reduce((s,p)=>s+p[1],0)/q.length;pill(l.s[sel][0],mx,my,W);x.globalAlpha=1;return}
+x.lineCap='round';const order=l.s.map((_,i)=>i).filter(i=>i!=sel).concat(sel);let tag;
+for(const i of order){const on=i==sel;for(const line of l.s[i][2]){const q=line.map(P);
+for(const[wm,al]of[[2.2,on?.3:.08],[1,on?1:.45]]){x.strokeStyle=`rgba(${l.col},${al})`;
+if(l.m){for(let j=0;j<q.length-1;j++)for(let s=0;s<6;s++){const u=(j+s/6)/(q.length-1),a=s/6,b=(s+1)/6;x.lineWidth=(2+l.w*Math.sin(Math.PI*u))*wm*(l.s[i][2].length>1?.55:1);x.beginPath();x.moveTo(q[j][0]+(q[j+1][0]-q[j][0])*a,q[j][1]+(q[j+1][1]-q[j][1])*a);x.lineTo(q[j][0]+(q[j+1][0]-q[j][0])*b,q[j][1]+(q[j+1][1]-q[j][1])*b);x.stroke()}}
+else{x.lineWidth=l.w*wm*(on?1.2:1);x.beginPath();x.moveTo(q[0][0],q[0][1]);for(let j=1;j<q.length-1;j++)x.quadraticCurveTo(q[j][0],q[j][1],(q[j][0]+q[j+1][0])/2,(q[j][1]+q[j+1][1])/2);x.lineTo(...q[q.length-1]);x.stroke()}}
+if(on&&!tag)tag=[(q[0][0]+q[q.length-1][0])/2,(q[0][1]+q[q.length-1][1])/2]}}
+if(tag)pill(l.s[sel][0],tag[0],tag[1]-22,W)}
 requestAnimationFrame(frame);
 })();
 </script>
+<style>#dgo.po{background:linear-gradient(160deg,#1f7a80,#0f2a3a)!important;width:auto;margin:0;padding:0;gap:0;border:1px solid #ffffff1f;border-radius:16px}
+#dgo.po b{font:22px/1 'Bebas Neue',sans-serif}
+#holo canvas{height:400px!important}#holo .hb{flex-wrap:nowrap;gap:4px}#holo .hb button{padding:8px 10px}
+#hp{padding:0 12px 14px;text-align:center}#hp p{margin:10px 0 0;font-size:14px;line-height:1.45;min-height:42px}
+#hp .ch{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding-top:10px;border-top:1px solid #ffffff1c}
+#hp .ch button{flex:none;border:0;background:none;color:#b9c6d6;font:13px Inter,sans-serif;padding:6px 8px;border-bottom:2px solid transparent;cursor:pointer}
+#hp .ch button.on{color:#fff;font-weight:700;border-bottom-color:#5cc8b8}</style>
 <style>
 #tm canvas{display:block;width:100%;border-radius:12px;touch-action:pan-y;cursor:ew-resize;background:#000}
 #tm .up{margin:8px 0}#tm .up label{padding:12px 6px;border:1px dashed var(--ac);border-radius:12px;font-size:13px;cursor:pointer;text-align:center}
@@ -631,7 +674,8 @@ return`<label>Pulsos / enfermedad arterial</label><select data-pad><option value
 <div class="res" style="border-color:${k?k[2]:'#fff3'};${k?`background:${k[2]}22`:''}">${k?`<small>Categoría IWGDF ${k[0]}</small><b style="color:${k[2]}">${k[1]}</b>Revisión ${k[3]}`:`Para la categoría falta: ${[monoDone()?'':'completar el monofilamento',pad()===null?'valorar pulsos o ITB':''].filter(x=>x).join(' y ')}`}</div>
 ${hot?`<div class="warn">Diferencia de temperatura mayor de 2,2 °C: valorar inflamación y reducir la carga.</div>`:''}${vb&&!lops()?'<div class="warn">Vibración alterada con monofilamento normal o incompleto: revisar la sensibilidad.</div>':''}${S.ulc?'<div class="warn">Hay úlcera activa: requiere atención ya, con independencia de la categoría.</div>':''}<textarea rows="9" readonly style="width:100%;font-size:12px">${report()}</textarea><button data-a="copy" style="width:100%">Copiar informe</button><button data-a="new" style="width:100%;margin-top:6px">Nuevo paciente</button>`}};
 function report(){const k=cat(),w=['sin hacer','percibe','NO percibe'],d=diffs();return`EXPLORACIÓN PIE DIABÉTICO · ${new Date().toLocaleDateString('es-ES')}\n${[0,1].map(n=>`Monofilamento pie ${side(n)}: ${MP.map((p,i)=>p[0]+' '+['sin probar','siente','NO siente'][S.mono[n*3+i]]).join('; ')}`).join('\n')}\nVibración: derecho ${w[S.vib[0]]}; izquierdo ${w[S.vib[1]]}\nTemperatura (diferencia): ${TP.map((p,i)=>p[0]+' '+(d[i]===null?'—':Math.abs(d[i]).toFixed(1)+' °C')).join('; ')}\nITB: derecho ${itb(0)?itb(0).toFixed(2):'—'}; izquierdo ${itb(1)?itb(1).toFixed(2):'—'}\nDeformidad: ${S.flags[0]?'sí':'no'} · Úlcera previa/amputación: ${S.flags[1]?'sí':'no'} · ERC terminal: ${S.flags[2]?'sí':'no'}\n${S.ulc?'Úlcera activa, SINBAD '+S.sin.reduce((a,b)=>a+b,0)+'/6\n':''}${k?`IWGDF ${k[0]}: ${k[1]}. Revisión ${k[3]}.`:'Categoría de riesgo: incompleta.'}`}
-const go=document.createElement('button');go.id='dgo';go.innerHTML='<small>NUEVO APARTADO</small><b>🦶 Exploración del pie diabético</b><span>Monofilamento · Vibración · Temperatura · ITB · Úlcera · Informe</span>';$('home').prepend(go);
+const go=document.createElement('button');go.id='dgo';go.className='po';go.type='button';go.innerHTML='<svg class="art" viewBox="0 0 200 200" aria-hidden="true"><path fill="#deb590" d="M62 82C80 62 138 66 144 98C148 122 128 132 130 154C132 196 76 200 70 162C66 136 46 104 62 82Z"/><g fill="#deb590"><ellipse cx="70" cy="48" rx="17" ry="21"/><circle cx="100" cy="42" r="12"/><circle cx="121" cy="49" r="11"/><circle cx="139" cy="61" r="10"/><circle cx="152" cy="77" r="9"/></g><g fill="#7bc4b8" stroke="#f4f6fb" stroke-width="3"><circle cx="70" cy="46" r="7"/><circle cx="72" cy="96" r="7"/><circle cx="102" cy="90" r="7"/><circle cx="128" cy="100" r="7"/><circle cx="100" cy="164" r="7"/></g></svg><span class="sh"><b>Pie diabético</b><small>Sensibilidad, ITB e informe</small></span>';
+const p0=window.paint;window.paint=()=>{p0();$('mg').querySelector('.rw').append(go)};$('mg').querySelector('.rw').append(go);
 const d=document.createElement('div');d.id='dv';d.hidden=true;$('v').after(d);
 const T=[['mono','Monofilamento'],['vib','Vibración'],['temp','Temperatura'],['itb','Tobillo/brazo'],['ulc','Úlcera'],['fin','Informe']];
 function paint(){const done={mono:monoDone(),vib:S.vib.every(v=>v),temp:diffs().some(v=>v!==null),itb:itb(0)||itb(1),ulc:S.ulc,fin:cat()};
