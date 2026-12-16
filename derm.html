@@ -362,4 +362,332 @@ function dd(){const c=$('dcv'),x=c.getContext('2d'),S=Math.min(img.width,img.hei
 if(dsh){const a=x.getImageData(0,0,600,600),d=a.data,o=d.slice(),w=2400,k=dsh*.5;for(let i=w;i<d.length-w;i++)if(i%4!=3)d[i]=o[i]+k*(4*o[i]-o[i-4]-o[i+4]-o[i-w]-o[i+w]);x.putImageData(a,0,0)}
 x.strokeStyle='#ffffffb0';x.lineWidth=1.5;x.beginPath();x.moveTo(0,300);x.lineTo(600,300);x.moveTo(300,0);x.lineTo(300,600);for(let i=-9;i<=9;i++){const l=i%5?6:12,q=300+i*30;x.moveTo(q,300-l);x.lineTo(q,300+l);x.moveTo(300-l,q);x.lineTo(300+l,q)}x.stroke();[90,180,270].forEach(R=>{x.beginPath();x.arc(300,300,R,0,7);x.stroke()});x.lineWidth=14;x.strokeStyle='#111';x.beginPath();x.arc(300,300,293,0,7);x.stroke()}
 const t0=tbar;tbar=()=>{t0();$('t1').insertAdjacentHTML('afterbegin',`<button class="on" onclick="derm()">${ic('lens')}Dermatoscopio</button>`)};
-</script></body></html>
+</script><style>
+#holo{position:relative;margin:6px 0 14px;border-radius:22px;overflow:hidden;border:1px solid #5cc8b844;background:radial-gradient(circle at 50% 42%,#123a4a,#070d1a 72%)}
+#holo canvas{display:block;width:100%;height:460px;touch-action:pan-y;cursor:grab}
+#holo .hh{position:absolute;left:14px;top:12px;font:700 11px var(--mono);letter-spacing:.14em;color:#7ff3df;pointer-events:none}
+#holo .hb{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:0 8px 12px}
+#holo .hb button{padding:7px 12px;border-radius:20px;border:1px solid #5cc8b866;background:#0e1424;color:#f4f6fb!important;font-size:12px;cursor:pointer}
+#holo .hb button.on{background:#5cc8b8;color:#04121a!important;font-weight:700}
+#hp{padding:0 12px 12px;text-align:center}#hp b{display:block;font:800 18px Inter;margin-bottom:4px}#hp .btn{margin:6px 0 0}
+</style>
+<script>
+(()=>{
+const Z=[['Uñas',[-.34,.13,1.2],['hongos','unas'],'Lámina ungueal'],['Dedos',[.2,.08,1.04],['lesiones','verrugas'],'Dedos'],['Antepié',[0,-.2,.55],['verrugas','lesiones'],'Antepié'],['Dorso',[0,.36,.15],['pecas','lesiones'],''],['Talón',[0,-.22,-1],['verrugas','pecas'],'Talón']];
+/* geometría: cortes transversales [z, centro x, semiancho, alto] */
+const S=[[-1.25,0,.04,.04],[-1.17,0,.27,.22],[-.95,0,.38,.34],[-.65,.02,.37,.4],[-.3,.05,.35,.37],[.05,.04,.4,.31],[.4,0,.51,.24],[.65,-.02,.53,.19],[.8,-.02,.47,.13],[.86,-.02,.3,.04]];
+const pts=[],rings=[];
+const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
+for(let s=0;s<S.length-1;s++)for(let q=0;q<5;q++){const v=[0,1,2,3].map(j=>cr(...[-1,0,1,2].map(o=>S[Math.max(0,Math.min(S.length-1,s+o))][j]),q/5));const[z,cx,w,h]=v,r=[];
+for(let i=0;i<36;i++){const a=i/36*6.2832,c=Math.cos(a),n=Math.sin(a),arch=n<0?Math.max(0,-c)*Math.exp(-((z+.15)**2)/.14)*.2:0;r.push([cx+w*c,n>0?-.22+n*h*1.6:-.22+n*.09+arch,z])}rings.push(r)}
+[[-.34,1.07,.16,.13,.23],[-.06,1.07,.1,.09,.19],[.14,1.01,.095,.085,.17],[.31,.93,.09,.08,.15],[.45,.83,.085,.075,.13]].forEach(([x,z,w,h,l])=>{for(let s=1;s<9;s++){const t=-1+s*2/9,k=Math.sqrt(1-t*t),r=[];for(let i=0;i<16;i++){const a=i/16*6.2832;r.push([x+w*k*Math.cos(a),-.17+h*k*Math.sin(a),z+t*l])}rings.push(r)}});
+rings.forEach(r=>r.forEach(p=>pts.push({p,s:[(Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*5]})));
+const box=document.createElement('div');box.id='holo';
+box.innerHTML='<div class="hh">EXPLORADOR 3D DEL PIE<br><span style="opacity:.6">GIRA Y TOCA UN PUNTO</span></div><canvas aria-label="Pie en 3D interactivo"></canvas><div class="hb"></div><div id="hp" aria-live="polite"></div>';
+$('home').prepend(box);
+const c=box.querySelector('canvas'),x=c.getContext('2d'),bar=box.querySelector('.hb');
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ry=-.7,rx=.75,ty=null,tx=null,sel=-1,drag=null,moved=0,t0=performance.now(),auto=!still,hot=[];
+const VIEW=[[-.34,1.15],[-.5,1],[2.7,-.8],[-.3,1.25],[2.2,-.25]];
+function pick(i){sel=i;auto=false;[ry,rx]=[ry%6.2832,rx];[ty,tx]=VIEW[i];const z=Z[i];
+[...bar.children].forEach((b,j)=>b.classList.toggle('on',i==j));
+const hp=$('hp');hp.innerHTML=`<b>${z[0]}</b>`;z[2].forEach(k=>{const b=document.createElement('button');b.className='btn';b.textContent='Estudiar: '+M[k].n;b.onclick=()=>{open_(k);const e=z[3]&&document.querySelector(`#ft [data-n="${z[3]}"]`);if(e)e.dispatchEvent(new MouseEvent('click',{bubbles:true}))};hp.append(b)})}
+Z.forEach((z,i)=>{const b=document.createElement('button');b.textContent=z[0];b.onclick=()=>pick(i);bar.append(b)});
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=0;auto=false;ty=tx=null;c.setPointerCapture(e.pointerId)};
+c.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);ry+=dx*.01;rx=Math.max(-1.4,Math.min(1.4,rx+dy*.01));drag=[e.clientX,e.clientY]};
+c.onpointercancel=()=>drag=null;
+c.onpointerup=e=>{drag=null;if(moved>8)return;const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;const h=hot.map(([a,b],i)=>[Math.hypot(a-X,b-Y),i]).sort((a,b)=>a[0]-b[0])[0];if(h&&h[0]<34)pick(h[1])};
+function frame(t){requestAnimationFrame(frame);if($('home').hidden||!c.clientWidth)return;
+const W=c.clientWidth,H=c.clientHeight,d=Math.min(2,devicePixelRatio||1);if(c.width!=W*d){c.width=W*d;c.height=H*d}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+if(auto)ry+=.006;if(ty!==null){ry+=(ty-ry)*.08;rx+=(tx-rx)*.08}
+const cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),k=Math.min(W*.31,H*.31);
+const P=([a,b,z])=>{const X=a*cy+z*sy,Z1=z*cy-a*sy,Y=b*cx-Z1*sx,D=b*sx+Z1*cx,f=4/(4+D);return[W/2+X*k*f,H*.5-Y*k*f,D]};
+const e=still?1:1-Math.pow(1-Math.min(1,(t-t0)/2200),3),scan=Math.sin(t/900)*1.3;
+x.globalCompositeOperation='lighter';
+/* plataforma */
+x.lineWidth=1;for(let i=1;i<=4;i++){x.strokeStyle=`rgba(92,200,184,${.22-i*.04})`;x.beginPath();x.ellipse(W/2,H*.84,k*.4*i+(t/40%(k*.4)),(k*.4*i+(t/40%(k*.4)))*.2,0,0,7);x.stroke()}
+let n=0;for(const r of rings){const q=r.map(()=>{const o=pts[n++];return P(o.p.map((v,j)=>o.s[j]+(v-o.s[j])*e))});
+const near=Math.exp(-((r[0][2]-scan)**2)/.006),dep=Math.max(0,.5-q[0][2]*.3);
+x.strokeStyle=`rgba(${80+near*170|0},${200+near*55|0},${225},${(.1+dep*.16+near*.7)*e})`;x.beginPath();q.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.stroke();
+for(const p of q){const a=Math.max(.08,.55-p[2]*.35);x.fillStyle=`rgba(127,243,223,${a})`;x.fillRect(p[0]-.9,p[1]-.9,1.8,1.8)}}
+hot=Z.map((z,i)=>{const p=P(z[1]),on=i==sel,col=on?'255,120,100':'255,205,110',pu=(t/1100+i*.2)%1;
+const g=x.createRadialGradient(p[0],p[1],0,p[0],p[1],on?30:17);g.addColorStop(0,`rgba(${col},.95)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(p[0],p[1],on?30:17,0,7);x.fill();
+x.strokeStyle=`rgba(${col},${1-pu})`;x.lineWidth=2;x.beginPath();x.arc(p[0],p[1],6+pu*(on?28:16),0,7);x.stroke();
+if(on){x.globalCompositeOperation='source-over';x.font='700 13px Inter,sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText(z[0],p[0],p[1]-34);x.globalCompositeOperation='lighter'}return p});
+x.globalCompositeOperation='source-over'}
+requestAnimationFrame(frame);
+})();
+</script>
+<style>
+#tm canvas{display:block;width:100%;border-radius:12px;touch-action:pan-y;cursor:ew-resize;background:#000}
+#tm .up{margin:8px 0}#tm .up label{padding:12px 6px;border:1px dashed var(--ac);border-radius:12px;font-size:13px;cursor:pointer;text-align:center}
+</style>
+<script>
+(()=>{
+let A,B,cut=.5,z=1,ox=0,oy=0,run=0,demo=true;
+/* ejemplo dibujado, para que se vea sin fotos */
+function sample(r,label){const c=document.createElement('canvas');c.width=c.height=600;const x=c.getContext('2d');x.fillStyle='#e3ad8b';x.fillRect(0,0,600,600);
+x.strokeStyle='#c98f72';x.lineWidth=2;for(let i=0;i<30;i++){x.beginPath();x.arc(120,720,120+i*20,0,7);x.stroke()}
+x.fillStyle='#f3d3b4';x.beginPath();x.arc(300,300,r*1.35,0,7);x.fill();x.fillStyle='#b9786a';x.beginPath();x.arc(300,300,r,0,7);x.fill();x.fillStyle='#4a1f24';for(let i=0;i<r/7;i++){const a=i*2.4,q=(i*37)%(r*.8);x.beginPath();x.arc(300+Math.cos(a)*q,300+Math.sin(a)*q,6,0,7);x.fill()}
+x.fillStyle='#000a';x.fillRect(190,548,220,36);x.fillStyle='#fff';x.font='700 18px Inter,sans-serif';x.textAlign='center';x.fillText(label,300,572);return c}
+function cover(x,im,s,dx,dy){const k=Math.max(600/im.width,600/im.height)*s;x.drawImage(im,300-im.width*k/2+dx,300-im.height*k/2+dy,im.width*k,im.height*k)}
+function tag(x,t,X){x.font='800 20px Inter,sans-serif';const w=x.measureText(t).width+24;x.fillStyle='#0e1424cc';x.fillRect(X-w/2,16,w,34);x.fillStyle='#fff';x.textAlign='center';x.fillText(t,X,40)}
+function draw(fade){const c=$('tmc');if(!c)return;const x=c.getContext('2d');x.clearRect(0,0,600,600);cover(x,A,1,0,0);x.save();
+if(fade===undefined){x.beginPath();x.rect(cut*600,0,600,600);x.clip()}else x.globalAlpha=fade;
+x.fillStyle='#000';x.fillRect(0,0,600,600);cover(x,B,z,ox,oy);x.restore();
+if(fade===undefined){const X=cut*600;x.fillStyle='#fff';x.fillRect(X-2,0,4,600);x.beginPath();x.arc(X,300,26,0,7);x.fill();x.fillStyle='#0e1424';x.font='800 24px Inter,sans-serif';x.textAlign='center';x.fillText('‹ ›',X,308);tag(x,'ANTES',70);tag(x,'DESPUÉS',520)}
+else tag(x,fade<.5?'ANTES':'DESPUÉS',300)}
+function stop(){cancelAnimationFrame(run);run=0;const b=$('tmp');if(b)b.textContent='▶ Ver evolución'}
+function play(){if(run){stop();draw();return}const t0=performance.now();$('tmp').textContent='■ Parar';(function f(t){if(!$('tmc'))return stop();const p=Math.min(1,Math.max(0,(t-t0-600)/3000));draw(p*p*(3-2*p));if(t-t0<4400)run=requestAnimationFrame(f);else{stop();draw()}})(t0)}
+function load(el,first){const f=el.files[0];if(!f)return;const im=new Image();im.onload=()=>{stop();if(demo){demo=false;A=B=im}else first?A=im:B=im;$('tmn').textContent=A===B?'Sube ahora la otra foto.':'Ajusta la foto "después" hasta que coincida con la de "antes".';draw()};im.src=URL.createObjectURL(f)}
+function build(){stop();demo=true;cut=.5;z=1;ox=oy=0;A=sample(120,'EJEMPLO ILUSTRATIVO');B=sample(45,'EJEMPLO ILUSTRATIVO');
+const d=document.createElement('div');d.className='card';d.id='tm';
+d.innerHTML=`<div class="lab">MÁQUINA DEL TIEMPO · ANTES Y DESPUÉS</div><canvas id="tmc" width="600" height="600" aria-label="Comparador antes y después"></canvas><button class="btn" id="tmp">▶ Ver evolución</button><div class="up"><label>Foto ANTES<input type="file" accept="image/*" hidden id="tma"></label><label>Foto DESPUÉS<input type="file" accept="image/*" hidden id="tmb"></label></div><small id="tmn">Es un ejemplo dibujado. Sube tus dos fotos.</small>${[['Zoom',.5,2.5,.01,1],['Mover ↔',-250,250,1,0],['Mover ↕',-250,250,1,0]].map((r,i)=>`<div class="rl"><span>${r[0]} (después)</span></div><input type="range" aria-label="${r[0]}" data-i="${i}" min="${r[1]}" max="${r[2]}" step="${r[3]}" value="${r[4]}">`).join('')}`;
+$('live').before(d);
+$('tmp').onclick=play;$('tma').onchange=e=>load(e.target,1);$('tmb').onchange=e=>load(e.target,0);
+d.querySelectorAll('[data-i]').forEach(s=>s.oninput=()=>{const v=+s.value;[()=>z=v,()=>ox=v,()=>oy=v][s.dataset.i]();stop();draw()});
+const c=$('tmc');let on=0;const mv=e=>{const r=c.getBoundingClientRect();cut=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));stop();draw()};
+c.onpointerdown=e=>{on=1;c.setPointerCapture(e.pointerId);mv(e)};c.onpointermove=e=>{if(on)mv(e)};c.onpointerup=c.onpointercancel=()=>on=0;draw()}
+const prev=open_;open_=k=>{prev(k);build()};
+})();
+</script>
+<style>
+#sk3{border-radius:22px;border:1px solid #5cc8b844;background:radial-gradient(circle at 50% 30%,#1d2c4d,#070d1a 75%);padding:12px;margin:0 0 14px}
+#sk3 .sn{height:330px;perspective:900px;position:relative;overflow:hidden;touch-action:pan-y}
+#sk3 .bk{position:absolute;left:50%;top:50%;transform-style:preserve-3d}
+#sk3 .ly{position:absolute;width:180px;height:180px;margin:-90px;border-radius:18px;border:2px solid #fff6;transition:transform .5s;backface-visibility:visible}
+#sk3 .ly i{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);transition:.5s}
+#sk3 .tb button{color:#f4f6fb}#sk3 p{font-size:13px;min-height:3.4em;margin:8px 2px}
+#sk3 .lg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;justify-content:center}#sk3 .lg s{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+</style>
+<script>
+(()=>{
+const L=[['Capa córnea','#f1d7b5'],['Epidermis','#e59f86'],['Dermis','#c76f72'],['Grasa','#e8c35a']];
+/* diámetro de la lesión en cada capa */
+const C={'Sana':{d:[0,0,0,0],c:'#000',t:'Piel sana: cuatro capas continuas.'},
+'Verruga':{d:[70,90,34,0],c:'#7d2f4d',t:'Verruga plantar: el VPH infecta la epidermis. Los puntos oscuros son capilares de la dermis.'},
+'Heloma':{d:[95,52,12,0],c:'#c99a2e',t:'Heloma: cono de queratina por presión, que empuja hacia la dermis.'},
+'Úlcera':{d:[120,95,70,34],c:'#4a0f14',t:'Úlcera profunda: atraviesa la piel. Requiere valoración sanitaria pronto.'}};
+const d=document.createElement('div');d.id='sk3';
+d.innerHTML=`<div class="lab" style="color:#7ff3df">VIAJE AL INTERIOR DE LA PIEL</div><div class="sn"><div class="bk">${L.map(l=>`<div class="ly" style="background:${l[1]}e0"><i></i></div>`).join('')}</div></div><div class="lg">${L.map(l=>`<span><s style="background:${l[1]}"></s>${l[0]}</span>`).join('')}</div><div class="rl"><span>Separar capas</span></div><input type="range" aria-label="Separar capas" min="14" max="80" value="62"><div class="tb">${Object.keys(C).map(k=>`<button>${k}</button>`).join('')}</div><p aria-live="polite"></p><small style="opacity:.6">Esquema ilustrativo, no a escala.</small>`;
+$('holo').after(d);
+const bk=d.querySelector('.bk'),ly=[...d.querySelectorAll('.ly')],rg=d.querySelector('input'),bt=[...d.querySelectorAll('.tb button')];
+let a=40,drag=null,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+const turn=()=>bk.style.transform=`rotateX(-24deg) rotateY(${a}deg)`;
+const sep=()=>ly.forEach((e,i)=>e.style.transform=`translateY(${(i-1.5)*rg.value}px) rotateX(90deg)`);
+function set(k){const c=C[k];bt.forEach(b=>b.classList.toggle('on',b.textContent==k));d.querySelector('p').textContent=c.t;ly.forEach((e,i)=>{const s=e.firstChild.style,w=c.d[i];s.width=s.height=w+'px';s.background=w?`radial-gradient(circle,${c.c} 55%,${c.c}99)`:'none';s.boxShadow=w?`0 0 22px ${c.c},0 0 0 4px #fff9`:'none'})}
+bt.forEach(b=>b.onclick=()=>set(b.textContent));rg.oninput=sep;
+const sn=d.querySelector('.sn');sn.onpointerdown=e=>{drag=e.clientX;auto=false;sn.setPointerCapture(e.pointerId)};sn.onpointermove=e=>{if(drag===null)return;a+=(e.clientX-drag)*.6;drag=e.clientX;turn()};sn.onpointerup=sn.onpointercancel=()=>drag=null;
+(function f(){if(auto&&!$('home').hidden){a+=.25;turn()}requestAnimationFrame(f)})();
+turn();sep();set('Verruga');
+})();
+</script>
+<style>
+#md{border-radius:22px;overflow:hidden;border:1px solid var(--ac);background:radial-gradient(circle at 50% 45%,var(--sf),#05080f 80%);margin:8px 0 12px;padding:12px}
+#md canvas{display:block;width:100%;height:330px;touch-action:pan-y;cursor:grab}
+#md p{font-size:13px;min-height:2.8em;margin:6px 2px}
+</style>
+<script>
+(()=>{
+const cl=v=>Math.max(0,Math.min(1,v)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*cl(t)),g=(d,s)=>Math.exp(-d*d/(s*s)),soft=(d,r)=>cl((r-d)/.07+.5);
+const SK=[226,164,132];
+/* cada modelo: (u,v en -1..1, fase t) -> [x, altura, z, color] */
+const hs=(i,j)=>{const s=Math.sin(i*127.1+j*311.7)*43758.5453;return s-Math.floor(s)};
+const nz=(x,z)=>{const a=x*3.1+17,b=z*3.1+9,i=Math.floor(a),j=Math.floor(b),f=a-i,e=b-j,p=f*f*(3-2*f),q=e*e*(3-2*e);return 2*((hs(i,j)*(1-p)+hs(i+1,j)*p)*(1-q)+(hs(i,j+1)*(1-p)+hs(i+1,j+1)*p)*q)-1};
+const flat=(u,v)=>[u*1.3,v*1.3];
+/* dedo anatómico: u rodea el dedo, v va de la base a la punta. e = enrojecimiento, gr = granuloma, w = hongo */
+function toe(u,v,t,kind){const th=u*Math.PI,z=-2.7+4.2*v,tip=Math.pow(cl(1-Math.pow(cl((z-.55)/.95),2.4)),.5),base=cl(v*40),
+joint=g(z+.55,.3),W=(.78+.07*joint+.04*g(z-.7,.45))*tip*(.55+.45*base),H=(.56+.08*joint-.05*g(z-.1,.4))*tip*(.55+.45*base),
+sn=Math.sin(th),co=Math.cos(th),sq=q=>Math.sign(q)*Math.pow(Math.abs(q),.82);let x=W*sq(sn),y=H*sq(co)-(co>0?.1*cl((z-.2)*1.2):0);
+const top=cl(co*4),qx=Math.max(0,Math.abs(x)-.34),qz=Math.max(0,Math.abs(z-.72)-.36),dn=Math.hypot(qx,qz)-.17,nail=cl(-dn/.025+.5)*top,
+fold=g(dn-.11,.09)*top*cl((1.22-z)*5),groove=g(dn-.012,.022)*top*cl((1.2-z)*6),cut=g(dn-.05,.035)*g(z-.2,.14)*top;
+const sick=kind=='unas'?t:0,side=g(-x-.6,.24)*g(z-.72,.55)*top,gran=cl(g(-x-.54+nz(x*3,z*3)*.06,.17)*g(z-.62+nz(z*2,x*4)*.1,.36)*1.5)*cl(top*1.4)*cl((sick-.4)*2.2),
+lump=Math.abs(nz(x*8,z*8))*.6+Math.abs(nz(x*17,z*17))*.4;
+let lift=fold*.055-groove*.03+nail*(.018-Math.pow(x/.55,2)*.055)+cut*.02+side*sick*.17*(1-nail*.7)+gran*(.105+lump*.065);
+y+=lift*(co>0?1:0);x+=side*sick*(1-nail)*.04+gran*.02;
+y+=g(z+.55,.035)*-.025*top+g(z+.66,.03)*-.018*top+g(z+.44,.03)*-.015*top;
+/* color */
+let c=mix([222,164,138],[226,148,132],cl((z-.35)*1.1));c=mix(c,[212,128,118],joint*.35);c=mix(c,[232,186,156],cl((-z-.7)*1.4));c=mix(c,[196,120,100],cl(nz(x*4,z*4+y*3))*.18);
+c=mix(c,[206,82,74],side*sick*1.25+g(z-.05,.25)*g(-x-.4,.45)*top*sick*.55);
+const nl=cl((z-1.02-.04*x*x)*22),lun=g(Math.hypot(x*1.1,(z-.25)*2),.3);let nc=mix([214,142,132],[196,122,116],cl(nz(x*7,z*.8))*.5);nc=mix(nc,[232,196,184],lun*.8);nc=mix(nc,[222,204,170],nl);
+nc=mix(nc,[96,70,52],nl*cl(nz(x*5,z*9)+.35)*g(z-1.12,.07)*sick);c=mix(c,nc,nail);c=mix(c,[168,100,88],groove*.55*(1-gran));c=mix(c,[214,172,150],cut*.7);
+let w=0;if(kind=='hongos'){w=cl((z-(1.2-t*1.2)+.16*nz(x*2,z*1.5)+.07*nz(x*6,z*4))*4)*nail;c=mix(c,[206,168,86],w);c=mix(c,[146,108,52],w*cl(nz(x*5,z*1.3)+.2)*t);c=mix(c,[228,214,160],w*cl(nz(x*4+3,z*2)-.15)*1.4);c=mix(c,[92,70,40],w*cl(nz(x*9,z*6)-.45)*2*t);y+=w*t*(.05+.018*nz(x*9,z*7))}
+if(sick){let gc=mix([188,66,62],[214,150,116],cl(nz(x*11,z*11)));gc=mix(gc,[120,14,20],cl((nz(x*6+5,z*6)-.25)*3));gc=mix(gc,[104,66,40],cl((nz(x*13,z*9+2)-.45)*4));c=mix(c,gc,gran*1.7);
+c=mix(c,[128,18,22],groove*g(-x-.45,.14)*g(z-.55,.32)*cl((sick-.6)*3));c=mix(c,[92,54,38],gran*cl((nz(x*9,z*14)-.3)*3))}
+const gloss=Math.max(nail*(.8-w*t*.65),gran*.9,side*sick*.4,.04),ridge=Math.max(0,(1-nail)*(1-gran)*.3*(1-side*sick));
+return[x,y,z,c,ridge,gloss]}
+const F={
+pecas(u,v,t){const[x,z]=flat(u,v),a=Math.atan2(z,x),r=Math.hypot(x,z)+nz(x*2,z*2)*.035*t,R=.28+t*.5+t*.16*Math.sin(3*a+1)+t*.08*Math.sin(7*a),m=soft(r,R);
+let c=mix(SK,[148,96,64],m);c=mix(c,[88,52,34],m*(.5+nz(x,z))*t);c=mix(c,[54,30,22],soft(Math.hypot(x-.2,z+.1)+nz(x*3,z*3)*.07,t*.34));c=mix(c,[34,20,20],soft(Math.hypot(x+.25,z-.2)+nz(x*4,z*2)*.05,(t-.4)*.4));c=mix(c,[196,92,82],g(r-R-.07,.08)*t*.5);
+return[x,m*(.04+t*.22*g(r,.5)+nz(x*3,z*3)*.012*t),z,c,1-m*.6,.12]},
+verrugas(u,v,t){const[x,z]=flat(u,v),r=Math.hypot(x,z)+nz(x*2,z*2)*.03,R=.22+t*.52,m=soft(r,R),gr=Math.abs(Math.sin(x*16+nz(x,z)*2)*Math.sin(z*16+nz(z,x)*2)),rim=g(r-R,.14);
+let c=mix(mix(SK,[238,206,158],rim),[208,168,132],m);c=mix(c,[232,204,166],m*gr*.6);const d=m*cl((nz(x*2.3,z*2.1)-.62+t*.3)*6)*cl(t*2-.5);c=mix(c,[74,28,30],d);
+return[x,m*(Math.pow(cl(1-Math.pow(r/(R+.04),4)),.5)*t*.36+gr*.032*t-d*.02)+rim*.05*t,z,c,1-m,.08]},
+hongos:(u,v,t)=>toe(u,v,t,'hongos'),
+lesiones(u,v,t){const[x,z]=flat(u,v),r=Math.hypot(x,z)+nz(x*2,z*2)*.025,R=.25+t*.58,m=soft(r,R),k=g(r,.07+t*.13),ring=g(r-R,.13);
+let c=mix(SK,[226,184,116],m*(.3+t*.7));c=mix(c,[244,224,172],g(r-R*.55,.14)*t);c=mix(c,[150,104,48],k*t*1.3);c=mix(c,[212,112,98],ring*t*.6);
+return[x,t*(.22*Math.pow(cl(1-Math.pow(r/(R+.14),2)),1.5)-k*.1+nz(x*4,z*4)*.008*m),z,c,1-m*.75,.1+m*t*.3]},
+unas:(u,v,t)=>toe(u,v,t,'unas')};
+const TX={pecas:['Peca pequeña, redonda y de un solo color','Crece y aparecen varios tonos','Asimétrica, bordes irregulares y varios colores: consultar'],
+verrugas:['El virus acaba de instalarse','La piel se engrosa y se interrumpen las líneas','Relieve rugoso con puntos negros (capilares)'],
+hongos:['Uña sana','El hongo avanza desde el borde libre','Uña amarillenta y engrosada'],
+lesiones:['Piel con poca presión','La capa córnea se engrosa','Heloma: núcleo duro y central'],
+unas:['Uña y pliegue sin signos','El borde presiona: enrojecimiento e hinchazón','Inflamación marcada y posible infección']};
+const N=170,W1=N+1;let k,t=.5,ry=.5,rx=.7,zm=1,play=true,spin=true,drag=null,t0=0,last=-1,gl,U,buf,count;
+const cv=document.createElement('canvas');
+const VS=`attribute vec3 p,n,c;attribute vec2 m;uniform vec2 a,sc;uniform float zoom;varying vec3 P,O,Nn,C;varying vec2 M;
+vec3 rot(vec3 v){float cy=cos(a.x),sy=sin(a.x),cx=cos(a.y),sx=sin(a.y);float X=v.x*cy+v.z*sy,Z=v.z*cy-v.x*sy;return vec3(X,v.y*cx-Z*sx,v.y*sx+Z*cx);}
+void main(){vec3 r=rot(p);P=r;O=p;Nn=n;C=c;M=m;float w=(6.-r.z)/6.;gl_Position=vec4(r.x*sc.x*zoom,(r.y*sc.y*zoom),-r.z*.2*w,w);}`;
+const FS=`precision highp float;uniform vec2 a;uniform float time;varying vec3 P,O,Nn,C;varying vec2 M;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float no(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float H(vec2 p){float w=no(p*2.3)*1.6;float r=sin((length(p-vec2(-2.4,1.1))+w*.09)*62.);return M.x*(r*.0042+no(p*38.)*.006+no(p*85.)*.003)+(1.-M.x)*(no(p*55.)*.002);}
+vec3 rot(vec3 v){float cy=cos(a.x),sy=sin(a.x),cx=cos(a.y),sx=sin(a.y);float X=v.x*cy+v.z*sy,Z=v.z*cy-v.x*sy;return vec3(X,v.y*cx-Z*sx,v.y*sx+Z*cx);}
+void main(){vec3 n=normalize(Nn),col=C;float e=.006;
+if(M.x>=0.){vec2 q=O.xz;float h0=H(q);vec3 b=vec3(H(q+vec2(e,0))-h0,0.,H(q+vec2(0,e))-h0)/e;n=normalize(n-b*.85*step(.2,n.y));
+col*=.9+.2*no(q*9.)+.05*(no(q*60.)-.5);col=mix(col,col*vec3(1.06,.9,.88),smoothstep(.45,.8,no(q*4.5))*.6);}
+else{col*=.88+.24*no(vec2(O.x+O.z,O.y)*24.);}
+vec3 N2=normalize(rot(n)),L=normalize(vec3(-.55,.75,.6)),V=normalize(vec3(0,0,6)-P),Hh=normalize(L+V);
+float d=dot(N2,L),wr=max((d+.45)/1.45,0.),g=max(M.y,0.);
+vec3 lit=col*(vec3(.27,.26,.3)+vec3(.92,.86,.8)*wr);
+lit+=vec3(.2,.04,.02)*smoothstep(.55,0.,abs(d))*col*1.6;
+lit+=vec3(1.,.96,.92)*pow(max(dot(N2,Hh),0.),mix(18.,90.,g))*(.1+g*.55);
+lit+=vec3(.2,.55,.65)*pow(1.-max(dot(N2,V),0.),3.)*.35;
+float sw=fract(time*.16)*3.6-1.8;lit+=vec3(.3,.9,.8)*exp(-pow((O.z-sw)*45.,2.))*.22*step(0.,a.x)*(M.x<.35&&M.y<.0?1.:.4);
+gl_FragColor=vec4(pow(lit,vec3(.97)),1.);}`;
+function init(){gl=cv.getContext('webgl',{antialias:true,alpha:true});if(!gl)return;const sh=(y,s)=>{const o=gl.createShader(y);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);gl.useProgram(pr);
+U={};['a','sc','zoom','time'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+[['p',3,0],['n',3,12],['c',3,24],['m',2,36]].forEach(([n,s,o])=>{const l=gl.getAttribLocation(pr,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,44,o)});
+const I=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*W1+i;I.push(q,q+1,q+W1,q+1,q+W1+1,q+W1)}
+for(let s=0;s<4;s++)for(let b=0;b<4;b++)for(let i=0;i<N;i++){const q=W1*W1+(s*5+b)*W1+i;I.push(q,q+1,q+W1,q+1,q+W1+1,q+W1)}
+count=I.length;const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);gl.enable(gl.DEPTH_TEST)}
+/* malla: superficie + corte lateral por capas */
+function mesh(){const top=[],D=new Float32Array((W1*W1+20*W1)*11);for(let j=0;j<W1;j++)for(let i=0;i<W1;i++)top.push(F[k](i/N*2-1,j/N*2-1,t));
+const at=(i,j)=>top[Math.max(0,Math.min(N,j))*W1+Math.max(0,Math.min(N,i))];
+for(let j=0;j<W1;j++)for(let i=0;i<W1;i++){const q=at(i,j),A=at(i-1,j),B=at(i+1,j),C=at(i,j-1),E=at(i,j+1),u=[B[0]-A[0],B[1]-A[1],B[2]-A[2]],w=[E[0]-C[0],E[1]-C[1],E[2]-C[2]];
+const n=[w[1]*u[2]-w[2]*u[1],w[2]*u[0]-w[0]*u[2],w[0]*u[1]-w[1]*u[0]],l=Math.hypot(...n)||1;D.set([q[0],q[1],q[2],n[0]/l,n[1]/l,n[2]/l,q[3][0]/255,q[3][1]/255,q[3][2]/255,q[4],q[5]],(j*W1+i)*11)}
+const edge=[[i=>at(i,N),[0,0,1]],[i=>at(N,N-i),[1,0,0]],[i=>at(N-i,0),[0,0,-1]],[i=>at(0,i),[-1,0,0]]],B=-.62;
+const CO=[[[196,122,104],[214,128,112]],[[196,96,100],[176,80,90]],[[232,190,96],[206,158,70]],[[160,116,52],[130,90,44]]];
+if(k!='hongos'&&k!='unas')edge.forEach(([f,n],s)=>{for(let r=0;r<5;r++)for(let i=0;i<W1;i++){const q=f(i),y0=q[1],dep=[0,.06,.2,.42,1][r];let y=y0+(B-y0)*dep;
+if(r==1||r==2)y+=Math.sin(i*.33+r)*.012;const c=r==0?[238,196,164]:r==4?CO[3][0]:CO[r-1][1];
+D.set([q[0],y,q[2],...n,c[0]/255,c[1]/255,c[2]/255,-1,.05],(W1*W1+(s*5+r)*W1+i)*11)}});
+gl.bufferData(gl.ARRAY_BUFFER,D,gl.DYNAMIC_DRAW)}
+const isToe=()=>k=='hongos'||k=='unas';
+function build(key){k=key;const still=matchMedia('(prefers-reduced-motion:reduce)').matches;play=spin=!still;t=still?.6:0;ry=isToe()?3.4:.55;rx=isToe()?1.02:.68;zm=1;last=-1;t0=performance.now();
+const d=document.createElement('div');d.id='md';
+d.innerHTML=`<div class="lab">MODELO 3D · GIRA Y AMPLÍA</div><p aria-live="polite"></p><div class="rl"><span>Sin signos</span><span>Avanzado</span></div><input id="mdt" type="range" aria-label="Fase de evolución" min="0" max="100" value="${t*100}"><div class="rl"><span>Zoom</span></div><input id="mdz" type="range" aria-label="Zoom del modelo" min="80" max="220" value="100"><small style="opacity:.6">Recreación ilustrativa. No representa a un paciente.</small>`;
+d.querySelector('.lab').after(cv);document.querySelector('#v .mt').after(d);
+if(!gl)init();if(!gl){d.querySelector('p').textContent='Este dispositivo no puede mostrar el modelo 3D.';return}
+$('mdt').oninput=e=>{play=false;t=e.target.value/100};$('mdz').oninput=e=>zm=e.target.value/100}
+cv.setAttribute('aria-label','Modelo 3D de la lesión');
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];spin=false;cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.onpointermove=e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(.12,Math.min(1.5,rx+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY]};
+function draw(now){requestAnimationFrame(draw);if(!gl||!$('md')||$('v').hidden)return;const W=cv.clientWidth,H=cv.clientHeight,r=cv.getBoundingClientRect();if(!W||r.bottom<0||r.top>innerHeight)return;
+const q=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(W*q)){cv.width=W*q;cv.height=H*q}
+if(play){t=cl((now-t0-500)/5000);$('mdt').value=t*100;if(t>=1)play=false}if(spin)ry=(isToe()?3.35:.55)+Math.sin((now-t0)/2600)*(isToe()?.35:.7);
+if(Math.abs(t-last)>.004||(t!=last&&(t==0||t==1))){mesh();last=t}
+const txt=TX[k][t<.3?0:t<.7?1:2],p=$('md').querySelector('p');if(p.textContent!=txt)p.textContent=txt;
+const S=Math.min(W*.27,H*.34);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.uniform2f(U.a,ry,rx);gl.uniform2f(U.sc,2*S/W,2*S/H);gl.uniform1f(U.zoom,zm);gl.uniform1f(U.time,now/1000);gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0)}
+const prev=open_;open_=key=>{prev(key);build(key)};requestAnimationFrame(draw);
+})();
+</script>
+<style>
+#dgo{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:18px;margin:4px 0 14px;border-radius:22px;border:1px solid #7ff3df88;background:linear-gradient(135deg,#0f4c5c,#10223f 60%,#3a1d4f);color:#fff;cursor:pointer;font:inherit}#dgo b{font:800 22px Inter}
+#dv .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}#dv button{color:#f4f6fb;cursor:pointer;font:600 13px Inter;border-radius:12px;border:1px solid #ffffff2a;background:#0e1424;padding:11px 8px}
+#dv button[aria-pressed=true]{border-color:#7ff3df;background:#7ff3df26}#dv .box{border-radius:22px;border:1px solid #5cc8b844;background:radial-gradient(circle at 50% 20%,#14314a,#070d1a 75%);padding:14px}
+#dv svg{display:block;width:100%;max-width:340px;margin:8px auto}#dv svg g[data-i]{cursor:pointer}#dv .two2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#dv input,#dv select{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff2a;background:#0e1424;color:#fff;font:16px Inter}#dv label{font-size:12px;display:block;margin:4px 0}
+#dv .res{border-radius:16px;border:2px solid #ffffff33;padding:12px;text-align:center;margin:10px 0}#dv .res b{display:block;font:800 24px Inter}#dv .col{display:flex;flex-direction:column;gap:6px;margin:8px 0}#dv .col button{text-align:left}
+#dv .fk{animation:fk .08s linear infinite alternate;transform-origin:60px 150px}@keyframes fk{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+</style>
+<script>
+(()=>{
+const G='#5cc88a',Y='#f2c14e',R='#ef5a5a';
+const FOOT='M52 20C24 30 22 82 40 118C52 150 36 186 44 222C52 262 112 262 118 224C122 190 110 172 124 130C140 90 128 56 100 52C84 50 82 20 52 20Z';
+const MP=[['Dedo gordo',46,42],['1er metatarsiano',52,92],['5º metatarsiano',112,108]],TP=[...MP,['Talón',80,218]];
+let S,tab='mono',ord='';const reset=()=>{S={mono:Array(6).fill(0),vib:[0,0],temp:Array(8).fill(''),arm:['',''],ank:['','','',''],pad:'',flags:[0,0,0],sin:Array(6).fill(0),ulc:0};ord=''};reset();
+/* dos pies en vista plantar: el derecho a la izquierda de la pantalla */
+function feet(pts,draw){return`<svg viewBox="0 0 320 292">${[0,1].map(n=>{const X=v=>n?v:150-v;return`<g transform="translate(${n*170},0)"><path d="${FOOT}" ${n?'':'transform="translate(150,0) scale(-1,1)"'} fill="#e8b08a22" stroke="#7ff3df" stroke-width="1.6"/>${[[88,32,9],[104,38,8],[118,48,8],[129,62,7]].map(c=>`<circle cx="${X(c[0])}" cy="${c[1]}" r="${c[2]}" fill="#e8b08a22" stroke="#7ff3df"/>`).join('')}${pts.map((p,i)=>draw(n,i,X(p[1]),p[2],p[0])).join('')}<text x="75" y="284" text-anchor="middle" fill="#b5bfa3" font-size="13">${n?'IZQUIERDO':'DERECHO'}</text></g>`}).join('')}</svg>`}
+const dot=(id,x,y,c,txt,label,attr='data-i')=>`<g ${attr}="${id}" tabindex="0" role="button" aria-label="${label}"><circle cx="${x}" cy="${y}" r="21" fill="${c}" fill-opacity=".22"/><circle cx="${x}" cy="${y}" r="14" fill="${c}" fill-opacity=".9"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#06101c" font-size="13" font-weight="800">${txt}</text></g>`;
+const lops=()=>S.mono.includes(2),monoDone=()=>!S.mono.includes(0),side=n=>n?'izquierdo':'derecho';
+const itb=n=>{const a=Math.max(+S.ank[n*2]||0,+S.ank[n*2+1]||0),b=Math.max(+S.arm[0]||0,+S.arm[1]||0);return a&&b?a/b:null};
+const itbTxt=v=>v===null?['—','#888']:v<.9?['Alterado (EAP)',R]:v>1.3?['Alterado (>1,3)',R]:['Normal',G];
+const pad=()=>S.pad=='si'||[0,1].some(n=>itb(n)!==null&&(itb(n)<.9||itb(n)>1.3))?1:S.pad=='no'?0:null;
+const diffs=()=>TP.map((p,i)=>{const a=parseFloat(S.temp[i]),b=parseFloat(S.temp[i+4]);return isNaN(a)||isNaN(b)?null:a-b});
+function cat(){if(!monoDone()||pad()===null)return null;const L=lops(),P=pad(),[def,hist,erc]=S.flags,c=(L||P)&&(hist||erc)?3:(L&&P)||(L&&def)||(P&&def)?2:L||P?1:0;
+return[c,['Riesgo muy bajo','Riesgo bajo','Riesgo moderado','Riesgo alto'][c],[G,Y,'#f59e42',R][c],['1 vez al año','cada 6–12 meses','cada 3–6 meses','cada 1–3 meses'][c]]}
+const order=()=>`<button data-a="ord">🎲 Orden al azar de las 3 aplicaciones</button>${ord?`<div class="res"><b style="font-size:18px">${ord}</b><small>Que el paciente no vea la pantalla</small></div>`:''}`;
+const V={
+mono:()=>`<small>Tres aplicaciones por punto, una simulada. Toca una vez si acierta 2 o más (✓) y otra si falla 2 o más (✕).</small>${feet(MP,(n,i,x,y,nm)=>{const v=S.mono[n*3+i];return dot(n*3+i,x,y,['#c9d2e0',G,R][v],['?','✓','✕'][v],`Pie ${side(n)}, ${nm}`)})}${order()}${monoDone()?`<div class="res" style="border-color:${lops()?R:G}"><b style="color:${lops()?R:G}">${lops()?'Pérdida de sensibilidad protectora':'Sensibilidad conservada'}</b></div>`:''}`,
+vib:()=>`<small>Diapasón de 128 Hz sobre el hueso, en el dorso de la falange distal del dedo gordo. Percibe si acierta 2 de 3.</small><svg viewBox="0 0 120 190" style="max-width:110px"><g class="fk" fill="none" stroke="#c9d2e0" stroke-width="9" stroke-linecap="round"><path d="M42 14V100Q42 118 60 118T78 100V14M60 118V176"/></g>${[0,1,2].map(i=>`<path d="M${26-i*9} ${30+i*4}q-8 30 0 60M${94+i*9} ${30+i*4}q8 30 0 60" fill="none" stroke="#7ff3df" opacity="${.7-i*.2}"/>`).join('')}</svg>${[0,1].map(n=>`<label>Pie ${side(n)}</label><div class="two2"><button data-v="${n}1" aria-pressed="${S.vib[n]==1}">✓ Percibe</button><button data-v="${n}2" aria-pressed="${S.vib[n]==2}">✕ No percibe</button></div>`).join('')}${order()}`,
+temp:()=>{const d=diffs();return`<small>Temperatura en °C del mismo punto en ambos pies. Una diferencia mayor de 2,2 °C es señal de alerta, sobre todo si se repite 2 días seguidos.</small>${feet(TP,(n,i,x,y,nm)=>{const v=parseFloat(S.temp[n*4+i]),df=d[i],hot=df!==null&&Math.abs(df)>2.2&&(n?df<0:df>0),c=isNaN(v)?'#c9d2e0':`hsl(${240-240*Math.max(0,Math.min(1,(v-24)/12))},85%,62%)`;return`${hot?`<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="${R}" stroke-width="4"><animate attributeName="r" values="22;31;22" dur="1.2s" repeatCount="indefinite"/></circle>`:''}${dot(n*4+i,x,y,c,isNaN(v)?i+1:v,nm,'data-t')}`})}${TP.map((p,i)=>`<label>${i+1}. ${p[0]}${d[i]!==null?` · diferencia <b style="color:${Math.abs(d[i])>2.2?R:G}">${Math.abs(d[i]).toFixed(1)} °C</b>`:''}</label><div class="two2">${[0,1].map(n=>`<input type="number" inputmode="decimal" step="0.1" data-temp="${n*4+i}" value="${S.temp[n*4+i]}" placeholder="${side(n)}" aria-label="${p[0]} ${side(n)}">`).join('')}</div>`).join('')}`},
+itb:()=>`<small>Índice tobillo/brazo: presión sistólica en mmHg. Normal entre 0,9 y 1,3.</small><div class="two2">${[0,1].map(i=>`<div><label>Brazo ${side(i)}</label><input type="number" inputmode="numeric" data-arm="${i}" value="${S.arm[i]}"></div>`).join('')}${[0,1,2,3].map(i=>`<div><label>${i%2?'Tibial posterior':'Pedia'} ${side(i>>1)}</label><input type="number" inputmode="numeric" data-ank="${i}" value="${S.ank[i]}"></div>`).join('')}</div><div class="two2">${[0,1].map(n=>{const v=itb(n),t=itbTxt(v);return`<div class="res" style="border-color:${t[1]}"><small>Pie ${side(n)}</small><b style="color:${t[1]}">${v===null?'—':v.toFixed(2).replace('.',',')}</b><small>${t[0]}</small></div>`}).join('')}</div>`,
+ulc:()=>{const N=[['Localización','Antepié','Mediopié o retropié'],['Isquemia','Flujo conservado','Flujo reducido'],['Neuropatía','Sensibilidad conservada','Sensibilidad perdida'],['Infección bacteriana','No','Sí'],['Área','Menos de 1 cm²','1 cm² o más'],['Profundidad','Piel y tejido subcutáneo','Músculo, tendón o más']],sc=S.sin.reduce((a,b)=>a+b,0),c=sc>=3?R:sc?Y:G;
+return`<small>Clasificación SINBAD: rellénala solo si hay úlcera.</small><div class="col"><button data-a="ulc" aria-pressed="${!!S.ulc}">${S.ulc?'☑':'☐'} Hay úlcera</button></div>${S.ulc?N.map((r,i)=>`<label>${r[0]}</label><div class="two2">${[0,1].map(v=>`<button data-s="${i}${v}" aria-pressed="${S.sin[i]==v}">${r[v+1]}</button>`).join('')}</div>`).join('')+`<div class="res" style="border-color:${c}"><small>SINBAD</small><b style="color:${c}">${sc} / 6</b><small>${sc>=3?'Úlcera de peor pronóstico: derivar sin demora':'Toda úlcera necesita valoración y seguimiento'}</small></div>`:''}`},
+fin:()=>{const k=cat(),hot=diffs().some(v=>v!==null&&Math.abs(v)>2.2),vb=S.vib.includes(2);
+return`<label>Pulsos / enfermedad arterial</label><select data-pad><option value="">Sin valorar</option><option value="no" ${S.pad=='no'?'selected':''}>Pulsos presentes, sin EAP</option><option value="si" ${S.pad=='si'?'selected':''}>Pulsos ausentes o EAP</option></select><div class="col">${['Deformidad del pie','Úlcera previa o amputación','Enfermedad renal terminal'].map((q,i)=>`<button data-f="${i}" aria-pressed="${!!S.flags[i]}">${S.flags[i]?'☑':'☐'} ${q}</button>`).join('')}</div>
+<div class="res" style="border-color:${k?k[2]:'#fff3'};${k?`background:${k[2]}22`:''}">${k?`<small>Categoría IWGDF ${k[0]}</small><b style="color:${k[2]}">${k[1]}</b>Revisión ${k[3]}`:`Para la categoría falta: ${[monoDone()?'':'completar el monofilamento',pad()===null?'valorar pulsos o ITB':''].filter(x=>x).join(' y ')}`}</div>
+${hot?`<div class="warn">Diferencia de temperatura mayor de 2,2 °C: valorar inflamación y reducir la carga.</div>`:''}${vb&&!lops()?'<div class="warn">Vibración alterada con monofilamento normal o incompleto: revisar la sensibilidad.</div>':''}${S.ulc?'<div class="warn">Hay úlcera activa: requiere atención ya, con independencia de la categoría.</div>':''}<textarea rows="9" readonly style="width:100%;font-size:12px">${report()}</textarea><button data-a="copy" style="width:100%">Copiar informe</button><button data-a="new" style="width:100%;margin-top:6px">Nuevo paciente</button>`}};
+function report(){const k=cat(),w=['sin hacer','percibe','NO percibe'],d=diffs();return`EXPLORACIÓN PIE DIABÉTICO · ${new Date().toLocaleDateString('es-ES')}\n${[0,1].map(n=>`Monofilamento pie ${side(n)}: ${MP.map((p,i)=>p[0]+' '+['sin probar','siente','NO siente'][S.mono[n*3+i]]).join('; ')}`).join('\n')}\nVibración: derecho ${w[S.vib[0]]}; izquierdo ${w[S.vib[1]]}\nTemperatura (diferencia): ${TP.map((p,i)=>p[0]+' '+(d[i]===null?'—':Math.abs(d[i]).toFixed(1)+' °C')).join('; ')}\nITB: derecho ${itb(0)?itb(0).toFixed(2):'—'}; izquierdo ${itb(1)?itb(1).toFixed(2):'—'}\nDeformidad: ${S.flags[0]?'sí':'no'} · Úlcera previa/amputación: ${S.flags[1]?'sí':'no'} · ERC terminal: ${S.flags[2]?'sí':'no'}\n${S.ulc?'Úlcera activa, SINBAD '+S.sin.reduce((a,b)=>a+b,0)+'/6\n':''}${k?`IWGDF ${k[0]}: ${k[1]}. Revisión ${k[3]}.`:'Categoría de riesgo: incompleta.'}`}
+const go=document.createElement('button');go.id='dgo';go.innerHTML='<small>NUEVO APARTADO</small><b>🦶 Exploración del pie diabético</b><span>Monofilamento · Vibración · Temperatura · ITB · Úlcera · Informe</span>';$('home').prepend(go);
+const d=document.createElement('div');d.id='dv';d.hidden=true;$('v').after(d);
+const T=[['mono','Monofilamento'],['vib','Vibración'],['temp','Temperatura'],['itb','Tobillo/brazo'],['ulc','Úlcera'],['fin','Informe']];
+function paint(){const done={mono:monoDone(),vib:S.vib.every(v=>v),temp:diffs().some(v=>v!==null),itb:itb(0)||itb(1),ulc:S.ulc,fin:cat()};
+d.innerHTML=`<button data-a="home">‹ Inicio</button><div class="mt">Pie diabético</div><div class="tabs">${T.map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab==k}">${done[k]?'✓ ':''}${n}</button>`).join('')}</div><div class="box">${V[tab]()}</div><small style="opacity:.6">Basado en la guía IWGDF 2023. Apoyo a la exploración: decide el profesional. No se guarda nada.</small>`}
+go.onclick=()=>{$('home').hidden=true;d.hidden=false;document.documentElement.dataset.m='';paint();scrollTo(0,0)};
+const h=home;home=()=>{d.hidden=true;h()};
+function act(e){const el=e.target.closest('[data-i],[data-t],[data-v],[data-s],[data-f],[data-tab],[data-a]');if(!el)return;const s=el.dataset;
+if(s.t!==undefined){d.querySelector(`[data-temp="${s.t}"]`).focus();return}
+if(s.i!==undefined)S.mono[s.i]=(S.mono[s.i]+1)%3;else if(s.v)S.vib[s.v[0]]=+s.v[1];else if(s.s)S.sin[s.s[0]]=+s.s[1];else if(s.f)S.flags[s.f]^=1;else if(s.tab){tab=s.tab;ord=''}
+else if(s.a=='home'){home();return}else if(s.a=='ulc')S.ulc^=1;else if(s.a=='new'){reset();tab='mono'}
+else if(s.a=='ord'){const m=Math.random()*3|0;ord=[0,1,2].map(i=>i==m?'Simulada':'Real').join(' → ')}
+else if(s.a=='copy'){const t=d.querySelector('textarea');(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>el.textContent='Copiado').catch(()=>{t.select();el.textContent='Mantén pulsado el texto y copia'});return}paint()}
+d.onclick=act;d.onkeydown=e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('g')){e.preventDefault();act(e)}};
+d.onchange=e=>{const s=e.target.dataset,v=e.target.value;if(s.temp!==undefined)S.temp[s.temp]=v;else if(s.arm)S.arm[s.arm]=v;else if(s.ank)S.ank[s.ank]=v;else if(s.pad!==undefined)S.pad=v;else return;setTimeout(()=>{const f=document.activeElement,key=f&&['temp','arm','ank'].find(k=>f.dataset[k]!==undefined),id=key&&f.dataset[key];paint();if(key)d.querySelector(`[data-${key}="${id}"]`).focus()},0)};
+})();
+</script>
+<style>
+#car svg{display:block;width:100%;max-height:380px;margin:4px auto}#car .pain{animation:pn 1s ease-in-out infinite alternate}@keyframes pn{to{opacity:.25}}
+#car .bea{animation:bt 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes bt{50%{transform:scale(1.1)}}
+#car .spo{animation:sp2 2s ease-in-out infinite alternate}@keyframes sp2{to{transform:translateY(-8px)}}
+</style>
+<script>
+(()=>{
+const cl=v=>Math.max(0,Math.min(1,v));
+const TX={unas:['Uña sana: el borde descansa sin clavarse','El borde empieza a clavarse: rojez, hinchazón y dolor','El pliegue se inflama, aparece granuloma y puede haber pus'],
+hongos:['Uña sana y rosada','El hongo entra por la punta y avanza','Uña amarilla, gruesa y quebradiza']};
+const SKIN='#ffc9a3',LINE='#8a4b32';
+function svg(k){const nail='M96 104Q96 70 160 66Q224 70 224 104V190Q222 222 160 224Q98 222 96 190Z';
+return`<svg viewBox="0 0 320 380" role="img" aria-label="Dedo animado"><defs><clipPath id="cnl"><path d="${nail}"/></clipPath></defs>
+<path d="M62 390V150C62 60 100 30 160 30S258 60 258 150V390Z" fill="${SKIN}" stroke="${LINE}" stroke-width="5"/>
+<path d="M84 160C84 100 92 70 116 52" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".45"/>
+<path d="M105 300q55 18 110 0M118 322q42 12 84 0" fill="none" stroke="${LINE}" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+<ellipse data-p="red" cx="228" cy="150" rx="58" ry="92" fill="#ff4d4d"/>
+<path d="${nail}" fill="#ffb3b0" stroke="${LINE}" stroke-width="5"/>
+<g clip-path="url(#cnl)"><path d="M90 60H230V96Q160 78 90 96Z" fill="#fff8ec"/><path data-p="fun" d="" fill="#e0b23c"/><g data-p="dots" fill="#8a6a1f">${[[130,95,7],[178,88,5],[196,120,8],[118,130,5],[158,115,6],[140,150,4],[190,160,5]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}"/>`).join('')}</g><path d="M118 100V180" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".55"/></g>
+<path d="M128 206q32-26 64 0q-32 14-64 0" fill="#ffe4de"/><path d="M92 212q68 34 136 0" fill="none" stroke="${LINE}" stroke-width="5" stroke-linecap="round"/>
+${k=='unas'?`<path data-p="spike" d="" fill="#fff8ec" stroke="${LINE}" stroke-width="4" stroke-linejoin="round"/><path data-p="fold" d="" fill="#ff8a80" stroke="${LINE}" stroke-width="5"/>
+<g data-p="gran"><g class="bea">${[[222,118,19],[234,140,16],[216,139,13],[230,102,12]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#e5383b" stroke="#8d1c1f" stroke-width="3"/><circle cx="${c[0]-5}" cy="${c[1]-5}" r="${c[2]/4}" fill="#fff" opacity=".8"/>`).join('')}</g></g>
+<g data-p="pus"><path class="bea" d="M238 160q16 22 0 30q-16-8 0-30Z" fill="#ffe066" stroke="#a8861a" stroke-width="3"/></g>
+<g data-p="pain"><g class="pain" stroke="#ff3b3b" stroke-width="7" stroke-linecap="round"><path d="M270 92l26-18M276 130h32M270 168l26 18"/></g></g>`
+:`<g data-p="spo">${[[58,62,9],[92,30,7],[238,36,10],[276,74,7]].map((c,i)=>`<g class="spo" style="animation-delay:-${i*.5}s"><circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#7ed492" stroke="#24593c" stroke-width="3"/><circle cx="${c[0]-3}" cy="${c[1]-1}" r="1.8" fill="#10301f"/><circle cx="${c[0]+3}" cy="${c[1]-1}" r="1.8" fill="#10301f"/></g>`).join('')}</g>`}</svg>`}
+let k,t=0,play=false,t0=0;
+function set(){const d=$('car');if(!d)return;const q=n=>d.querySelector(`[data-p="${n}"]`),op=(n,v)=>q(n)&&q(n).setAttribute('opacity',cl(v));
+d.querySelector('p').textContent=TX[k][t<.25?0:t<.65?1:2];
+if(k=='unas'){op('dots',0);op('red',t*.6);op('spike',(t-.08)*6);op('gran',(t-.55)*4);op('pus',(t-.75)*5);op('pain',(t-.2)*3);
+q('spike').setAttribute('d',`M214 92L${224+t*22} 126L214 150Z`);
+const b=cl(t*1.3);q('fold').setAttribute('d',`M236 88Q${238-b*30} 140 236 208Q${256+b*24} 150 236 88Z`);op('fold',(t-.15)*4);
+q('gran').setAttribute('transform',`translate(${224*(1-cl((t-.4)*1.7))} ${125*(1-cl((t-.4)*1.7))}) scale(${cl((t-.4)*1.7)})`)}
+else{op('red',0);const y=66+t*165;q('fun').setAttribute('d',t<.02?'':`M90 60H230V${y}l-20-14-18 20-20-16-22 18-20-20-22 14-18-12Z`);op('dots',(t-.45)*2.5);op('spo',t*3)}}
+function tick(now){requestAnimationFrame(tick);if(!play||!$('car'))return;t=cl((now-t0-600)/5000);$('cart').value=t*100;set();if(t>=1)play=false}
+const prev=open_;open_=key=>{prev(key);if(key!='unas'&&key!='hongos')return;const md=$('md');if(md)md.remove();
+k=key;play=!matchMedia('(prefers-reduced-motion:reduce)').matches;t=play?0:.6;t0=performance.now();
+const d=document.createElement('div');d.className='card';d.id='car';
+d.innerHTML=`<div class="lab">CÓMO EVOLUCIONA</div>${svg(k)}<p aria-live="polite" style="text-align:center;font-weight:600;min-height:2.8em"></p><div class="rl"><span>Sin signos</span><span>Avanzado</span></div><input id="cart" type="range" aria-label="Fase de evolución" min="0" max="100" value="${t*100}"><button class="btn" type="button">▶ Ver otra vez</button>`;
+document.querySelector('#v .mt').after(d);$('cart').oninput=e=>{play=false;t=e.target.value/100;set()};d.querySelector('button').onclick=()=>{play=true;t=0;t0=performance.now()};set()};
+requestAnimationFrame(tick);
+})();
+</script>
+</body></html>
