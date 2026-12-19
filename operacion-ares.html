@@ -882,7 +882,7 @@ var SONGS=[
  SG(.46,'D4:1 G4:1 G4:.5 A4:.5 G4:.5 F4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F4:1 G4:3'),
  SG(.42,'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:3 R:1')];
 var musicOn=false,mFull=0,mNext=0,mStep=0,mTimer=0,mSong=0,mNi=0;
-function musicStart(full){if(!AC)return;if(full&&!mFull){mFull=1;if(musicOn){MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(MUS.gain.value,AC.currentTime);MUS.gain.linearRampToValueAtTime(.9,AC.currentTime+3)}}if(musicOn)return;musicOn=true;mNext=AC.currentTime+.4;mStep=0;mSong=0;mNi=0;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(MUS.gain.value,AC.currentTime);MUS.gain.linearRampToValueAtTime(mFull?.9:.5,AC.currentTime+4);
+function musicStart(full){if(!AC)return;if(full&&!mFull){mFull=1;if(musicOn){MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(MUS.gain.value,AC.currentTime);MUS.gain.linearRampToValueAtTime(.9,AC.currentTime+3)}}if(musicOn)return;musicOn=true;mNext=AC.currentTime+.4;mStep=0;mSong=0;mNi=0;MUS.gain.cancelScheduledValues(AC.currentTime);MUS.gain.setValueAtTime(MUS.gain.value,AC.currentTime);MUS.gain.linearRampToValueAtTime(mFull?.9:.16,AC.currentTime+4);
  mTimer=setInterval(function(){if(mNext<AC.currentTime-1)mNext=AC.currentTime+.1;while(mNext<AC.currentTime+.9){var bar=Math.floor(mStep/8)%4,i=mStep%8,ch=CH[bar],t=mNext;
   if(mFull){tone(ch[ARP[i]],t,1.5,'sine',.1,MUS,.012);tone(ch[ARP[i]]*2,t,.6,'triangle',.022,MUS,.01);
    if(i==0){tone(ch[0]/2,t,3.4,'sine',.15,MUS,.05);tone(ch[1],t,3.6,'triangle',.028,MUS,1.2);tone(ch[2],t,3.6,'triangle',.028,MUS,1.2)}
