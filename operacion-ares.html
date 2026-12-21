@@ -593,7 +593,7 @@ AT.post1=[541/1024,1341/4096,939/1024,1931/4096];
    drawBuf(goat.b,goat.n,mul(trn(-126,0,-14),rotY(Math.sin(S.t*.4)*.5)))};
   FURN.push({x0:-126.5,z0:-14.3,x1:-125.4,z1:-13.7});
  })();
- // ======== FALLA LA ERMITA (a la derecha de la entrada, en la rotonda) ========
+ // ======== FALLA L’ERMITA (a la derecha de la entrada, en la rotonda) ========
  (function(){
   cur=WM;
   var RED=[.86,.12,.18],YEL=[1,.78,.15],BLU=[.2,.5,.95],PK=[.98,.55,.78],PK2=[1,.72,.86],GD=[1,.82,.35],SK=[.97,.78,.62],WH=[.96,.95,.92],DB=[.12,.16,.3],GR=[.2,.6,.25],BRN=hx('#8a5a32'),DK=[.12,.1,.1];
@@ -605,7 +605,7 @@ AT.post1=[541/1024,1341/4096,939/1024,1931/4096];
   AT.fbanner=[1/1024,(by+1)/4096,(bw-1)/1024,(by+bh-1)/4096];
   ac.save();var g=ac.createLinearGradient(0,by,0,by+bh);g.addColorStop(0,'#a3162a');g.addColorStop(1,'#6b0c1c');ac.fillStyle=g;ac.fillRect(0,by,bw,bh);
   ac.strokeStyle='#ffd45a';ac.lineWidth=5;ac.strokeRect(8,by+8,bw-16,bh-16);ac.lineWidth=2;ac.strokeRect(16,by+16,bw-32,bh-32);
-  ac.fillStyle='#ffd45a';ac.textAlign='center';ac.textBaseline='middle';ac.font='800 78px Georgia,"Times New Roman",serif';ac.fillText('FALLA LA ERMITA',bw/2,by+58);
+  ac.fillStyle='#ffd45a';ac.textAlign='center';ac.textBaseline='middle';ac.font='800 78px Georgia,"Times New Roman",serif';ac.fillText('FALLA L’ERMITA',bw/2,by+58);
   ac.font='italic 600 24px Georgia,serif';ac.fillStyle='#ffe9a8';ac.fillText('Casal faller · ¡Visca les Falles!',bw/2,by+112);ac.restore();
   function qb(x0,x1,y0,y1,z,nz){cur=WM;var hw=(x1-x0)/2,cx=(x0+x1)/2;
    if(nz>0)Q([cx-hw,y0,z],[cx+hw,y0,z],[cx+hw,y1,z],[cx-hw,y1,z],[0,0,1],[1,1,1],4,AT.fbanner,8);
@@ -1596,7 +1596,7 @@ function npcList(list,camR){
   if(n.al<.02)return;
   list.push({d:Math.hypot(n.x-CAM.px,n.z-CAM.pz),f:function(){var o=n.anim?n.anim(n):{};o.camR=camR;o.flip=n.flip||1;o.alpha=n.al;var a=TEX[n.k+'W']?TEX[n.k+'W']/TEX[n.k+'H']:n.asp;sprite(tx,n.x,n.y+(o.dy||0),n.z,n.h*a,n.h,o)}})})}
 function petsStart(){inGame=true}
-function backMode(){if(CS.on||S.mode!=='play'){useBack=false;return false}var d=Math.abs(angd(CAM.yaw,P.head));if(useBack){if(d>1.55)useBack=false}else if(d<1.2)useBack=true;return useBack}
+function backMode(){if(CS.on||S.mode!=='play'||(window.DRUNK&&DRUNK.seq)){useBack=false;return false}var d=Math.abs(angd(CAM.yaw,P.head));if(useBack){if(d>1.55)useBack=false}else if(d<1.2)useBack=true;return useBack}
 function runAnim(n){var t=S.t,s=Math.min(1,(n.spd||0)/1.6);return{dy:Math.abs(Math.sin(t*11+n.ph))*.045*s+Math.max(0,Math.sin(t*3+n.ph))*.02*(1-s),rot:Math.sin(t*11+n.ph)*.05*s+Math.sin(t*2+n.ph)*.02*(1-s),wag:Math.sin(t*9+n.ph)*.6}}
 function pet(k,h,x,z,ph,dl,off,hideRoom,inv){return npcAdd(k,0,x,0,z,h,{ph:ph,fol:true,dl:dl,off:off,inv:inv,flip:inv?-1:1,anim:runAnim,tg:function(){return CAR.drv||(inGame&&P.room===hideRoom)?0:1}})}
 var kaiN=pet('kai',.64,-6.2,.6,0,1.1,.35,2,true),yunaN=pet('yuna',.4,-6.5,-.7,1.5,.7,-.3,1),kiraN=pet('kira',.4,-7.7,.8,3,1.5,0,2);
@@ -1648,18 +1648,27 @@ ia({x:-120,z:-11.5,r:2.6,label:'Abrir valla',icon:'door',type:'door',x2:-121,z2:
 ia({x:-126,z:-14,r:1.8,label:'Acariciar a Sandokan',icon:'hand',type:'look',x2:-126,z2:-14,fn:function(){say('Sandokan, la cabrita marrón: «¡Beee!» Te da un cabezazo cariñoso y mira hacia el huerto.',4800)}});
 ia({x:-126,z:-6,r:2,label:'Acariciar gatitos',icon:'hand',type:'look',x2:-126,z2:-6,fn:function(){sMeow(false,.6);say('Los gatitos ronronean y miran hacia el huerto: «¡Miau!». Junto a las zanahorias hay algo blanco.',4200)}});
 ia({x:-133,z:-5.2,r:1.8,label:'Inspeccionar',icon:'eye',type:'look',x2:-133.1,z2:-5.15,clue:11,fn:function(){foundClue(11)}});
-/* =================== FALLA LA ERMITA: copa y borrachera =================== */
+/* =================== FALLA L’ERMITA: copa y borrachera =================== */
 (function(){
- var GX=-113.5,GZ=-25.3,D=window.DRUNK={on:false,t:0,k:0,rot:0,done:false,seq:false,sT:0,ev:0,cap:0},cupVis=false,cupMode='hold',cupY=.85,cupRot=0,drone=null,cvEl=document.getElementById('gl'),drk=document.getElementById('drk'),drh=document.getElementById('drkh');
- // textura del vaso (agua de Valencia)
- (function(){var cc=document.createElement('canvas');cc.width=64;cc.height=96;var c=cc.getContext('2d');
-  c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.moveTo(8,8);c.lineTo(56,8);c.lineTo(48,92);c.lineTo(16,92);c.closePath();c.fill();
-  c.fillStyle='#ffa530';c.beginPath();c.moveTo(10,24);c.lineTo(54,24);c.lineTo(47,90);c.lineTo(17,90);c.closePath();c.fill();
-  c.fillStyle='rgba(255,255,255,.75)';c.fillRect(20,36,14,14);c.fillRect(32,56,12,12);
-  c.fillStyle='#ff7a00';c.beginPath();c.arc(50,10,12,0,6.3);c.fill();c.strokeStyle='#fff3c0';c.lineWidth=2;c.beginPath();c.arc(50,10,9,0,6.3);c.stroke();
-  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.strokeRect(8,8,48,3);
-  TEX.cup=mkTex(cc,false);TEX.cupW=64;TEX.cupH=96})();
- var cup=npcAdd('cup',64/96,P.x,.85,P.z,.2,{al:0,tg:function(){return cupVis?1:0},show:function(){return cupVis},anim:function(){return{rot:cupRot}}});
+ var GX=-113.5,GZ=-25.3,D=window.DRUNK={on:false,t:0,k:0,rot:0,done:false,seq:false,sT:0,ev:0,cap:0},cupVis=false,cupMode='hold',cupY=.66,cupRot=0,drone=null,cvEl=document.getElementById('gl'),drk=document.getElementById('drk'),drh=document.getElementById('drkh');
+ // textura de la copa (agua de Valencia)
+ (function(){var cc=document.createElement('canvas');cc.width=256;cc.height=384;var c=cc.getContext('2d');c.lineJoin=c.lineCap='round';
+  function bowl(){c.beginPath();c.moveTo(44,70);c.lineTo(212,70);c.bezierCurveTo(218,180,182,244,128,246);c.bezierCurveTo(74,244,38,180,44,70);c.closePath()}
+  function line(col,w,f){c.strokeStyle=col;c.lineWidth=w;c.beginPath();f();c.stroke()}
+  function stem(){c.moveTo(128,246);c.lineTo(128,354);c.moveTo(74,366);c.quadraticCurveTo(128,338,182,366);c.closePath()}
+  line('#3b2410',22,stem);line('#eaf7ff',11,stem);
+  bowl();c.fillStyle='rgba(225,244,255,.6)';c.fill();
+  c.save();bowl();c.clip();var g=c.createLinearGradient(0,110,0,246);g.addColorStop(0,'#ffc21f');g.addColorStop(1,'#f46a00');c.fillStyle=g;c.fillRect(30,112,200,140);
+  c.fillStyle='#ffe27a';c.fillRect(30,106,200,12);
+  c.fillStyle='rgba(255,255,255,.5)';[[68,126,-.25],[130,140,.3]].forEach(function(q){c.save();c.translate(q[0],q[1]);c.rotate(q[2]);rr(c,0,0,44,44,9);c.fill();c.restore()});
+  [[92,200,6],[150,214,5],[170,180,4],[108,224,4]].forEach(function(q){c.beginPath();c.arc(q[0],q[1],q[2],0,6.3);c.fill()});c.restore();
+  line('#3b2410',9,function(){c.moveTo(44,70);c.lineTo(212,70);c.bezierCurveTo(218,180,182,244,128,246);c.bezierCurveTo(74,244,38,180,44,70)});
+  line('#fff',10,function(){c.moveTo(64,90);c.quadraticCurveTo(62,170,94,208)});
+  line('#3b2410',18,function(){c.moveTo(112,170);c.lineTo(76,14)});line('#e2263a',10,function(){c.moveTo(112,170);c.lineTo(76,14)});
+  c.save();c.translate(204,72);[[46,'#3b2410'],[42,'#ff8a00'],[34,'#fff0c8'],[29,'#ffab1f']].forEach(function(q){c.fillStyle=q[1];c.beginPath();c.arc(0,0,q[0],0,6.3);c.fill()});
+  for(var k=0;k<8;k++){c.rotate(Math.PI/4);line('#fff0c8',4,function(){c.moveTo(0,0);c.lineTo(31,0)})}c.restore();
+  TEX.cup=mkTex(cc,false);TEX.cupW=256;TEX.cupH=384})();
+ var cup=npcAdd('cup',64/96,P.x,.66,P.z,.36,{al:0,tg:function(){return cupVis?1:0},show:function(){return cupVis},anim:function(){return{rot:cupRot}}});
  npcAdd('falla',0,GX,0,GZ,2.4,{ph:0,anim:function(n){var t=S.t;return{dy:Math.abs(Math.sin(t*3.2))*.025,rot:Math.sin(t*1.7)*.012}}});
  FURN.push({x0:GX-1.0,z0:GZ-.3,x1:GX+1.0,z1:GZ+.3});
  // ---- sonido ----
@@ -1686,14 +1695,14 @@ ia({x:-133,z:-5.2,r:1.8,label:'Inspeccionar',icon:'eye',type:'look',x2:-133.1,z2
  var SEQ=[
   [0,function(){say('María: «Perdonad… busco a un gatito negro, se llama Ares. ¿Lo habéis visto por aquí?»',4300)}],
   [4.4,function(){say('Fallera: «¿Ares? Uy, por aquí no ha pasado, guapa. Aquí solo hay pólvora, paella y fiesta.»',4300)}],
-  [8.8,function(){say('Fallero: «Pero no te vayas con la garganta seca, que estás en la Falla La Ermita. ¡Te invitamos a una copa!»',4300)}],
+  [8.8,function(){say('Fallero: «Pero no te vayas con la garganta seca, que estás en la Falla L’Ermita. ¡Te invitamos a una copa!»',4300)}],
   [13.2,function(){cupVis=true;cupMode='hold';sClink();say('Fallera: «Toma, un agua de Valencia: naranja, cava y un poquito de lo demás. ¡Salud!»',3700)}],
   [17,function(){cupMode='drink';sGulp();say('María: «Glup, glup, glup… ¡Mmm, qué rica!»',2900)}],
   [20,function(){cupMode='hold';sClink();say('Fallero: «¡Otra, que la primera no cuenta! ¡Va, va, va!»',3600)}],
   [23.8,function(){cupMode='drink';sGulp();D.on=true;D.t=-3.5;droneOn();setTimeout(sHic,1800);say('María: «¡Hip! Qué ricooo… ¿el suelo se mueve, o me lo parece?»',3600)}],
-  [27.3,function(){cupVis=false;sPetardos(14);D.seq=false;D.done=true;S.state='free';say('Fallero: «¡Ja, ja, ja! Eso es la fiesta, mujer. ¡Visca la Falla La Ermita!»',4400)}]
+  [27.3,function(){cupVis=false;sPetardos(14);D.seq=false;D.done=true;S.state='free';say('Fallero: «¡Ja, ja, ja! Eso es la fiesta, mujer. ¡Visca la Falla L’Ermita!»',4400)}]
  ];
- var DCAP=[[4,'María: «Yo estoy perfectamente… ¡hip!»'],[10,'María: «¿Por qué hay tres Ares…? Ah, no, son tres falleros.»'],[16,'María: «¡Que viva la Falla La Ermita! ¡Hip!»'],[22,'María: «Creo que me voy a sentar… o a bailar… o a las dos cosas.»'],[27,'María: «Uf… se me va pasando. Tengo que encontrar a Ares.»']];
+ var DCAP=[[4,'María: «Yo estoy perfectamente… ¡hip!»'],[10,'María: «¿Por qué hay tres Ares…? Ah, no, son tres falleros.»'],[16,'María: «¡Que viva la Falla L’Ermita! ¡Hip!»'],[22,'María: «Creo que me voy a sentar… o a bailar… o a las dos cosas.»'],[27,'María: «Uf… se me va pasando. Tengo que encontrar a Ares.»']];
  function endDrunk(){D.on=false;D.k=0;D.rot=0;D.t=0;cvEl.style.transform='';drk.style.opacity=0;drh.classList.remove('on');droneOff();cupVis=false;if(S.state==='falla')S.state='free'}
  window.drunkInput=function(jx,jy){var k=D.k,s=S.t,m=Math.hypot(jx,jy),a=Math.sin(s*1.7)*.8*k+Math.sin(s*.55)*.5*k;
   if(m>.8){jx*=.8/m;jy*=.8/m}var c=Math.cos(a),n=Math.sin(a),x=jx*c-jy*n,y=jx*n+jy*c;
@@ -1701,8 +1710,8 @@ ia({x:-133,z:-5.2,r:1.8,label:'Inspeccionar',icon:'eye',type:'look',x2:-133.1,z2
  window.drunkTick=function(dt){
   if(CS.on||S.mode!=='play'){if(D.on||D.seq){D.seq=false;endDrunk()}return}
   if(D.seq){D.sT+=dt;while(D.ev<SEQ.length&&D.sT>=SEQ[D.ev][0]){SEQ[D.ev][1]();D.ev++}
-   var yw=-Math.PI/2;CAM.yaw+=angd(CAM.yaw,yw)*Math.min(1,2.2*dt);CAM.idle=0;P.flipT=sideOf()}
-  if(cupVis){var R=camRight(),sd=(P.flip>=0?1:-1)*.2,cx=CAM.px-P.x,cz=CAM.pz-P.z,l=Math.hypot(cx,cz)||1,ty=cupMode==='drink'?1.4:.85;cupY+=(ty-cupY)*Math.min(1,7*dt);cupRot+=((cupMode==='drink'?-.9*(P.flip>=0?-1:1):0)-cupRot)*Math.min(1,7*dt);
+   var yw=-Math.PI/2;CAM.yaw+=angd(CAM.yaw,yw)*Math.min(1,2.2*dt);CAM.idle=0;P.flip=P.flipT=1}
+  if(cupVis){var R=camRight(),sd=cupMode==='drink'?.31:.27,cx=CAM.px-P.x,cz=CAM.pz-P.z,l=Math.hypot(cx,cz)||1,ty=cupMode==='drink'?1.22:.66;cupY+=(ty-cupY)*Math.min(1,7*dt);cupRot+=((cupMode==='drink'?.9:0)-cupRot)*Math.min(1,7*dt);
    cup.x=P.x+R[0]*sd+cx/l*.12;cup.z=P.z+R[1]*sd+cz/l*.12;cup.y=cupY}
   if(!D.on)return;
   D.t+=dt;var t=D.t;D.k=sm(-3.5,-1,t)*(1-sm(25,30,t));D.rot=Math.sin(S.t*3.1)*.12*D.k+Math.sin(S.t*1.3)*.1*D.k;
@@ -1713,7 +1722,7 @@ ia({x:-133,z:-5.2,r:1.8,label:'Inspeccionar',icon:'eye',type:'look',x2:-133.1,z2
   if(t>=0){drh.classList.add('on');drh.textContent='🍹 BORRACHA · '+Math.ceil(30-t)+' s';
    if(D.cap<DCAP.length&&t>=DCAP[D.cap][0]){say(DCAP[D.cap][1],4200);sHic();D.cap++}}
  };
- function talk(){if(D.seq)return;D.seq=true;D.sT=0;D.ev=0;D.cap=0;S.state='falla';J.x=J.y=0}
+ function talk(){if(D.seq)return;D.seq=true;P.flip=P.flipT=1;cupY=.66;cupRot=0;D.sT=0;D.ev=0;D.cap=0;S.state='falla';J.x=J.y=0}
  var FL=['Fallera: «¿Ares? Nada, hija. ¿Seguro que no quieres otra copita?»','Fallero: «Si lo vemos, te avisamos. ¡Y si no, a la cremà!»','Fallera: «Anda, tómate una agüita, que la fiesta es larga.»'],fi=0;
  ia({x:GX,z:GZ+1.7,r:2.8,label:'Preguntar por Ares',icon:'talk',type:'talk',x2:GX,z2:GZ,cond:function(){return !D.done&&!D.seq},fn:talk});
  ia({x:GX,z:GZ+1.7,r:2.8,label:'Hablar con los falleros',icon:'talk',type:'talk',x2:GX,z2:GZ,cond:function(){return D.done&&!D.seq},fn:function(){say(FL[fi++%FL.length],4600)}});
@@ -2559,7 +2568,7 @@ function render(){
  var useB=backMode()&&!!TEX.mback;if(TEX.maria&&!CAR.drv){var mh=1.68,mw=mh*TEX.mariaW/TEX.mariaH,w=P.sp,fs=P.flip>=0?1:-1,mv=Math.min(1,w/1.2),bob=Math.abs(Math.sin(P.phase))*(.018+.03*sp2(w))*mv,sway=Math.sin(P.phase)*.022*mv,
    lean=(P.act&&P.act.a.type!=='listen'&&P.act.a.type!=='crouch'?Math.sin(Math.min(1,P.act.t/P.act.dur)*PI)*.09:0)+(w/3.2)*.1,
    listen=(P.act&&P.act.a.type==='listen')?Math.sin(S.t*1.6)*.025:0,pet=(CS.on&&(CS.ph===3||CS.ph===2))?Math.sin(S.t*3.2)*.03:0,cr=P.crouch,
-   rr2=sway+listen+pet*.4-fs*lean+(window.DRUNK&&DRUNK.on?DRUNK.rot:0),sq=1+Math.sin(S.t*2)*.004,bnd=-fs*(cr*.32+lean*.8)+pet*(cr>.5?1:0);
+   rr2=sway+listen+pet*.4-fs*lean+(window.DRUNK&&DRUNK.on&&!DRUNK.seq?DRUNK.rot:0),sq=1+Math.sin(S.t*2)*.004,bnd=-fs*(cr*.32+lean*.8)+pet*(cr>.5?1:0);
   list.push({d:Math.hypot(P.x-CAM.px,P.z-CAM.pz),f:function(){if(useB){drawBack(P.phase,w,S.t,cr);gl.bindTexture(gl.TEXTURE_2D,TEX.mback);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,BK.cv);sprite(TEX.mback,P.x,0,P.z,mh*.5,mh,{flip:1,rot:sway*.4+(window.DRUNK&&DRUNK.on?DRUNK.rot*.6:0),sq:sq,crouch:cr,camR:camR,alpha:clamp((Math.hypot(P.x-CAM.px,P.z-CAM.pz)-.55)/.5,0,1)});return}sprite(TEX.maria,P.x,bob*(1-cr),P.z,mw,mh,{flip:P.flip,rot:rr2,sq:sq,crouch:cr,bend:bnd,camR:camR,alpha:clamp((Math.hypot(P.x-CAM.px,P.z-CAM.pz)-.55)/.5,0,1)})}})}
  if(TEX.ares&&(ARES.state!=='hide'||true)){var ah=.5,aw=ah*TEX.aresW/TEX.aresH,hop=ARES.state==='walk'?Math.abs(Math.sin(ARES.hop))*.07:0,ex=ARES.state==='walk'?Math.sin(ARES.hop*2)*.04:0;
   ARES.flip+=((ARES.face>0?1:-1)-ARES.flip)*.2;
