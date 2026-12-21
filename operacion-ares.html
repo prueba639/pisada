@@ -514,8 +514,7 @@ AT.post1=[541/1024,1341/4096,939/1024,1931/4096];
  for(var i=0;i<12;i++){var xa=-11.2-i*8,xb=xa-8,c=GR[i%3];
   QF([[xa,0,-20],[xb,0,-20],[xb,7,-34],[xa,7,-34]],[0,.89,.45],c,0);QF([[xa,0,-3],[xb,0,-3],[xb,7,11],[xa,7,11]],[0,.89,-.45],c,0)}
  QF([[-11.2,7,-34],[-108,7,-34],[-108,7,-70],[-11.2,7,-70]],[0,1,0],[.36,.5,.24],0);QF([[-11.2,7,11],[-108,7,11],[-108,7,60],[-11.2,7,60]],[0,1,0],[.36,.5,.24],0);
- QF([[-107,0,-20],[-107,0,-3],[-107,7,-3],[-107,7,-20]],[1,0,0],[.14,.36,.14],0);
- WALLS.push({x0:-108,z0:-21,x1:-11.2,z1:-20},{x0:-108,z0:-3,x1:-11.2,z1:-2},{x0:-108,z0:-21,x1:-107,z1:-2});
+ WALLS.push({x0:-108,z0:-21,x1:-11.2,z1:-20},{x0:-108,z0:-3,x1:-11.2,z1:-2});
  for(var i=0;i<70;i++){var x=-15-rn()*90,n=i%2,z=n?-19.4-rn()*1.6:-3.6+rn()*1.6,y=n?(z<-20?(-20-z)*.5:0):(z>-3?(z+3)*.5:0),q=.45+rn()*.8;
   if(i%7==3)BX(x,y,z,x+.07,y+2+rn()*1.3,z+.07,[.62,.7,.4],0);else BX(x-q,y,z-q,x+q,y+q*1.3,z+q,[.17+rn()*.1,.4+rn()*.15,.16],0)}
  for(var i=0;i<16;i++){var x=-18-rn()*84,n=i%2,z=n?-23-rn()*8:-.5+rn()*0+rn()*8,y=n?(-20-z)*.5:(z+3)*.5;
@@ -547,6 +546,47 @@ AT.post1=[541/1024,1341/4096,939/1024,1931/4096];
   for(var i=0;i<50;i++){var x=-14-rn()*92,z=rn()<.5?-16.9+rn()*1.5:-5.8+rn()*2.3,q=.3+rn()*.4;
    BX(x-q,0,z-q,x+q,q*.9,z+q,[.16+rn()*.1,.45+rn()*.15,.17],0);BX(x-q*.6,q*.9,z-q*.6,x+q*.6,q*1.4,z+q*.6,[.2,.52,.2],0);if(i%4==0)BX(x-.06,q*1.3,z-.06,x+.06,q*1.5,z+.06,FC[i%FC.length],0)}
   for(var i=0;i<60;i++){var x=-13-rn()*92,z=-16.8+rn()*13,h=.25+rn()*.3;BX(x-.04,0,z-.01,x+.04,h,z+.01,[.3,.58,.22],0);BX(x-.01,0,z-.04,x+.01,h*.9,z+.04,[.34,.62,.25],0)}
+ })();
+ // ======== CAMINO CIRCULAR Y CAMPO DE SANDOKAN ========
+ (function(){var CX=-129,CZ=-11.5,WD=hx('#8a5a32'),SOIL=hx('#6e4628'),EAR=hx('#cbb78c');
+  function box(a,b,c,d,e,f,col){BX(a,b,c,d,e,f,col,0)}
+  function flat(x0,z0,x1,z1,y,col){QF([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],[0,1,0],col,0)}
+  cur=WM;flat(-151,-34,-107,11,0,[.3,.56,.22]);
+  // camino en anillo y entrada desde el barranco
+  for(var i=0;i<40;i++){var a=i/40*TAU,b=(i+1)/40*TAU;function P(r,t){return[CX+Math.cos(t)*r,.02,CZ+Math.sin(t)*r]}
+   QF([P(13.5,a),P(18.5,a),P(18.5,b),P(13.5,b)],[0,1,0],EAR,0)}
+  flat(-112,-14,-104,-9,.025,EAR);
+  // laderas que cierran el valle
+  [[-151,-34,-150,11],[-151,-34,-107,-33],[-151,10,-107,11],[-108,-34,-107,-20],[-108,-3,-107,11]].forEach(function(w){box(w[0],0,w[1],w[2],4,w[3],[.2,.42,.18]);WALLS.push({x0:w[0],z0:w[1],x1:w[2],z1:w[3]})});
+  // valla: hueco de entrada al este, z de -13 a -10
+  function fence(x0,z0,x1,z1){var alongX=x1-x0>z1-z0,len=alongX?x1-x0:z1-z0,n=Math.ceil(len/1.5);
+   for(var i=0;i<=n;i++){var x=alongX?x0+len*i/n:x0,z=alongX?z0:z0+len*i/n;box(x-.08,0,z-.08,x+.08,1.25,z+.08,WD)}
+   [.45,.95].forEach(function(y){box(x0-.04,y,z0-.04,x1+.04,y+.12,z1+.04,WD)});FURN.push({x0:x0-.08,z0:z0-.08,x1:x1+.08,z1:z1+.08})}
+  fence(-138,-20.5,-120,-20.5);fence(-138,-2.5,-120,-2.5);fence(-138,-20.5,-138,-2.5);fence(-120,-20.5,-120,-13);fence(-120,-10,-120,-2.5);
+  var g=[];cur=g;box(0,.3,-.04,3,.45,.04,WD);box(0,.95,-.04,3,1.1,.04,WD);for(var x=.05;x<3;x+=.42)box(x,.15,-.05,x+.14,1.25,.05,hx('#b07a45'));
+  DOORS.push(window.__campGate={hx:-120,hz:-13,base:-PI/2,sg:-1,open:0,tgt:0,buf:mkBuf(g).b,n:g.length/13,w:3,rect:{x0:-120.15,z0:-13,x1:-119.85,z1:-10}});
+  cur=WM;
+  // huerto: surcos con lechugas, tomates y zanahorias
+  for(var r=0;r<5;r++){var z=-8.2+r*1.1;box(-137,0,z,-131,.12,z+.6,SOIL);
+   for(var x=-136.6;x<-131.2;x+=.75){if(r%3==0)box(x,.12,z+.12,x+.35,.4,z+.47,[.45,.75,.3]);
+    else if(r%3==1){box(x+.15,.12,z+.27,x+.2,.9,z+.32,WD);box(x+.02,.3,z+.15,x+.33,.75,z+.45,[.2,.5,.2]);box(x+.27,.45,z+.4,x+.4,.58,z+.52,[.9,.15,.1])}
+    else{box(x+.12,.12,z+.23,x+.22,.2,z+.33,[1,.5,.1]);box(x+.1,.2,z+.21,x+.24,.45,z+.35,[.25,.6,.2])}}}
+  BX(-133.4,.13,-5.4,-132.8,.18,-4.9,[1,.97,.8],3); // el papelito
+  // gallinero
+  box(-137,0,-19.5,-134,1.5,-17,hx('#a4562f'));box(-137.2,1.5,-19.7,-133.8,1.75,-16.8,hx('#5c3a22'));box(-134.02,0,-18.6,-133.98,.8,-17.9,[.1,.07,.05]);FURN.push({x0:-137,z0:-19.5,x1:-134,z1:-17});
+  // modelos de animales (miran hacia +x)
+  function model(fn){var g=[];cur=g;fn();cur=WM;return mkBuf(g)}
+  function hen(c){return model(function(){box(-.22,.18,-.15,.18,.48,.15,c);box(-.32,.36,-.09,-.2,.6,.09,c);box(.1,.4,-.09,.28,.68,.09,c);box(.28,.52,-.04,.38,.58,.04,[1,.65,.1]);box(.13,.68,-.02,.25,.76,.02,[.85,.1,.1]);box(.25,.58,-.095,.285,.62,.095,[.05,.05,.05]);[-.08,.08].forEach(function(z){box(-.02,0,z-.02,.02,.18,z+.02,[1,.65,.1])})})}
+  function kit(c){return model(function(){box(-.16,.08,-.09,.12,.24,.09,c);box(.06,.18,-.11,.26,.38,.11,c);[-.08,.08].forEach(function(z){box(.11,.38,z-.03,.17,.45,z+.03,c);box(.262,.29,z*.6-.022,.27,.33,z*.6+.022,[.05,.12,.05]);box(-.13,0,z*.7-.025,-.08,.09,z*.7+.025,c);box(.05,0,z*.7-.025,.1,.09,z*.7+.025,c)});box(.26,.25,-.02,.275,.28,.02,[.95,.55,.6]);box(-.22,.18,-.02,-.16,.42,.02,c)})}
+  var goat=model(function(){var B=hx('#7b4a24'),D=hx('#4a2a14');box(-.45,.35,-.2,.3,.75,.2,B);[[-.38,-.14],[-.38,.14],[.22,-.14],[.22,.14]].forEach(function(l){box(l[0]-.05,0,l[1]-.05,l[0]+.05,.36,l[1]+.05,D)});
+   box(.2,.6,-.11,.4,1,.11,B);box(.32,.85,-.13,.65,1.12,.13,B);box(.62,.86,-.09,.72,.98,.09,D);[-.08,.08].forEach(function(z){box(.36,1.12,z-.025,.42,1.34,z+.025,hx('#e8dcc0'));box(.52,1.02,z*1.62-.015,.58,1.07,z*1.62+.015,[.03,.03,.03])});box(.56,.68,-.03,.64,.86,.03,D);box(-.54,.65,-.05,-.45,.85,.05,D)});
+  var HS=[hen([.96,.95,.9]),hen(hx('#b5651d')),hen(hx('#3a2c24'))],KS=['#1c1c1f','#e8913a','#9a9a9e','#f4efe6','#c9a27a'].map(function(c){return kit(hx(c))}),L=[];
+  for(var i=0;i<8;i++)L.push({m:HS[i%3],x:-134+(i%4)*2.3,z:-17.5+Math.floor(i/4)*2.4,a:i*2.1,h:1});
+  for(var i=0;i<6;i++)L.push({m:KS[i%5],x:-128+(i%3)*1.8+(i%2)*.4,z:-7.4+Math.floor(i/3)*2,a:i*1.9,h:0});
+  window.campDraw=function(){if(window.stoneDraw)stoneDraw();L.forEach(function(q){var t=S.t*(q.h?3:2)+q.a,y=q.h?Math.max(0,Math.sin(t))*.07:Math.pow(Math.max(0,Math.sin(t)),8)*.18;
+    drawBuf(q.m.b,q.m.n,mul(trn(q.x,y,q.z),rotY(q.a+Math.sin(t*.2)*.8)))});
+   drawBuf(goat.b,goat.n,mul(trn(-126,0,-14),rotY(Math.sin(S.t*.4)*.5)))};
+  FURN.push({x0:-126.5,z0:-14.3,x1:-125.4,z1:-13.7});
  })();
 var bg=[];cur=bg;BX(-.34,0,-.34,.34,.12,.34,[1,.74,.16],3);BX(-.28,.12,-.28,.28,.4,.28,[1,.82,.25],3);BX(-.19,.4,-.19,.19,.62,.19,[1,.88,.34],3);BX(-.07,.62,-.07,.07,.78,.07,[1,.93,.5],3);BX(-.07,-.06,-.07,.07,.02,.07,[.9,.6,.1],3);BX(-.13,.78,-.13,.13,30,.13,[1,.9,.45],3);window.__bell=mkBuf(bg);cur=WM;window.__bellL={p:[-80,1.4,-7.5],c:[1,.78,.3],r:8};LIGHTS.push(window.__bellL);
 
@@ -1210,7 +1250,8 @@ var CL=[
    ['Izan, el fisio, vio a Ares entrar en biomecánica.','Izan, sin soltar la pierna de su paciente: «¡Ey! Ares me rozó los tobillos hace un rato y se coló en la sala de biomecánica, al final del pasillo. Ahí hay máquinas calentitas y luces LED. Yo miraría detrás de los monitores de la pisada.»'],
    ['Susana vio una colita negra al fondo del pasillo.','Susana: «¡Por fin alguien! Llevo un buen rato esperando a Juan Ramón y no aparece. ¿Puedes buscarlo, por favor? Mientras tanto, te cuento: vi una colita negra colarse por el fondo del pasillo, hacia donde brillan las luces de colores. Ese gato buscaba un rincón calentito…»'],
  ['Fina y Tere vieron a Ares camino del barranco.','Fina: «¡Ay, hija! Un gatito negro pasó corriendo con un papelito en la boca…» Tere: «Salió por el portón hacia el barranco de Picassent. Coge el Tesla y llévate a los peques, que huelen más que nadie. Sigue las huellas hasta el puente.»'],
- ['El cascabel de Ares, junto al puente del barranco.','Bajo el puente del barranco de Picassent, el cascabel de Ares. Las huellitas dan la vuelta y regresan hacia la clínica. Kai olfatea sin parar: el rastro termina en biomecánica.']];
+ ['El cascabel de Ares, junto al puente del barranco.','Bajo el puente del barranco de Picassent, el cascabel de Ares. Las huellitas dan la vuelta y regresan hacia la clínica. Kai olfatea sin parar: el rastro termina en biomecánica. Pero unas huellitas sueltas siguen hacia el campo, al fondo del barranco.'],
+ ['El papelito de Ares, en el huerto del campo de Sandokan.','Entre las zanahorias, el papelito que Ares llevaba en la boca, lleno de huellitas. Es una cita de la clínica: «Sala de biomecánica». Los gatitos maúllan como si lo confirmaran.']];
 function foundClue(i){if(clues[i])return;clues[i]=1;nClues++;sClue();say(CL[i][1],6800);updateHud();
  if(nClues==CL.length){setTimeout(function(){$('objt').textContent='Todas las pistas apuntan a la sala de biomecánica, al final del pasillo.';DOORS.forEach(function(d){if(d.locked)d.locked=false})},1200)}}
 function updateHud(){$('bnc').textContent=nClues+'/'+CL.length;
@@ -1474,6 +1515,27 @@ function backMode(){if(CS.on||S.mode!=='play'){useBack=false;return false}var d=
 function runAnim(n){var t=S.t,s=Math.min(1,(n.spd||0)/1.6);return{dy:Math.abs(Math.sin(t*11+n.ph))*.045*s+Math.max(0,Math.sin(t*3+n.ph))*.02*(1-s),rot:Math.sin(t*11+n.ph)*.05*s+Math.sin(t*2+n.ph)*.02*(1-s),wag:Math.sin(t*9+n.ph)*.6}}
 function pet(k,h,x,z,ph,dl,off,hideRoom,inv){return npcAdd(k,0,x,0,z,h,{ph:ph,fol:true,dl:dl,off:off,inv:inv,flip:inv?-1:1,anim:runAnim,tg:function(){return CAR.drv||(inGame&&P.room===hideRoom)?0:1}})}
 var kaiN=pet('kai',.64,-6.2,.6,0,1.1,.35,2,true),yunaN=pet('yuna',.4,-6.5,-.7,1.5,.7,-.3,1),kiraN=pet('kira',.4,-7.7,.8,3,1.5,0,2);
+// ---- Kai y la piedra: solo dentro del campo ----
+(function(){var st='off',t=0,px=0,pz=0,dx=-1,dz=0,A={x:0,z:0},B={x:0,z:0},S0={x:0,y:0,z:0},buf=null,hinted=false;
+ function inside(){return inGame&&!CAR.drv&&P.x>-138&&P.x<-120&&P.z>-20.5&&P.z<-2.5}
+ function go(x,z,v){var n=kaiN,ex=x-n.x,ez=z-n.z,d=Math.hypot(ex,ez),m=Math.min(d,v*FDT),R=camRight();
+  if(d>.01){n.x+=ex/d*m;n.z+=ez/d*m;var sd=ex*R[0]+ez*R[1];if(Math.abs(sd)>.05)n.flip=sd>0?-1:1}n.spd=d>.1?2:0;return d}
+ window.stoneDraw=function(){
+  var mx=P.x-px,mz=P.z-pz,ml=Math.hypot(mx,mz);if(ml>.01&&ml<1){dx=mx/ml;dz=mz/ml}px=P.x;pz=P.z;
+  if(!inside()){if(st!=='off'){st='off';kaiN.fol=true}return}
+  if(!buf){var keep=cur,g=[];cur=g;BX(-.09,-.06,-.07,.09,.06,.07,[.55,.54,.52],0);BX(-.05,.05,-.04,.06,.1,.05,[.68,.66,.63],0);cur=keep;buf=mkBuf(g)}
+  if(st==='off'){st='bring';kaiN.fol=false;if(Math.hypot(kaiN.x-P.x,kaiN.z-P.z)>6){kaiN.x=P.x-3;kaiN.z=P.z}if(!hinted){hinted=true;say('Kai te trae una piedra en la boca. Pista: Ares estuvo escarbando en el huerto, junto a las zanahorias.',6500)}}
+  var R=camRight(),n=kaiN;
+  if(st==='bring'){if(go(P.x-dx*.3+dz*.7,P.z-dz*.3-dx*.7,4)<.25)st='wait'}
+  else if(st==='wait'){if(go(P.x-dx*.3+dz*.7,P.z-dz*.3-dx*.7,4)>2)st='bring'}
+  else if(st==='fly'){t+=FDT/.8;var k=Math.min(1,t);S0.x=lerp(A.x,B.x,k);S0.z=lerp(A.z,B.z,k);S0.y=lerp(1.1,.08,k)+Math.sin(k*PI)*1.6;n.spd=0;if(t>=1){st='fetch';sBark(.5)}}
+  else if(st==='fetch'){if(go(B.x,B.z,5)<.2)st='bring'}
+  var x=S0.x,y=S0.y,z=S0.z;
+  if(st==='bring'||st==='wait'){var sc=-n.flip*.22,cx=CAM.px-n.x,cz=CAM.pz-n.z,l=Math.hypot(cx,cz)||1;x=n.x+R[0]*sc+cx/l*.12;z=n.z+R[1]*sc+cz/l*.12;y=n.y+.42}
+  drawBuf(buf.b,buf.n,trn(x,y,z))};
+ ia({get x(){return P.x},get z(){return P.z},r:1,low:true,label:'Lanzar piedra',icon:'hand',type:'hit',cond:function(){return st==='wait'&&S.mode==='play'},fn:function(){
+  A={x:P.x,z:P.z};B={x:clamp(P.x+dx*6,-137,-121),z:clamp(P.z+dz*6,-19.5,-3.5)};t=0;st='fly'}});
+})();
 // escenas fijas: Yuna con el árbol y Kai + Kira con el papel higiénico
 npcAdd('yuna',0,-8.4,0,.35,.4,{ph:0,tg:function(){return inGame&&P.room===1?1:0},al:0,anim:function(n){var t=S.t;return{dy:Math.abs(Math.sin(t*2.6))*.1,rot:Math.sin(t*5.2)*.14,sq:1+Math.sin(t*5.2)*.03}}});
 npcAdd('kairoll',.594,5.6,0,-3.6,.82,{ph:0,al:0,tg:function(){return inGame&&P.room===2?1:0},anim:function(n){var t=S.t;return{dy:Math.max(0,Math.sin(t*4))*.01,rot:Math.sin(t*5)*.012,sq:1+Math.sin(t*3)*.006}}});
@@ -1497,6 +1559,10 @@ FURN.push({x0:-6,z0:-9.2,x1:-3.2,z1:-8.4});
  ia({x:-3.8,z:-7.6,r:1.6,label:'Hablar con Tere',icon:'talk',type:'talk',x2:-3.9,z2:-8.8,cond:function(){return !!clues[9]},fn:function(){if(!cand.taken)say(FT1[0],4200);else say(TERE2[tn2++%TERE2.length],4800)}});
  ia({x:-10,z:-11.5,r:2.6,label:'Abrir portón',icon:'door',type:'door',x2:-11,z2:-11.5,cond:function(){return !window.__gate.tgt},fn:function(){window.__gate.tgt=1;sDoor()}});
  ia({x:-80,z:-7.5,r:2.2,label:'Recoger',icon:'eye',type:'look',x2:-80,z2:-7.5,clue:10,fn:function(){foundClue(10)}})})();
+ia({x:-120,z:-11.5,r:2.6,label:'Abrir valla',icon:'door',type:'door',x2:-121,z2:-11.5,cond:function(){return !window.__campGate.tgt},fn:function(){window.__campGate.tgt=1;sDoor()}});
+ia({x:-126,z:-14,r:1.8,label:'Acariciar a Sandokan',icon:'hand',type:'look',x2:-126,z2:-14,fn:function(){say('Sandokan, la cabrita marrón: «¡Beee!» Te da un cabezazo cariñoso y mira hacia el huerto.',4800)}});
+ia({x:-126,z:-6,r:2,label:'Acariciar gatitos',icon:'hand',type:'look',x2:-126,z2:-6,fn:function(){sMeow(false,.6);say('Los gatitos ronronean y miran hacia el huerto: «¡Miau!». Junto a las zanahorias hay algo blanco.',4200)}});
+ia({x:-133,z:-5.2,r:1.8,label:'Inspeccionar',icon:'eye',type:'look',x2:-133.1,z2:-5.15,clue:11,fn:function(){foundClue(11)}});
 
 
 /* =================== JABALÍES DEL BARRANCO =================== */
@@ -2322,7 +2388,7 @@ function render(){
  drawBuf(STAT.b,STAT.n);TVX.draw();
  DOORS.forEach(function(d){var ang=d.base+d.sg*d.open*1.75;gl.bindBuffer(gl.ARRAY_BUFFER,d.buf);drawBuf(d.buf,d.n,modelTR(d.hx,0,d.hz,ang))});
  DRW.forEach(function(d){var o=d.open*.4;drawBuf(d.buf,d.n,[1,0,0,0,0,1,0,0,0,0,1,0,d.x+d.dir[0]*o,d.y,d.z+d.dir[2]*o,1])});
- drawBuf(TOYB.b,TOYB.n);carDraw();if(window.pulDraw)pulDraw();var GT=window.__gate,gs=1-GT.open*.9;drawBuf(GT.b,GT.n,[1,0,0,0,0,gs,0,0,0,0,1,0,0,2.4*(1-gs),0,1]);if(!clues[10])drawBuf(window.__bell.b,window.__bell.n,mul(trn(-80,.45+Math.sin(S.t*2)*.1,-7.5),rotY(S.t)));else if(window.__bellL)window.__bellL.c=[0,0,0];
+ drawBuf(TOYB.b,TOYB.n);carDraw();if(window.pulDraw)pulDraw();var GT=window.__gate,gs=1-GT.open*.9;drawBuf(GT.b,GT.n,[1,0,0,0,0,gs,0,0,0,0,1,0,0,2.4*(1-gs),0,1]);if(!clues[10])drawBuf(window.__bell.b,window.__bell.n,mul(trn(-80,.45+Math.sin(S.t*2)*.1,-7.5),rotY(S.t)));else if(window.__bellL)window.__bellL.c=[0,0,0];if(window.campDraw)campDraw();
  // transparentes
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
  drawBuf(TRB.b,TRB.n);
