@@ -709,10 +709,14 @@ tube([on(-.36,-.405,.002),on(-.17,-.385,.0042),on(0,-.402,.0042),on(.17,-.385,.0
 tube([on(-.36,-.41,.002),on(-.2,-.53,.0035),on(0,-.575,.0045),on(.2,-.53,.0035),on(.36,-.41,.002)],[.0008,.0032,.004,.0032,.0008],0xcf6670,8);
 /* pelo: casquete recogido */
 const front=(x,z)=>z<0?.6-x*x*.42:-.55;
-grid(22,44,(u,v)=>{const b=v*M_.PI*2,x0=M_.sin(b),z0=M_.cos(b),sm=(a,b,t)=>{t=M_.max(0,M_.min(1,(t-a)/(b-a)));return t*t*(3-2*t)},f_=sm(-.75,.05,z0),bk=sm(.05,.75,z0),lim0=M_.acos(.6-x0*x0*.5),lim=lim0*(1-f_)+f_*(M_.acos(.12)*(1-bk)+M_.acos(-.6)*bk),a=u*lim,x=M_.sin(a)*x0,y=M_.cos(a),z=M_.sin(a)*z0,p=shp(x,y,z),k=1.075+.022*y+.006*M_.sin(b*14+a*5);return[[p[0]*k,p[1]*k+.003,p[2]*k+.004],mix(HAIR,MECH,M_.max(0,M_.sin(b*9+a*3))*.55)]});
+grid(22,44,(u,v)=>{const b=v*M_.PI*2,x0=M_.sin(b),z0=M_.cos(b),sm=(a,b,t)=>{t=M_.max(0,M_.min(1,(t-a)/(b-a)));return t*t*(3-2*t)},f_=sm(-.75,.05,z0),bk=sm(.05,.75,z0),lim0=M_.acos(.6-x0*x0*.5),sd=sm(-.02,.3,z0),lim=lim0*(1-f_)+f_*((M_.acos(.12)*(1-sd)+M_.acos(-.42)*sd)*(1-bk)+M_.acos(-.6)*bk),a=u*lim,x=M_.sin(a)*x0,y=M_.cos(a),z=M_.sin(a)*z0,p=shp(x,y,z),k=1.075+.022*y+.006*M_.sin(b*14+a*5);return[[p[0]*k,p[1]*k+.003,p[2]*k+.004],mix(HAIR,MECH,M_.max(0,M_.sin(b*9+a*3))*.55)]});
 /* mechones peinados hacia la coleta */
 const tie=[0,.045,.112];
 for(let i=0;i<16;i++){const f=i/15*2-1,x=f*.82,y=.66-x*x*.45,p=on(x,y,.006),mid=[f*.096,.093-f*f*.05,-.012],m2=[f*.08,.088-f*f*.035,.07];tube([p,mid,m2,tie],[.0012,.0055,.0065,.005],i%3==0?mix(HAIR,MECH,.6):i%3==1?HAIR:mix(HAIR,OSC,.6),5,5)}
+/* laterales: mechas desde la sien, por encima y por detrás de la oreja, hasta la coleta */
+{const at=(x,y,z,k=1.1)=>{const l=M_.hypot(x,y,z),p=shp(x/l,y/l,z/l);return[p[0]*k,p[1]*k+.003,p[2]*k+.004]},col3=i=>i%3==0?mix(HAIR,MECH,.55):i%3==1?HAIR:mix(HAIR,OSC,.5);
+for(const s of[-1,1]){for(let i=0;i<9;i++){const f=i/8;tube([at(s*(.8-f*.05),.58-f*.5,-.52+f*.16,1.075),at(s*.97,.46-f*.46,-.08+f*.12,1.13),at(s*.82,.3-f*.5,.52,1.13),at(s*.4,.26-f*.3,.9,1.11),tie],[.0012,.0062,.0075,.0062,.003],col3(i),9,6)}
+for(let i=0;i<7;i++){const f=i/6;tube([at(s*.86,.02-f*.42,.4+f*.18,1.07),at(s*.62,-.05-f*.3,.76,1.13),at(s*.25,.1-f*.14,.97,1.1),tie],[.0015,.007,.0062,.003],col3(i+1),8,6)}}}
 /* mechón suelto junto a la cara */
 for(const s of[-1,1])tube([on(s*.66,.55,.008),[s*.084,.02,-.045],[s*.088,-.045,-.028],[s*.078,-.092,-.03]],[.004,.0045,.0032,.0006],MECH,7,8);
 /* coleta ondulada: cuerpo lleno + mechas */
@@ -818,7 +822,10 @@ const at=(o,x,z)=>{o.position.set(x,hgt(x,z),z);party.add(o);return o};
 for(let z=-690;z>-698;z-=1)at(mm([[xf(new T.BoxGeometry(1.5,.08,1.05),0,.05,0),0xb3121c]]),0,z);
 const arch=[];for(const e of[-1,1])arch.push([tub(.08,.08,2.4,e*1.4,1.2,0),0xf4efe4]);for(let i=0;i<=30;i++){const a=i/30*M.PI;arch.push([sph(.17+(i%3)*.03,M.cos(a)*1.4,2.4+M.sin(a)*.8,0),[0xffffff,0xc8141c,0xf29ab2,0x4f8a3c][i%4]])}at(mm(arch),0,-698.9)}
 const carlos=mm([...person(0x17213c,0x2a1a10),[xf(new T.BoxGeometry(.24,.16,.02),0,1.22,-.24),0xfff6dc],[sph(.03,0,1.22,-.26),0xb3121c]]);carlos.add(label('Carlos, testigo',2.1));carlos.position.set(1.45,hgt(1.45,-697.2),-697.2);carlos.rotation.y=.9;
-const extra=mm([[sph(.13,0,1.66,.215,1.05,1.7,.22),0xffffff],[sph(.09,0,1.12,-.27),0xffffff],[sph(.05,.07,1.15,-.3),0xf29ab2],[sph(.05,-.07,1.14,-.3),0xc8141c]]);extra.visible=false;elena.add(extra);
+const extra=mm([[sph(.09,0,1.12,-.27),0xffffff],[sph(.05,.07,1.15,-.3),0xf29ab2],[sph(.05,-.07,1.14,-.3),0xc8141c]]);extra.visible=false;elena.add(extra);
+{const g=new T.PlaneGeometry(1,1,16,14),p=g.attributes.position;for(let i=0;i<p.count;i++){const u=p.getX(i),t=.5-p.getY(i),w=.16+t*.55;p.setXYZ(i,u*w,1.79-t*.85,.14+M.sin(t*M.PI*.6)*.27+M.cos(u*22)*.022*t-u*u*.16*t)}g.computeVertexNormals();
+const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d');q.fillStyle='rgba(255,255,255,.42)';q.fillRect(0,0,128,128);q.strokeStyle='rgba(255,255,255,.75)';q.lineWidth=1;for(let i=-128;i<256;i+=8){q.beginPath();q.moveTo(i,0);q.lineTo(i+128,128);q.moveTo(i,128);q.lineTo(i+128,0);q.stroke()}q.fillStyle='#fff';q.fillRect(0,121,128,7);
+const m=new T.MeshStandardMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,side:T.DoubleSide,roughness:.6,emissive:0x555555});m.userData.liso=1;extra.add(new T.Mesh(g,m))}
 const hearts=[...Array(10)].map((_,i)=>{const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d');q.fillStyle='#ff3b6b';q.font='56px sans-serif';q.textAlign='center';q.fillText('♥',32,52);const h=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));h.scale.set(.25,.25,1);h.visible=false;S.add(h);return h});
 const card=document.createElement('div');card.style.cssText='position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,420px);max-height:52vh;overflow:auto;z-index:20;display:none;background:#fff8e7;color:#3a2410;border:2px solid #b8934a;border-radius:8px;padding:14px 16px;font:clamp(14px,2.1vh,17px)/1.4 Georgia,serif;box-sizing:border-box';
 card.innerHTML='<p style="margin:0 0 10px">Queridos Nacho y Elena:</p><p style="margin:0 0 10px">Gracias por ser como sois. Vais a ser un matrimonio único y ejemplar, que nos acercará a todos más al cielo.</p><p style="margin:0 0 10px">¡Gracias y nos vemos pronto!</p><p style="margin:0 0 12px">P. D.: Queremos un beso de boda y no de comunión.</p><button id="kiss" style="width:100%;padding:12px;font:bold 17px Georgia,serif;background:#b3121c;color:#fff;border:0;border-radius:8px">¡Que se besen!</button>';document.body.append(card);
@@ -834,7 +841,16 @@ foto.add(new T.Mesh(box(W_+.14,H_+.14,.06),oro));const f=new T.Mesh(new T.PlaneG
 foto.position.set(0,hgt(0,-698.75)+3.45+H_/2,-698.8);party.add(foto)}
 const vow=document.createElement('div');vow.style.cssText=card.style.cssText;vow.style.textAlign='center';document.body.append(vow);
 const priest=(text,btnText,next)=>{vow.innerHTML='';const p=document.createElement('p');p.style.margin='0 0 10px';p.textContent=text;vow.append(p);if(btnText){const b=document.createElement('button');b.textContent=btnText;b.style.cssText='width:100%;padding:12px;font:bold 17px Georgia,serif;background:#b3121c;color:#fff;border:0;border-radius:8px';b.onclick=()=>{b.remove();tone(660,.5,.2,'sine',880);next()};vow.append(b)}vow.style.display='block'};
-const vows=()=>priest('Cura: «Nacho, ¿quieres a Elena en la salud y en la enfermedad, hasta que la muerte os separe?»','Nacho: «Sí, quiero»',()=>priest('Cura: «Elena, ¿quieres a Nacho en la salud y en la enfermedad, hasta que la muerte os separe?»','Elena: «Sí, quiero»',()=>{vow.style.display='none';wed.married=1}));
+document.head.insertAdjacentHTML('beforeend',`<style>#aro{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:29;width:min(92vw,420px);padding:12px;border-radius:18px;background:#fff8e6f5;border:3px solid #b8862f;text-align:center;font:bold 19px Georgia,serif;color:#5a1430;pointer-events:none;animation:arin .5s both}
+#aro svg{width:100%;max-height:34vh;display:block}#aro .an{animation:arpon 2.2s .5s cubic-bezier(.45,0,.25,1) both}#aro .br{transform-origin:200px 98px;animation:arbr 1s 2.6s both}
+@keyframes arin{from{opacity:0;transform:translate(-50%,40px)}}@keyframes arpon{0%{transform:translate(-150px,0)}25%{transform:translate(-132px,0)}100%{transform:translate(0,0)}}@keyframes arbr{0%{opacity:0;transform:scale(0)}40%{opacity:1;transform:scale(1.3)}100%{opacity:.85;transform:scale(1)}}</style>`);
+let ringing=0,ringWho='';
+const ponerAnillo=(de,a,next)=>{vow.style.display='none';ringing=.001;ringWho=de;const d=document.createElement('div'),piel=a=='Elena'?'#e8b48e':'#cf9670',manga=a=='Elena'?'#b5202a':'#35405a';d.id='aro';
+d.innerHTML=`<div>${de} le pone el anillo a ${a}</div><svg viewBox="0 0 400 200"><path d="M400 66H318V176H400Z" fill="${manga}"/><g fill="${piel}" stroke="#8a5a3c" stroke-width="2.5" stroke-linejoin="round"><rect x="150" y="128" width="130" height="30" rx="15"/><rect x="172" y="150" width="112" height="27" rx="13"/><path d="M320 76C290 72 262 86 232 86H92a15 15 0 0 0 0 30H236V134L262 180C286 186 306 172 320 166Z"/><path d="M262 116C250 134 214 128 196 140" fill="none"/></g><path d="M80 94q14-5 24 0v13q-12 4-24 0Z" fill="#f7d9cf"/><g class="an"><ellipse cx="200" cy="101" rx="11" ry="19" fill="none" stroke="#9a5f04" stroke-width="10"/><ellipse cx="200" cy="101" rx="11" ry="19" fill="none" stroke="#ffd04a" stroke-width="6"/>${a=='Elena'?'<path d="M189 82L195 70H207L213 82L201 94Z" fill="#e8fbff" stroke="#6bbbe0" stroke-width="2"/>':''}</g><g class="br" stroke="#f2b824" stroke-width="4" stroke-linecap="round"><path d="M200 62V42M228 76l15-13M172 76l-15-13M236 104h20M164 104h-20"/></g></svg>`;
+document.body.append(d);tone(784,.5,.2,'triangle');setTimeout(()=>{tone(1568,.8,.3,'sine',2093);const g=new T.Mesh(new T.TorusGeometry(.028,.009,10,24).rotateX(M.PI/2),new T.MeshBasicMaterial({color:0xffd23c,toneMapped:false}));if(a=='Elena'){g.position.set(0,-.41,-.125);eArms[0].add(g)}else{g.position.set(0,-.31,0);g.scale.setScalar(2);me.arms[0][1].add(g)}},2600);
+setTimeout(()=>{d.remove();ringing=0;next()},4200)};
+const gfxA=gfx;gfx=function(){if(ringing){eArms[0].rotation.x=1.15;me.arms[0][0].rotation.x=1.15}else if(!kissT&&wed&&wed.asked){me.arms[0][0].rotation.x=0}gfxA()};
+const vows=()=>priest('Cura: «Nacho, ¿quieres a Elena en la salud y en la enfermedad, hasta que la muerte os separe?»','Nacho: «Sí, quiero»',()=>ponerAnillo('Nacho','Elena',()=>priest('Cura: «Elena, ¿quieres a Nacho en la salud y en la enfermedad, hasta que la muerte os separe?»','Elena: «Sí, quiero»',()=>ponerAnillo('Elena','Nacho',()=>{vow.style.display='none';wed.married=1}))));
 card.querySelector('button').onclick=e=>{if(!kissT&&!wed.said){wed.said=1;e.target.textContent='Cerrar la carta';card.style.display='none';priest('Cura: «Puede besar a la novia».');tone(520,.7,.25,'triangle',1040);setTimeout(()=>{vow.style.display='none';kissT=.001;card.style.display='block'},2600)}else card.style.display='none'};
 function wedding(dt){party.visible=P.z<-540;if(!won)return;
 if(!wed){wed={t:0};ride=null;jh=jv=0;met=true;hand.clear();held=null;draw=null;eTag.visible=false;extra.visible=true;eLegs.forEach(l=>l.rotation.set(0,0,0));card.style.display='none';for(const id of['btn','joy','map','hud','st','bag'])$(id)&&($(id).style.display='none')}
@@ -1588,6 +1604,24 @@ add(boat,loft(28,t=>{const w=BW(t)*.85,z=LEN(t);return[[-w,.13,z],[0,.13,z],[w,.
 for(const s of[-1,1])add(boat,new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:15},(_,i)=>new V(s*BW(i/14),GH(i/14),LEN(i/14)))),40,.07,8),woodD);
 for(const z of[-1.35,.05,1.4])add(boat,box(BW((z+2.5)/4.6)*1.9,.09,.42),wood,0,.68,z);
 const oars=[-1,1].map(s=>{const g=new T.Group;g.position.set(s*1.0,.82,-.35);boat.add(g);add(g,new T.CylinderGeometry(.045,.045,2.6,10).rotateZ(M.PI/2),wood,s*.55,0,0);const b=add(g,box(.72,.05,.3),woodD,s*2.1,0,0);add(g,new T.TorusGeometry(.09,.03,8,14).rotateY(M.PI/2),std(0x3d4046,{metalness:.8,roughness:.4}));return{g,b,s,wet:false}});
+/* adornos: casco pintado, nombres, herrajes, salvavidas y farol */
+{const paint=(c,o)=>sm(0,new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.15,side:T.DoubleSide,...o})),brass=paint(0xe0a93c,{metalness:.9,roughness:.22,emissive:0x3a2600}),white=paint(0xf4f0e6),red=paint(0xb3121c);
+const at=(t,y)=>{const w=BW(t),h=GH(t),m=h*.55;return y>m?w*mix(.97,1,(y-m)/(h-m)):w*mix(.82,.97,M.max(0,y-.12)/(m-.12))};
+const band=(s,t0,t1,y0,y1,m,out=.018)=>add(boat,loft(24,u=>{const t=mix(t0,t1,u);return[y0(t),y1(t)].map(y=>[s*(at(t,y)+out),y,LEN(t)])}),m);
+const nm=document.createElement('canvas');nm.width=512;nm.height=96;{const q=nm.getContext('2d');q.fillStyle='#f4f0e6';q.fillRect(0,0,512,96);q.fillStyle='#8a1a12';q.font='italic bold 62px Georgia,serif';q.textAlign='center';q.textBaseline='middle';q.fillText('Nacho ♥ Elena',256,50)}
+for(const s of[-1,1]){band(s,.02,1,t=>GH(t)-.17,t=>GH(t)-.03,red);band(s,.02,1,t=>GH(t)-.21,t=>GH(t)-.17,brass,.024);
+const tx=new T.CanvasTexture(nm);tx.encoding=T.sRGBEncoding;tx.anisotropy=8;tx.repeat.x=s<0?.5:-.5;tx.offset.x=s<0?0:1;band(s,.4,.82,()=>.14,()=>.43,sm(0,new T.MeshStandardMaterial({map:tx,roughness:.4,side:T.DoubleSide})),.022)}
+/* cuadernas interiores, proa y remates */
+for(const t of[.2,.38,.56,.74,.9]){const w=BW(t),h=GH(t);for(const s of[-1,1])add(boat,new T.TubeGeometry(new T.CatmullRomCurve3([new V(s*w*.78,.15,LEN(t)),new V(s*w*.92,h*.55,LEN(t)),new V(s*w*.96,h-.02,LEN(t))]),8,.035,6),wood)}
+add(boat,ball(.1),brass,0,GH(0)+.06,LEN(0));for(const s of[-1,1])add(boat,ball(.08),brass,s*BW(1),GH(1),LEN(1));
+/* salvavidas en la popa */
+const sv=new T.Group;sv.position.set(0,.45,2.15);boat.add(sv);for(let i=0;i<8;i++)add(sv,new T.TorusGeometry(.26,.075,10,8,M.PI/4),i%2?white:red).rotation.z=i*M.PI/4;
+/* farol en la proa y cojín de Elena */
+add(boat,new T.CylinderGeometry(.025,.025,.55,8),brass,0,1.2,-2.2);add(boat,box(.16,.2,.16),sm(0,new T.MeshBasicMaterial({color:0xffc45a,toneMapped:false})),0,1.56,-2.2);add(boat,new T.ConeGeometry(.15,.12,4),brass,0,1.72,-2.2).rotation.y=M.PI/4;
+const hl=new T.Sprite(new T.SpriteMaterial({map:st0,color:0xffa030,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}));hl.position.set(0,1.56,-2.2);hl.scale.setScalar(1.1);boat.add(hl);
+add(boat,box(.9,.1,.36),red,0,.77,1.4);
+for(let i=0;i<4;i++)add(boat,new T.TorusGeometry(.2-i*.035,.028,8,24),paint(0xc9a86a,{roughness:.9,metalness:0}),.38,.17+i*.028,-1.05).rotation.x=M.PI/2;
+for(const o of oars){add(o.g,box(.4,.062,.31),red,o.s*2.27,0,0);add(o.g,box(.09,.064,.312),white,o.s*2.0,0,0);add(o.g,new T.CylinderGeometry(.062,.062,.16,10).rotateZ(M.PI/2),brass,0,0,0)}}
 /* cocodrilo: cabeza hacia -z */
 const croc=new T.Group;S.add(croc);croc.scale.setScalar(1.35);
 const tube=(par,z0,z1,w,h,y,m,seg=14)=>add(par,loft(seg,t=>Array.from({length:17},(_,k)=>{const a=-k/16*M.PI*2,z=mix(z0,z1,t);return[M.cos(a)*w(t),y+M.sin(a)*h(t),z]})),m);
@@ -1605,8 +1639,8 @@ for(const x of[-1,1])for(const z of[-.7,.65]){const l=add(croc,cap(.13,.36),skin
 const ringX=path(R2)+(rr()<.5?-1:1)*16,ringZ=R2-6,treasure=new T.Group;treasure.position.set(ringX,WL,ringZ);S.add(treasure);
 add(treasure,new T.CylinderGeometry(1,1.15,.34,18),woodD,0,.05,0);add(treasure,box(.5,.3,.5),std(0x8a1a22),0,.36,0);
 const ring=new T.Group;ring.position.y=1.35;treasure.add(ring);
-add(ring,new T.TorusGeometry(.5,.11,18,48),sm(0,new T.MeshStandardMaterial({color:0xffd45a,metalness:.75,roughness:.18,emissive:0xaa7200,emissiveIntensity:.9})));
-add(ring,new T.OctahedronGeometry(.22),sm(0,new T.MeshBasicMaterial({color:0xffffff})),0,.68,0);
+const gm=sm(0,new T.MeshStandardMaterial({color:0xffd45a,metalness:.75,roughness:.18,emissive:0xaa7200,emissiveIntensity:.9}));add(ring,new T.TorusGeometry(.44,.095,18,48),gm,-.27,0,0).rotation.y=.5;add(ring,new T.TorusGeometry(.44,.095,18,48),gm,.27,0,0).rotation.y=-.75;
+add(ring,new T.OctahedronGeometry(.19),sm(0,new T.MeshBasicMaterial({color:0xffffff})),-.27,.6,0);
 const flare=document.createElement('canvas');flare.width=flare.height=256;{const q=flare.getContext('2d'),g=q.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(255,240,180,.85)');g.addColorStop(.45,'rgba(255,190,60,.2)');g.addColorStop(1,'rgba(255,170,40,0)');q.fillStyle=g;q.fillRect(0,0,256,256);
 q.translate(128,128);for(let i=0;i<12;i++){q.rotate(M.PI/6);const l=q.createLinearGradient(0,0,126,0);l.addColorStop(0,'rgba(255,255,230,.9)');l.addColorStop(1,'rgba(255,220,120,0)');q.fillStyle=l;q.beginPath();q.moveTo(0,-(i%2?2:5));q.lineTo(i%2?80:126,0);q.lineTo(0,i%2?2:5);q.fill()}}
 const fm=new T.CanvasTexture(flare),glow_=(k,o,c=0xffffff)=>{const s=new T.Sprite(new T.SpriteMaterial({map:fm,color:c,opacity:o,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));s.scale.setScalar(k);ring.add(s);return s};
@@ -1629,23 +1663,29 @@ const splash=(x,z,n,k)=>{while(n--){const d=drops_[di=(di+1)%40];d.t=0;d.s.posit
 const toast_=$$('div','position:fixed;left:50%;top:30%;transform:translateX(-50%) scale(.8);z-index:25;pointer-events:none;width:min(84vw,340px);padding:16px;border-radius:18px;background:#8a1a12ee;border:3px solid #ffd27a;color:#fff;text-align:center;font:bold 19px sans-serif;opacity:0;transition:opacity .35s,transform .35s');document.body.append(toast_);let th=0;
 const toast=(txt,ms=4200)=>{toast_.textContent=txt;toast_.style.opacity=1;toast_.style.transform='translateX(-50%) scale(1)';clearTimeout(th);th=setTimeout(()=>{toast_.style.opacity=0;toast_.style.transform='translateX(-50%) scale(.8)'},ms)};
 /* animación al coger el anillo */
-document.head.insertAdjacentHTML('beforeend',`<style>#boda{position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bfade 5.2s forwards;background:radial-gradient(circle,#fff6c8ee 0,#ffb84ccc 28%,#5a1430cc 75%)}
+document.head.insertAdjacentHTML('beforeend',`<style>#boda{position:fixed;inset:0;z-index:28;pointer-events:none;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bfade 6.2s forwards;background:radial-gradient(circle,#fff6c8ee 0,#ffb84ccc 28%,#5a1430cc 75%)}
 #boda .ry{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#fff3 0 7deg,transparent 7deg 18deg);animation:bspin 14s linear infinite}
-#boda svg{position:relative;width:min(62vw,300px);animation:bpop 1.3s cubic-bezier(.2,1.6,.4,1) both,bbob 2s 1.3s ease-in-out infinite}
-#boda h1{position:relative;margin:8px 0 0;font:italic bold clamp(32px,10vw,62px) Georgia,serif;color:#fff;text-align:center;text-shadow:0 0 18px #ffcf5a,0 3px 8px #5a1430;animation:bup .9s .7s both}
-#boda p{position:relative;margin:4px;font:bold 18px Georgia,serif;color:#fff;animation:bup .9s 1.2s both}
-#boda i{position:absolute;bottom:-40px;font-style:normal;animation:bfly linear forwards}
-@keyframes bspin{to{transform:rotate(360deg)}}@keyframes bpop{0%{transform:scale(0) rotate(-200deg)}100%{transform:none}}@keyframes bbob{50%{transform:translateY(-8px) rotate(5deg)}}@keyframes bup{0%{opacity:0;transform:translateY(30px)}}@keyframes bfly{to{transform:translateY(-115vh) rotate(360deg)}}@keyframes bfade{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}</style>`);
-const boda=()=>{const d=document.createElement('div');d.id='boda';d.innerHTML='<div class="ry"></div><svg viewBox="0 0 200 220"><defs><linearGradient id="oro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".4" stop-color="#f2b824"/><stop offset=".7" stop-color="#fff0a0"/><stop offset="1" stop-color="#a86c08"/></linearGradient></defs><circle cx="100" cy="135" r="68" fill="none" stroke="url(#oro)" stroke-width="20"/><path d="M70 55L85 34H115L130 55L100 86Z" fill="#e8fbff" stroke="#fff" stroke-width="3"/><path d="M70 55H130M85 34L90 55L100 86L110 55L115 34" fill="none" stroke="#7fc9e8" stroke-width="2"/></svg><h1>Nacho y Elena</h1><p>¡El anillo de boda es vuestro! 💍</p>';
-for(let i=0;i<34;i++){const e=document.createElement('i');e.textContent=['💖','✨','🌸','🤍','🎉'][i%5];e.style.cssText=`left:${M.random()*96}%;font-size:${16+M.random()*22}px;animation-duration:${2.5+M.random()*2}s;animation-delay:${M.random()*1.8}s`;d.append(e)}
-document.body.append(d);setTimeout(()=>d.remove(),5300);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.6,.22,'triangle'),i*170))};
+#boda .par{position:relative;width:min(92vw,420px);height:min(64vw,290px);perspective:700px;animation:bbob 2.4s 1.6s ease-in-out infinite}
+#boda .a1,#boda .a2{position:absolute;top:0;width:56%;filter:drop-shadow(0 0 16px #ffd45a)}#boda svg{width:100%;display:block}
+#boda .a1{left:8%;animation:bin1 1.4s cubic-bezier(.3,1.35,.5,1) both}#boda .a2{right:8%;animation:bin2 1.4s cubic-bezier(.3,1.35,.5,1) both}
+#boda .fl{position:absolute;left:50%;top:55%;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff;box-shadow:0 0 60px 40px #fff;opacity:0;animation:bfl .9s 1.3s}
+#boda .on{position:absolute;left:50%;top:55%;width:120px;height:120px;margin:-60px;border-radius:50%;border:3px solid #fff;opacity:0;animation:bon 1.3s 1.35s ease-out}#boda .on.o2{animation-delay:1.6s}
+#boda h1 span{display:inline-block;animation:bup .6s cubic-bezier(.2,1.8,.4,1) both}
+#boda h1{position:relative;margin:8px 0 0;font:italic bold clamp(32px,10vw,62px) Georgia,serif;color:#fff;text-align:center;text-shadow:0 0 18px #ffcf5a,0 3px 8px #5a1430}
+#boda p{position:relative;margin:4px;font:bold 17px Georgia,serif;color:#fff;animation:bup .9s 2.8s both}
+#boda i{position:absolute;bottom:-40px;font-style:normal;animation:bfly linear both}#boda i.ch{bottom:auto;left:50%;top:40%;color:#fff6b0;font-size:22px;opacity:0;animation:bch 1.3s ease-out}
+@keyframes bspin{to{transform:rotate(360deg)}}@keyframes bin1{0%{transform:translateX(-90vw) rotateY(900deg) scale(.4)}100%{transform:rotateY(-24deg) rotate(-10deg)}}@keyframes bin2{0%{transform:translateX(90vw) rotateY(-900deg) scale(.4)}100%{transform:rotateY(24deg) rotate(10deg)}}@keyframes bfl{30%{opacity:1;transform:scale(3)}100%{opacity:0;transform:scale(5)}}@keyframes bon{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(5)}}@keyframes bch{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}@keyframes bbob{50%{transform:translateY(-8px) rotate(5deg)}}@keyframes bup{0%{opacity:0;transform:translateY(30px)}}@keyframes bfly{to{transform:translateY(-115vh) rotate(360deg)}}@keyframes bfade{0%{opacity:0}8%,86%{opacity:1}100%{opacity:0}}</style>`);
+const aro=(id,gema)=>`<svg viewBox="0 0 200 230"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c0"/><stop offset=".35" stop-color="#f2b824"/><stop offset=".6" stop-color="#fff3a8"/><stop offset="1" stop-color="#9a5f04"/></linearGradient></defs><circle cx="100" cy="135" r="70" fill="none" stroke="url(#${id})" stroke-width="22"/><circle cx="100" cy="135" r="75" fill="none" stroke="#fff8" stroke-width="2" stroke-dasharray="70 400"/>${gema?'<path d="M68 52L84 30H116L132 52L100 86Z" fill="#e8fbff" stroke="#fff" stroke-width="3"/><path d="M68 52H132M84 30L90 52L100 86L110 52L116 30" fill="none" stroke="#7fc9e8" stroke-width="2"/>':''}</svg>`;
+const boda=()=>{const d=document.createElement('div');d.id='boda';d.innerHTML='<div class="ry"></div><div class="par"><div class="a1">'+aro('o1',1)+'</div><div class="a2">'+aro('o2')+'</div><b class="fl"></b><b class="on"></b><b class="on o2"></b></div><h1>'+[...'Nacho y Elena'].map((c,i)=>`<span style="animation-delay:${1.7+i*.07}s">${c==' '?'&nbsp;':c}</span>`).join('')+'</h1><p>💍 ¡Los anillos de boda son vuestros! 💍</p>';
+for(let i=0;i<60;i++){const e=document.createElement('i');if(i<36){e.textContent=['💖','✨','🌸','🤍','🎉'][i%5];e.style.cssText=`left:${M.random()*96}%;font-size:${16+M.random()*22}px;animation-duration:${2.6+M.random()*2}s;animation-delay:${1.4+M.random()*1.8}s`}else{e.className='ch';const a=M.random()*6.283,r=90+M.random()*200;e.style.cssText=`--x:${M.cos(a)*r}px;--y:${M.sin(a)*r}px;animation-delay:${1.35+M.random()*.15}s`;e.textContent='✦'}d.append(e)}
+document.body.append(d);setTimeout(()=>d.remove(),6300);setTimeout(()=>{tone(1568,.9,.3,'sine',2093);tone(2637,.7,.15)},1350);[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>tone(f,.6,.22,'triangle'),i*170))};
 /* estado y botones */
 let on=false,h=0,v=0,hasRing=false,stroke=0,last=time.value,zoom0=1,bit=0,flee=0,sailT=0,fiver=0,cx=ringX+20,cz=R2,ch_=0;
 const bx=new V(path(R2),WL,R2+HW);
 const mk=(t,fn)=>{const b=$$('button','position:fixed;left:50%;top:calc(188px + env(safe-area-inset-top));transform:translateX(-50%);z-index:6;display:none;padding:14px 20px;font:bold 18px sans-serif;border:2px solid #fff;border-radius:14px;background:#8a4b1f;color:#fff;white-space:nowrap',t);b.onclick=fn;document.body.append(b);return b};
 const bIn_=mk('🛶 Subir a la barca',()=>{const side=P.z>=R2?1:-1;ride=null;on=true;bridging=true;met=true;$('btn').style.visibility='hidden';vel=0;draw=null;fish=null;jh=jv=0;v=0;h=side>0?0:M.PI;bx.set(clamp(P.x,path(R2)-55,path(R2)+55),WL,R2+side*(HW-2.6));head=h;yaw=h;pitch=.42;zoom0=zoom;zoom=1.5;sailT=0;cx=bx.x+(bx.x>path(R2)?-26:26);cz=R2+side*14;flee=0;
-splash(bx.x,bx.z,20,1);ripple(bx.x,bx.z,.6);toast(hasRing?'🛶 ¡A remar! Usa el joystick.':'🛶 ¡A remar! Coge el anillo que brilla antes de cruzar. ¡Ojo al cocodrilo!',3800)});
-const bOut_=mk('⛺ Bajar a la orilla',()=>{const side=bx.z>=R2?1:-1;if(side<0&&!hasRing)return toast('💍 Falta el anillo. Cógelo antes de cruzar.',2600);leave();P.z=prevZ=R2+side*(HW+2.5);P.x=bx.x;const e=new V(P.x+1.4,0,P.z+side*.6);e.y=hgt(e.x,e.z);elena.position.copy(e);trail=[];if(side<0&&hasRing)say('¡Has cruzado el río con el anillo de boda!',5)});
+splash(bx.x,bx.z,20,1);ripple(bx.x,bx.z,.6);toast(hasRing?'🛶 ¡A remar! Usa el joystick.':'🛶 ¡A remar! Coge los anillos que brillan antes de cruzar. ¡Ojo al cocodrilo!',3800)});
+const bOut_=mk('⛺ Bajar a la orilla',()=>{const side=bx.z>=R2?1:-1;if(side<0&&!hasRing)return toast('💍 Faltan los anillos. Cogedlos antes de cruzar.',2600);leave();P.z=prevZ=R2+side*(HW+2.5);P.x=bx.x;const e=new V(P.x+1.4,0,P.z+side*.6);e.y=hgt(e.x,e.z);elena.position.copy(e);trail=[];if(side<0&&hasRing)say('¡Habéis cruzado el río con los anillos de boda!',5)});
 const leave=()=>{on=false;bridging=false;v=0;zoom=zoom0;$('btn').style.visibility='';bIn_.style.display=bOut_.style.display='none';me.g.rotation.set(0,head,0);eLegs.forEach(l=>l.rotation.set(0,0,0))};
 /* fauna fuera del cauce */
 for(const a of[...wolves,...bears,...cows,...herd]){const q=a.home||[a.g.position.x,a.g.position.z],d=q[1]-R2;if(M.abs(d)<46){const z=R2+(d<0?-1:1)*48;if(a.home)a.home[1]=z;a.g.position.z=z;a.g.position.y=hgt(a.g.position.x,z)}}
@@ -1962,7 +2002,7 @@ if(k=='lanza')return[[C(.026,.03,2.2),'madera',0,0,-.55,H],[C(.04,.034,.16),'lat
 const o=[];for(let i=0;i<5;i++){const y=(i-2)*.108;o.push([box(.045,.104,2*M.sqrt(.29*.29-y*y)),'madera',0,y,0])}
 o.push([new T.TorusGeometry(.285,.027,10,32),'acero',0,0,0,0,H],[ball(.075),'acero',-.04,0,0]);return o};
 const weapon=(par,k)=>parts(k).map(([g,m,x,y,z,rx=0,ry=0,rz=0])=>{const o=new T.Mesh(g,pmat(m));o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;par.add(o);return o});
-setTimeout(()=>['madera','acero','cuero','laton','corteza','corte'].forEach(pmat),400);
+setTimeout(()=>['madera','acero','cuero','laton','corteza','corte'].forEach(pmat),400);window.pmat_=pmat;
 const equip1=equip;equip=function(k){equip1(k);if(k=='espada'||k=='lanza'){hand.clear();weapon(hand,k)}};
 shield.clear();weapon(shield,'escudo');
 
@@ -2264,4 +2304,22 @@ const sh=[...animals,auto].map(a=>{const l=[];a.g.traverse(o=>o.isMesh&&o.castSh
 const cull0=cull;cull=function(){cull0();for(const q of sh){const on=q.a===ride||q.a.g.position.distanceTo(P)<28;if(on!==q.on){q.on=on;for(const o of q.l)o.castShadow=on}}}}
 /* texturas nítidas también vistas en ángulo */
 {const an=M.min(8,R3.capabilities.getMaxAnisotropy()),seen=new Set;S.traverse(o=>{const m=o.material;if(!m||Array.isArray(m))return;for(const t of[m.map,m.bumpMap,m.roughnessMap])if(t&&!seen.has(t)){seen.add(t);t.anisotropy=an;if(t.image&&t.image.complete!==false)t.needsUpdate=true}})}
+/* === metal con reflejos: cielo, nieve y sol reflejados === */
+{const c=document.createElement('canvas');c.width=512;c.height=256;const q=c.getContext('2d'),g=q.createLinearGradient(0,0,0,256);
+[[0,'#1d4f8f'],[.34,'#8cc4f0'],[.5,'#ffffff'],[.56,'#4d5a66'],[.68,'#c9d6e2'],[1,'#2b231c']].forEach(a=>g.addColorStop(...a));q.fillStyle=g;q.fillRect(0,0,512,256);
+q.fillStyle='#5d6f86';q.beginPath();q.moveTo(0,138);for(let x=0;x<=512;x+=32)q.lineTo(x,x%64?92+x%96*.2:136);q.lineTo(512,140);q.fill();
+for(const[x,y,r]of[[90,50,46],[350,70,28],[235,35,14]]){const h=q.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,'#fff');h.addColorStop(.35,'#fff4d0');h.addColorStop(1,'rgba(255,240,200,0)');q.fillStyle=h;q.fillRect(x-r,y-r,2*r,2*r)}
+q.fillStyle='rgba(255,255,255,.9)';for(const x of[150,300,440])q.fillRect(x,30,14,100);
+const env=new T.CanvasTexture(c);env.mapping=T.EquirectangularReflectionMapping;env.encoding=T.sRGBEncoding;
+const shine=(o,p)=>{const m=new T.MeshStandardMaterial({envMap:env,envMapIntensity:1.25,...o,...p});m.userData.liso=1;return m};
+const steel=shine({color:0xc4ccd4,metalness:1,roughness:.12,envMapIntensity:1});
+for(const k of['acero','laton']){const m=pmat_(k);m.envMap=env;m.envMapIntensity=1.5;m.metalness=.95;m.roughness=.3;m.roughnessMap=null;m.emissive.set(0);m.userData.liso=1;m.needsUpdate=true}
+/* motos: pintura brillante y cromados */
+for(const v of[moto,nieve]){const done=new Map;v.g.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const col=o.material.color;if(!col)return;const k=col.getHex();let m=done.get(k);
+if(!m){const max=M.max(col.r,col.g,col.b),min=M.min(col.r,col.g,col.b);const lc=col.clone().convertSRGBToLinear();m=max<.16?shine({color:lc,metalness:0,roughness:.75,envMapIntensity:.15}):max-min<.15&&max>.3?steel:shine({color:lc,metalness:.45,roughness:.18,envMapIntensity:.75});if(k==new T.Color(0xfff3b0).getHex()){m.emissive.set(0xfff0a0);m.emissiveIntensity=.8}done.set(k,m)}o.material=m})}
+/* detalles cromados de la moto de nieve */
+{const add=(geo,x,y,z,rx=0,m=steel)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;nieve.g.add(o)};
+for(const x of[-.32,.32]){add(new T.CylinderGeometry(.03,.03,1.25,12),x,.72,.3,M.PI/2);add(new T.CylinderGeometry(.065,.075,.5,14),x*.75,.36,.82,M.PI/2)}
+add(new T.TorusGeometry(.14,.025,8,20),0,.72,-1.17);for(const x of[-.48,.48])add(new T.BoxGeometry(.05,.03,1.2),x,.04,-.66)}
+}
 </script></body></html>
